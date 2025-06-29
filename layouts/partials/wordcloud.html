@@ -1,8 +1,4 @@
-<!-- 参考文档：https://github.com/timdream/wordcloud2.js/blob/gh-pages/API.md -->
-<!-- 对于canvas minSize 可以生效，但是dom不行 -->
-<!-- 一些浏览器对 minFontSize 的首选项有限制，首选项也会影响画布。wordcloud.js通过缩放画布来解决这个问题 -->
-<!-- 对于canvas模式，下面的css不会生效 -->
-<!-- <style>
+<style>
   #wordcloud {
       text-align: center;
       padding: 20px;
@@ -47,76 +43,33 @@
   .word.size-3 { font-size: 1.4em; }
   .word.size-4 { font-size: 1.6em; }
   .word.size-5 { font-size: 1.8em; }
-</style> -->
+</style>
 
-<div id="wordcloud"></div>
+{{ define "wordcloud-element" }}
+  {{ $key := .Key }}
+  {{ $value := .Value }}
+  {{ $title := $value.Page.Title }}
+  {{ $count := len $value.Pages }}
+  {{ $colorClass := printf "color-%d" (add 1 (mod (len $key) 5)) }}
+  {{ $size := cond (ge $count 10) "5" (cond (ge $count 8) "4" (cond (ge $count 6) "3" (cond (ge $count 4) "2" "1"))) }}
+  <span class="word {{ $colorClass }} size-{{ $size }}">
+    <a href="{{ if eq $value.Page.Type "tags" }}{{ absLangURL "/tags/" }}{{ else }}{{ absLangURL "/categories/" }}{{ end }}{{ $key | urlize }}">{{ $title }}</a>
+    <span class="badge">{{ $count }}</span>
+  </span>
+{{ end }}
+
+<div id="wordcloud">
   {{ if eq .Kind "taxonomy" }}
-    {{ if or (eq .Type "tags") (eq .Type "categories") }}
-      <canvas id="wordcloud-canvas" width="900" height="350"></canvas>
-      <script src="/js/wordcloud2.js"></script>
-      <script>
-        document.addEventListener("DOMContentLoaded", function() {
-        console.log("DOM fully loaded and parsed");
-        // 自动生成 tags 或 categories 数据
-        var words = [
-          {{- if eq .Type "tags" -}}
-            {{- range $key, $value := .Site.Taxonomies.tags -}}
-              [
-                "{{ $key }}",
-                {{ len $value.Pages }},
-                "{{ absLangURL (print "/tags/" ($key | urlize)) }}"
-              ],
-            {{- end -}}
-          {{- else if eq .Type "categories" -}}
-            {{- range $key, $value := .Site.Taxonomies.categories -}}
-              [
-                "{{ $key }}",
-                {{ len $value.Pages }},
-                "{{ absLangURL (print "/categories/" ($key | urlize)) }}"
-              ],
-            {{- end -}}
-          {{- end -}}
-        ];
-        // 生成词云
-        WordCloud(document.getElementById('wordcloud-canvas'), {
-          list: words.map(function(item){ return [item[0], item[1], item[2]]; }),
-          gridSize: 8,
-          fontFamily: 'Helvetica Neue, Arial, sans-serif',
-          color: function(word, weight) {
-            var colorIdx = (word.length % 5) + 1;
-            // 检查是否为暗模式
-            var isDark = document.documentElement.classList.contains('dark');
-            switch (colorIdx) {
-              case 1:
-                return isDark ? '#8be9fd' : 'rgba(var(--color-primary-700), 1)';
-              case 2:
-                return isDark ? 'rgba(var(--color-neutral-200), 1)' : 'rgba(var(--color-neutral-700), 1)';
-              case 3:
-                return isDark ? '#ffb86c' : '#8B4513';
-              case 4:
-                return isDark ? '#cee8ff' : '#00668c';
-              case 5:
-                return isDark ? '#bd93f9' : '#313d44';
-              default:
-                return isDark ? '#FFFFFF' : '#000';
-            }
-          },
-          weightFactor: 10,
-          backgroundColor: 'rgba(0,0,0,0)',
-          minRotation: 0,
-          maxRotation: 0,
-          minSize: 10,
-          // minRotation: -Math.PI,
-          // maxRotation: Math.PI,
-          // minFontSize: 30,
-          // maxFontSize: 100,
-          click: function(item, dimension, event) {
-            if(item[2]) window.location.href = item[2];
-          }
-        });
-
-        console.log("WordCloud initialized");
-      });
-      </script>
+    {{ if eq .Type "tags" }}
+      {{/* 生成标签词云 */}}
+      {{ range $key, $value := .Site.Taxonomies.tags }}
+        {{ template "wordcloud-element" dict "Key" $key "Value" $value }}
+      {{ end }}
+    {{ else if eq .Type "categories" }}
+      {{/* 生成分类词云 */}}
+      {{ range $key, $value := .Site.Taxonomies.categories }}
+        {{ template "wordcloud-element" dict "Key" $key "Value" $value }}
+      {{ end }}
     {{ end }}
   {{ end }}
+</div>
