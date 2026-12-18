@@ -6,7 +6,7 @@ noAds: true
 noTracking: true
 ---
 
-Updated on October 31, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
+Updated on December 18, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
 
 ## Website delivery and local storage
 
@@ -30,11 +30,9 @@ Collection and retention depend on each service and its configuration. See [Goog
 
 The privacy, about and contact pages do not load the site's configured advertising or analytics tracking scripts.
 
-## Comments, notifications and external resources
+## Comments and external resources
 
 Comments use [Giscus](https://giscus.app/) and GitHub Discussions. Comments are public, and GitHub's policies apply to sign-in and comment data. Do not post sensitive information.
-
-The site configures Webpushr for browser notifications. Manage or revoke notification permission in your browser. See [Webpushr's privacy policy](https://www.webpushr.com/privacy-policy).
 
 Images, fonts and some scripts may be served by external providers such as jsDelivr. Loading them sends requests to those providers. Linked websites have their own privacy policies.
 

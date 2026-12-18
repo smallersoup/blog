@@ -19,22 +19,22 @@
   .Site.Params.Author.name | markdownify | emojify }} {{- end }}
   <br />
   {{ if eq .Site.Language.Lang "zh-cn" }}
-  本站内容依据
+  除另有标注外，本站原创内容依据
   <a
     href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh"
     target="_blank"
-    >CC BY-SA 4.0</a
+    >CC BY-NC-ND 4.0</a
   >
-  许可证进行授权，转载请附上出处链接。
+  许可。转载须保留署名，仅限非商业用途，不得传播改编版本。
   {{ else }}
-  This work is licensed under the
+  Unless otherwise noted, original content on this site is licensed under
   <a
     href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
     target="_blank"
-    >Creative Commons Attribution 4.0 License</a
+    >CC BY-NC-ND 4.0</a
   >.
   <br />
-  Feel free to republish or adapt with attribution.
+  Attribution is required. Commercial use and sharing adapted versions are not permitted under this license.
   {{ end}}
 </p>
 

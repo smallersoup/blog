@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Check the production HTML, not only the source templates, before deployment."""
+import csv
 from html.parser import HTMLParser
+import json
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+import subprocess
 import sys
+from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree import ElementTree
 
 
 class Page(HTMLParser):
@@ -64,7 +68,7 @@ for prefix in ("", "en/"):
         assert not page.ad_loaders and not page.ad_units, f"Advertising on information page: {relative}"
         html = (root / relative).read_text()
         for tracking in ("analytics.umami.is", "hm.baidu.com/hm.js", "ga.kubeinfo.cn/gtag",
-                         "clarity.ms/tag", "cdn.webpushr.com", "hzh.sealos.run/js"):
+                         "clarity.ms/tag", "hzh.sealos.run/js"):
             assert tracking not in html, f"Tracking on information page: {relative}: {tracking}"
         assert any(urlsplit(href).path == "/" + prefix + name + "/" for href in home.links), (
             f"Missing information link on homepage: {relative}"
@@ -72,6 +76,36 @@ for prefix in ("", "en/"):
     redirect = pages[prefix + "go/index.html"]
     assert not redirect.ad_loaders and not redirect.ad_units
     assert any("noindex" in value for value in redirect.robots)
+
+for relative in pages:
+    html = (root / relative).read_text()
+    assert "cdn.webpushr.com" not in html, f"Webpushr still loaded: {relative}"
+assert "importScripts" not in (root / "webpushr-sw.js").read_text(), "Old Webpushr worker still imports scripts"
+
+# Ask Hugo for the canonical draft URLs so checks also handle custom slugs.
+source = Path(__file__).resolve().parents[1]
+drafts_csv = subprocess.check_output(["hugo", "list", "drafts"], cwd=source, text=True)
+
+
+def url_path(url):
+    return unquote(urlsplit(url).path).strip("/")
+
+
+drafts = {url_path(row["permalink"]) for row in csv.DictReader(drafts_csv.splitlines())}
+html_paths = {path.removesuffix("/index.html") for path in pages} | set(pages)
+assert not drafts & html_paths, f"Published draft pages: {sorted(drafts & html_paths)}"
+
+namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+sitemap_paths = {
+    url_path(loc.text)
+    for path in root.rglob("sitemap.xml")
+    for loc in ElementTree.parse(path).iter(namespace + "loc")
+}
+assert not drafts & sitemap_paths, f"Drafts in sitemap: {sorted(drafts & sitemap_paths)}"
+for prefix in ("", "en/"):
+    index = json.loads((root / prefix / "index.json").read_text())
+    indexed = {url_path(entry["permalink"]) for entry in index}
+    assert not drafts & indexed, f"Drafts in search index ({prefix}): {sorted(drafts & indexed)}"
 
 posts = [page for path, page in pages.items()
          if path.startswith(("posts/", "en/posts/")) and page.ad_units]
@@ -93,4 +127,5 @@ for relative, page in pages.items():
             broken.add((relative, url.path))
 assert not broken, "Broken internal links:\n" + "\n".join(map(str, sorted(broken)))
 print(f"PASS: {len(pages)} HTML pages; unique head loaders; policy pages without tracking; "
-      f"{len(posts)} article ad units; ads.txt; internal links")
+      f"{len(posts)} article ad units; ads.txt; internal links; "
+      f"{len(drafts)} drafts absent from HTML, sitemap and search")
