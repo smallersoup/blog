@@ -24,14 +24,6 @@
     --ht-lv-4: #39d353;
 }
 
-* {
-  cursor: url(/img/cursor/2078-blue-pointer-cursor.svg), default !important;
-}
-
-a, a:hover, a:focus, img, svg, a span, svg path, a span p, .thumbnail_card, .cursor-pointer, button, .icon, a h6, .rounded-md {
-  cursor: url(/img/cursor/2078-blue-pointer-pointer.svg), pointer !important;
-}
-
 figcaption {
   text-align: center;
 }
@@ -1010,3 +1002,72 @@ section a {
 .heatmap_day_level_4 {
     background-color: var(--ht-lv-4);
 }
+
+/* 简洁阅读版：沿用 avocado 色板，以文字和留白组织内容。 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+article { font-family: inherit; }
+.simple-home, .simple-entry {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.simple-home { padding-block: 2.5rem 3rem; }
+.simple-home h1 {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  margin-bottom: 1rem;
+}
+.simple-home section { max-width: 40rem; line-height: 1.9; }
+.simple-entry {
+  padding-block: 1.5rem;
+  border-bottom: 1px solid rgba(var(--color-neutral-400), .2);
+}
+.simple-entry + .simple-entry { margin-top: 0; }
+.simple-entry h2 { font-size: 1.2rem; font-weight: 600; line-height: 1.65; }
+.simple-entry h2 a { text-decoration: none; }
+.simple-entry h2 a:hover { color: rgb(var(--color-primary-600)); }
+.dark .simple-entry h2 a:hover { color: rgb(var(--color-primary-400)); }
+.simple-entry-meta { margin-top: .45rem; font-size: .8rem; }
+.simple-entry-summary {
+  margin-top: .65rem;
+  font-size: .95rem;
+  line-height: 1.85;
+  color: rgb(var(--color-neutral-600));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dark .simple-entry-summary { color: rgb(var(--color-neutral-400)); }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid rgb(var(--color-primary-500));
+  outline-offset: 4px;
+}
+.prose .chroma:before { display: none; }
+.prose .chroma { padding-top: 1rem; }
+section img.medium-zoom-image, section video { box-shadow: none; }
+#site-footer .github-badge { display: none !important; }
+@media (max-width: 640px) {
+  .simple-home { padding-block: 1.5rem 2rem; }
+  .simple-entry h2 { font-size: 1.1rem; }
+}
+
+.main-menu .logo { width: 2.25rem; height: 2.25rem; }
+.main-menu { padding-block: 1rem; }
+#main-content:has(.simple-home) > section {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+#main-content:has(.simple-home) > section > h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: rgb(var(--color-neutral-500));
+}
+.dark #main-content:has(.simple-home) > section > h2 {
+  color: rgb(var(--color-neutral-400));
+}
+.simple-entry { overflow-wrap: anywhere; }
