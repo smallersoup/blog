@@ -10,15 +10,15 @@ permalink: /201910181306elasticsearch
 首先要说明的是ElasticSearch从2.x开始就已经不支持删除一个type了，所以使用delete命令想要尝试删除一个type的时候会出现如下错误：
 
 ```shell
-No handler found for uri [/dating_profile/zhenai/] and method [DELETE]
+No handler found for uri [/app_logs/event/] and method [DELETE]
 ```
 
 ## 测试
 
-假如存在一个名为dating_profile的index和zhenai的type：
+假如存在一个名为app_logs的index和event的type：
 
 ```shell
-curl -XDELETE http://192.168.1.102:9200/dating_profile/zhenai
+curl -XDELETE http://192.168.1.102:9200/app_logs/event
 ```
 
 执行后报错如下：
@@ -40,10 +40,10 @@ It is no longer possible to delete the mapping for a type. Instead you should de
 
 ## 删除index
 
-如下，删除名为dating_profile的index：
+如下，删除名为app_logs的index：
 
 ```shell
-curl -XDELETE http://192.168.1.102:9200/dating_profile/
+curl -XDELETE http://192.168.1.102:9200/app_logs/
 ```
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005630302.png)
@@ -57,14 +57,14 @@ curl -XDELETE http://192.168.1.102:9200/dating_profile/
 ```
 ## 删除type下的所有数据
 
-想要一次性删除type为zhenai所有数据内容的话，可以参考官方文档：
+想要一次性删除type为event所有数据内容的话，可以参考官方文档：
 
 ***https://www.elastic.co/guide/en/elasticsearch/reference/5.4/docs-delete-by-query.html***
 
-其中有讲到，可以通过_delete_by_query限制到一个单独的type，如下，它仅仅会删除index为dating_profile下type为zhenai下的所有数据：
+其中有讲到，可以通过_delete_by_query限制到一个单独的type，如下，它仅仅会删除index为app_logs下type为event下的所有数据：
 
 ```json
-curl -X POST "http://192.168.1.102:9200/dating_profile/zhenai/_delete_by_query?conflicts=proceed" -H 'Content-Type: application/json' -d'
+curl -X POST "http://192.168.1.102:9200/app_logs/event/_delete_by_query?conflicts=proceed" -H 'Content-Type: application/json' -d'
 {
  "query": {
    "match_all": {}
@@ -97,10 +97,10 @@ curl -X POST "http://192.168.1.102:9200/dating_profile/zhenai/_delete_by_query?c
 
 ```
 
-也可以一次性删除多个index和多个type下的文档，如下：删除index为dating_profile下的type为zhenai的数据；同时删除index为movies下的type为movie的数据。
+也可以一次性删除多个index和多个type下的文档，如下：删除index为app_logs下的type为event的数据；同时删除index为movies下的type为movie的数据。
 
 ```shell
-curl -X POST "http://192.168.1.102:9200/dating_profile,movies/zhenai,movie/_delete_by_query" -H 'Content-Type: application/json' -d'
+curl -X POST "http://192.168.1.102:9200/app_logs,movies/event,movie/_delete_by_query" -H 'Content-Type: application/json' -d'
 {
  "query": {
    "match_all": {}
@@ -137,26 +137,25 @@ curl -X POST "http://192.168.1.102:9200/dating_profile,movies/zhenai,movie/_dele
 
 5.xES提供的Reindex可以直接在搜索集群中对数据进行重建。如下可以直接修改mapping。
 
-如下将index为dating_profile改为new_dating_profile
+如下将index为app_logs改为new_app_logs
 
 ```shell
 curl -XPOST "http://192.168.1.102:9200/_reindex?pretty" -H 'Content-Type: application/json' -d'
 {
  "source": {
-   "index": "dating_profile"
+   "index": "app_logs"
  },
  "dest": {
-   "index": "new_dating_profile"
+   "index": "new_app_logs"
  }
 }
 '
 ```
 
-这样执行后，旧的index还是存在的，dating_profile和new_dating_profile都可以查到旧数据。
+这样执行后，旧的index还是存在的，app_logs和new_app_logs都可以查到旧数据。
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005630908.gif)
 
-**ElasticSearch＋ELK日志平台全套视频教程等相关学习资源可以在公众号后台回复【1】加小助手索取。**
 
 
 

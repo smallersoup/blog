@@ -5,11 +5,7 @@ updated: '2019-10-18 13:09:48'
 tags: [nginx]
 permalink: /201910181309nginx
 ---
-之前也有写过有关于爬虫的实战练习：[go语言爬取珍爱网](http://mp.weixin.qq.com/s?__biz=MjM5MzU5NDYwNA==&mid=2247484158&idx=1&sn=20d37b629a9ae2ae47fa08ae8c9b8c7d&chksm=a695ef7d91e2666b6547fa4cecbc9032cb520a5466eb107b24ab43f48e12d89dbd1d6ea01441&scene=21#wechat_redirect)
-
-当时爬取时当并发过大的时候，请求就会出现卡死的情况。其实这可能就是珍爱网对请求和连接进行了限制。
-
-爬虫和反爬是个“一边攻，一边守”的技术，但我们亲爱的爬虫工程师们也一直遵守着“只攻不破”的原则。网站服务器对爬虫一直在做限制，避免服务器流量异常，负载过大，防止恶意的攻击带来带宽和资源的浪费，甚至影响业务正常运行。往往办法是限制对同一个IP的连接数和并发数进行限制。今天我们就来看看nginx的连接频率limit_conn_module和请求频率limit_req_module 限制模块。
+网站需要对同一个客户端的连接数和请求频率做限制，避免突发流量把服务打满。下面按当时的笔记说明 Nginx 的连接数限制 `limit_conn` 和请求频率限制 `limit_req`。指令细节以正在使用的 Nginx 版本文档为准。
 
 > HTTP请求建立在一次TCP连接基础上，一次TCP请求至少产生一次HTTP请求。
 

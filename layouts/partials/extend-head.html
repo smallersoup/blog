@@ -45,25 +45,3 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <!-- instant.page 预加载 -->
 <script src="https://jsd.onmicrosoft.cn/gh/instantpage/instant.page@master/instantpage.js" type="module"></script>
-
-<!--在用户切换网页时改变浏览器标题-->
-{{ if eq .Language.Lang "zh-cn" }}
-<script type="text/javascript">
-    /*  动态网页标题*/
-    var OriginTitile = document.title,
-    titleTime;
-    document.addEventListener("visibilitychange",
-    function() {
-        if (document.hidden) {
-            document.title = "老板别走吖 Σ(っ °Д °;)っ";
-            clearTimeout(titleTime)
-        } else {
-            document.title = "老板您可算回来了 (｡•ˇ‸ˇ•｡)" + OriginTitile;
-            titleTime = setTimeout(function() {
-                document.title = OriginTitile
-            },
-            2000)
-        }
-    });
-</script>
-{{ end }}
