@@ -8,7 +8,7 @@
 
 # 主题的配色方案
 # blowfish, avocado, fire, ocean, forest, princess, neon, bloody, terminal, marvel, noir, autumn, congo, slate
-colorScheme = "congo"
+colorScheme = "avocado"
 # 主题的默认外观
 defaultAppearance = "dark" # valid options: light or dark
 # 主题外观是否应根据浏览器的设置自动切换
@@ -49,7 +49,7 @@ smartTOCHideUnfocusedChildren = false
 # https://blowfish.page/docs/configuration/#header
 [header]
   # 用于显示标题的样式
-  layout = "fixed" # valid options: basic, fixed, fixed-fill, fixed-fill-blur
+  layout = "basic" # valid options: basic, fixed, fixed-fill, fixed-fill-blur
 
 [footer]
   # 是否在页脚中显示菜单
@@ -65,19 +65,19 @@ smartTOCHideUnfocusedChildren = false
 
 [homepage]
   # 主页的布局
-  layout = "custom" # valid options: page, profile, hero, card, background, custom
+  layout = "page" # valid options: page, profile, hero, card, background, custom
   # 主页上显示的图像。用于 hero 和 card 布局
   # homepageImage = "/img/iceland.jpg" # used in: hero, and card
   # 是否在主页上显示最近的文章
   showRecent = true
   # 主页上显示的最近文章的数量
-  showRecentItems = 12
+  showRecentItems = 8
   # 是否在主页上显示指向文章列表的链接
   showMoreLink = true
   # 主页上"显示更多"链接的目标
   showMoreLinkDest = "posts"
   # 将列表显示为卡片库
-  cardView = true
+  cardView = false
   # 增强列表中卡片库的宽度以占据可用全宽
   cardViewScreenWidth = false
   # 启用后，背景图像将被模糊。仅在 layout 等于 background 时使用
@@ -89,17 +89,17 @@ smartTOCHideUnfocusedChildren = false
   # 是否在文章标题中显示文章日期
   showDate = true
   # 是否显示文章浏览量。需要启用 firebase 集成
-  showViews = true
+  showViews = false
   # 是否显示文章点赞数。需要启用 firebase 集成
   showLikes = false
   # 是否在文章标题中显示文章的最后更新日期
-  showDateUpdated = true
+  showDateUpdated = false
   # 是否在文章标题中显示文章作者
-  showAuthor = true
+  showAuthor = false
   # 是否在文章底部显示文章作者
   showAuthorBottom = false
   # 缩略图是否将作为英雄图片显示在每篇文章中
-  showHero = true
+  showHero = false
   # 用于显示英雄图片的样式
   heroStyle = "big" # valid options: basic, big, background, thumbAndBackground
   # 启用后，背景图像将被模糊。仅在 heroStyle 等于 background 时使用
@@ -135,11 +135,11 @@ smartTOCHideUnfocusedChildren = false
   # 在文章底部显示的相关文章数量
   relatedContentLimit = 6
   # 是否在文章底部显示分类法
-  showTaxonomies = true 
+  showTaxonomies = true
   # 是否在文章顶部显示作者徽章
-  showAuthorsBadges = true 
+  showAuthorsBadges = false
   # 是否在文章标题中显示文章字数
-  showWordCount = true
+  showWordCount = false
   # 用于显示分享链接的社交媒体平台列表
   sharingLinks = [ "linkedin", "twitter", "reddit", "whatsapp", "telegram", "pinterest", "facebook", "email"]
   # 是否在文章标题中显示禅模式切换
@@ -147,7 +147,7 @@ smartTOCHideUnfocusedChildren = false
 
 [list]
   # 缩略图是否将作为英雄图片显示在每个列表页面中
-  showHero = true
+  showHero = false
   # 用于显示英雄图片的样式
   heroStyle = "background" # valid options: basic, big, background, thumbAndBackground
   # 启用后，背景图像将被模糊。仅在 heroStyle 等于 background 时使用
@@ -157,19 +157,19 @@ smartTOCHideUnfocusedChildren = false
   # 是否在列表标题中显示面包屑
   showBreadcrumbs = false
   # 是否在文章列表中显示文章摘要
-  showSummary = false
+  showSummary = true
   # 是否显示文章浏览量。需要启用 firebase 集成
-  showViews = true
+  showViews = false
   # 是否显示文章点赞数。需要启用 firebase 集成
   showLikes = false
   # 是否在列表上显示目录
   showTableOfContents = true
   # 是否将列表项显示为卡片。这是一个旧参数，将在未来版本中删除。请改用 list.cardView
-  showCards = true
+  showCards = false
   # 是否在列表页面上按年份对文章进行分组
   groupByYear = false
   # 将列表显示为卡片库
-  cardView = true
+  cardView = false
   # 增强列表中卡片库的宽度以占据可用全宽
   cardViewScreenWidth = false
   # 禁用后，列表项将占据可用全宽
@@ -183,13 +183,13 @@ smartTOCHideUnfocusedChildren = false
   # 是否显示每个术语中的文章数量
   showTermCount = true
   # 缩略图是否将作为英雄图片显示在每个分类法页面中
-  showHero = true
+  showHero = false
   # 用于显示英雄图片的样式
   heroStyle = "background" # valid options: basic, big, background, thumbAndBackground
   # 是否在分类法标题中显示面包屑
   showBreadcrumbs = false
   # 是否显示文章浏览量。需要启用 firebase 集成
-  showViews = true
+  showViews = false
   # 是否显示文章点赞数。需要启用 firebase 集成
   showLikes = false
   # 是否在分类法上显示目录
@@ -199,13 +199,13 @@ smartTOCHideUnfocusedChildren = false
 
 [term]
   # 缩略图是否将作为英雄图片显示在每个术语页面中
-  showHero = true
+  showHero = false
   # 用于显示英雄图片的样式
   heroStyle = "background" # valid options: basic, big, background, thumbAndBackground
   # 是否在术语标题中显示面包屑
   showBreadcrumbs = false
   # 是否显示文章浏览量。需要启用 firebase 集成
-  showViews = true
+  showViews = false
   # 是否显示文章点赞数。需要启用 firebase 集成
   showLikes = false
   # 是否在术语上显示目录
@@ -213,7 +213,7 @@ smartTOCHideUnfocusedChildren = false
   # 是否在术语页面上按年份对文章进行分组
   groupByYear = false
   # 将列表显示为卡片库
-  cardView = true
+  cardView = false
   # 增强列表中卡片库的宽度以占据可用全宽
   cardViewScreenWidth = false
 
