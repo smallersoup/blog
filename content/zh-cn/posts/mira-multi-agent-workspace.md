@@ -26,9 +26,9 @@ categories:
 
 相信我，只要你最近半年在重度用 AI 写代码或者折腾 Agent，这种分裂感你一定体会过。
 
-![多终端窗口混战与单工作台收拢对比](/img/mira-intro/01-terminal-chaos-vs-mira.png)
+![多终端窗口混战与单工作台收拢对比](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/01-terminal-chaos-vs-mira.png)
 
-![Mira 桌面端工作台真实界面：左侧七个页面与并行会话](/img/mira-intro/01-desktop-workbench-session.png)
+![Mira 桌面端工作台真实界面：左侧七个页面与并行会话](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/01-desktop-workbench-session.png)
 
 后来我翻到一个叫 **Mira** 的东西。
 
@@ -66,7 +66,7 @@ categories:
 
 IDE 是「人写代码，AI 在旁边补全」。Orca 和 T3 Code 往前走了一步，变成了「一个人开几个窗口并行跑代码」。而 Mira 想做的，官方叫 Agent Workspace，坦率的讲，就是把「写代码」这件事拆成了一个小型数字工作室的协作流。
 
-![从 IDE 到 ADE 再到 Agent Workspace 的演进](/img/mira-intro/02-ide-ade-agent-workspace.png)
+![从 IDE 到 ADE 再到 Agent Workspace 的演进](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/02-ide-ade-agent-workspace.png)
 
 我们先从最基础的看起，它是怎么解决「多个 Agent 互相踩踏」这个老大难问题的？
 
@@ -96,9 +96,9 @@ IDE 是「人写代码，AI 在旁边补全」。Orca 和 T3 Code 往前走了�
 
 我自己的习惯是，写复杂架构喜欢用 `Claude Opus 5.5`，跑常规脚本想用 `DeepSeek V4.1` 或者 `Kimi K3.1` 省点钱，有时候还要切到 `Gemini 4 Hydrogen` 对照看结果。在 Mira 里，**每个会话都可以单独选智能体、模型和推理强度**。
 
-![多模型调度与三种额度来源隔离机制](/img/mira-intro/03-model-routing-credits.png)
+![多模型调度与三种额度来源隔离机制](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/03-model-routing-credits.png)
 
-![Mira 桌面端模型与额度来源选择面板实拍](/img/mira-intro/02-desktop-model-picker.png)
+![Mira 桌面端模型与额度来源选择面板实拍](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/02-desktop-model-picker.png)
 
 左边窗格用 Claude Code 挂着 Anthropic 个人订阅，右边窗格用 DSH 挂着你自己的 DeepSeek API Key，旁边再开一个 OpenCode 走本地 Ollama 跑的 `qwen3`。
 
@@ -112,9 +112,9 @@ IDE 是「人写代码，AI 在旁边补全」。Orca 和 T3 Code 往前走了�
 
 当你把页面切到左边栏最上面的「消息」，找到那个叫 Mira Bot 的家伙时，玩法才算真正升级。
 
-![Mira Bot 派活与多助手协作流程](/img/mira-intro/04-mira-bot-workflow.png)
+![Mira Bot 派活与多助手协作流程](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/04-mira-bot-workflow.png)
 
-![Mira Bot 私信派活与右侧助手事项面板实拍](/img/mira-intro/03-desktop-mirabot-dm.png)
+![Mira Bot 私信派活与右侧助手事项面板实拍](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/03-desktop-mirabot-dm.png)
 
 我拿它做过一次小实验。
 
@@ -138,9 +138,9 @@ Mira Bot 自己不亲自写代码。它的角色就像个靠谱的项目经理�
 
 在桌面端左上角的空间菜单里，有一个开关叫「设为协作空间」，点一下，完全免费。官方反复强调了一点，开启后不会把你的代码和文件上传到云端，所有数据依然留在你自己的电脑硬盘上，它只是拉起了一条加密的中继隧道。
 
-![加密隧道连接电脑与手机端](/img/mira-intro/05-mobile-remote-control.png)
+![加密隧道连接电脑与手机端](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/05-mobile-remote-control.png)
 
-![Mira 手机端 iOS App 真实界面：随时查看会话、审批授权与接着派活](/img/mira-intro/06-mobile-app-showcase.png)
+![Mira 手机端 iOS App 真实界面：随时查看会话、审批授权与接着派活](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/06-mobile-app-showcase.png)
 
 这意味着啥？
 
@@ -156,9 +156,9 @@ Mira Bot 自己不亲自写代码。它的角色就像个靠谱的项目经理�
 
 Mira 内置的插件里把 Computer Use 做成了三种连接方式，内嵌浏览器、独立 Chrome 实例、以及装在你日常 Chrome 上的浏览器扩展。
 
-![Computer Use 三种浏览器模式与权限隔离](/img/mira-intro/06-computer-use-modes.png)
+![Computer Use 三种浏览器模式与权限隔离](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/06-computer-use-modes.png)
 
-![Mira 桌面端 Computer Use 插件设置实拍](/img/mira-intro/04-desktop-computer-use.png)
+![Mira 桌面端 Computer Use 插件设置实拍](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/04-desktop-computer-use.png)
 
 我最常用的是浏览器扩展模式。
 
