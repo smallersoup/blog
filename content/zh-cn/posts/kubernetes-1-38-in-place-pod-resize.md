@@ -56,7 +56,7 @@ kubectl patch node kwok-node-142 --subresource=status --type=merge \
 
 随后读到的 `status.resources` 仍然为空。
 
-![更新前后的 Pod UID 和资源请求](/img/kubernetes-138/02-resize-same-uid.png)
+![更新前后的 Pod UID 和资源请求](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/kubernetes-138/02-resize-same-uid.png)
 
 `status.resources` 记录 kubelet 已应用到 Pod 的资源。这组输出能确认 API 保存了新的请求量。
 
@@ -64,7 +64,7 @@ kubectl patch node kwok-node-142 --subresource=status --type=merge \
 
 节点只有 1 核，刚改过的 Pod 请求 250m，账面上还剩 750m。我先放一个请求 800m 的新 Pod。它停在 Pending，调度事件里写着 Insufficient cpu。再放一个请求 700m 的 Pod，这回调度器把它放到了同一台节点上。
 
-![调度器如何处理 800m 和 700m](/img/kubernetes-138/03-scheduler-cpu.png)
+![调度器如何处理 800m 和 700m](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/kubernetes-138/03-scheduler-cpu.png)
 
 我特意把两次请求放在 750m 两边。800m 这个数有讲究。按扩容前的 100m 来算，它有位置。现在它排不进去，700m 却能进去，这就把 patch 返回的那句 patched 又往前验证了一步。调度器已经按新的请求量在算了。
 
@@ -100,7 +100,7 @@ KUBERC=./lab.kuberc kubectl getpods -n drill -o name
 
 第一条出来的是熟悉的宽表，多了 IP 和 NODE 等列。第二条只回了 pod/resize-demo，因为显式写的 -o name 优先于别名里的默认值。这个细节比缩写本身更对我的胃口。看一眼列表随手打个别名，管道里要接资源名时，照样可以把输出格式写清楚。演练时用 KUBERC 把这份偏好限定在本次命令，方便拿同一份配置反复比较。
 
-![kuberc 别名与显式输出选项](/img/kubernetes-138/04-kuberc-alias.png)
+![kuberc 别名与显式输出选项](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/kubernetes-138/04-kuberc-alias.png)
 
 还有个实际场景。你从聊天窗口复制一段排查命令，用自己的终端跑了一遍。旁边的同事也复制了，结果两个人屏幕上的列对不上。各自的本地偏好都有可能参与进来。真要把命令放进值班文档，像输出格式这种会影响后续步骤的参数，写在命令本身更容易交接。
 
