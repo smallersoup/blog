@@ -4,7 +4,10 @@ date: '2019-10-17 14:44:30'
 updated: '2019-10-17 14:44:30'
 tags: [docker]
 permalink: /201910171444docker
+summary: "记录在 EC2 实例上安装 Docker、启动容器并验证服务的过程。"
 ---
+
+## 准备 EC2 实例
 
 **前提：亚马逊云已经配置好启动。**
 
@@ -19,6 +22,9 @@ permalink: /201910171444docker
 ```
 sudo su
 ```
+
+## 安装并启动 Docker
+
 用yum执行安装docker提示No package docker avaible
 ```
 yum install docker -y
@@ -92,7 +98,7 @@ chkconfig docker on
 docker version
 ```
 ![在这里插入图片描述](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20190715082306840.png)
-拉取 docker 镜像：
+## 拉取并运行容器
 
 好了，现在让我们直接拉取别人做好的 docker 镜像。这里选择的是 github上的 shadowsock vpn docker 镜像，直接执行以下命令：
 ```
@@ -111,6 +117,9 @@ docker run -d -p 8001:8001 oddrationale/docker-shadowsocks -s 0.0.0.0 -p 8001 -k
 docker ps -a
 ```
 ![在这里插入图片描述](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20190715082427543.png)
+
+## 验证部署
+
 linux上curl命令调：
 ```
 curl -k localhost:8001

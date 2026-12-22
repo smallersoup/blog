@@ -4,23 +4,24 @@ date: '2019-10-17 15:25:57'
 updated: '2019-10-17 15:25:57'
 tags: [工具, typora]
 permalink: /201910171525tools
+summary: "介绍一款支持实时预览的 Markdown 编辑器，展示表格、公式、主题和导出功能。"
 ---
 ![](https://img.hacpai.com/bing/20190115.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## Markdown 编辑器简介
 
 Markdown 其实向来是文字爱好者和码农们的小众需求，市面上也涌现出了形形色色的 Markdown 编辑器，Mou、Typed、Ulysess、Macdown、简书、有道云等，这些比较流行的 Markdown 编辑器，都基本采用了「写字」和「预览」相分离的策略。
 
 Typora的设计理念就是极致简洁，它将「写字」和「预览」这两件事情合并了，输入的地方，也是输出的地方，即所见即所得。
 
-**编辑预览合一：**
+## 实时预览
 
 所有的行内元素（如加粗、斜体）都会根据当前是否在编辑态而智能地在编辑态和预览态切换，而区块级元素（如标题、列表）则会在按下 Enter 后即时渲染，不能再次编辑。
 
 ![编辑预览合一](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/4faedb97bb889ae8690874d5f1f26026.png)
 
-**表格、代码、公式编辑：**
+## 表格、代码和公式
 
 之所以把这三个放一块是因为他们都是区块元素，而且它们都可以使用快捷键插入。
 
@@ -62,7 +63,7 @@ Typora支持Latex的公式编辑，公式编辑几乎和代码编辑的使用方
 ![公式](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/8b3278f9fabab43bc268ad36ac9a4694.png)
 
 
-**插入图片：**
+## 插入图片
 
 在传统的 Markdown 编辑器中，如果想要插入一张图片，默认的语法是这样的：
 
@@ -73,13 +74,13 @@ Typora支持Latex的公式编辑，公式编辑几乎和代码编辑的使用方
 
 ![插入图片](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/340317d5399591267e35f3494c7efe72.png)
 
-**自定义主题：**
+## 自定义主题
 
 下载完成后默认会带有几套主题：Github、newprint、Night、pixyll、whitey
 
 ![自定义主题](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/6fe13163604293ff8bb542000e808f16.png)
 
-**导出：**
+## 导出文档
 
 Typora的导出选项提供了很多选项，PDF、html等等，
 

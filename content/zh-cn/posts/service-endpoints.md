@@ -8,6 +8,7 @@ tags:
   - Kubernetes
 categories:
   - Kubernetes
+summary: "Service 创建后没有可用后端时，按选择器、Pod 就绪状态和端口名逐项检查。"
 ---
 
 以带选择器的 Service 为例，先区分两种情况：EndpointSlice 没有后端地址，或者已经有地址但没有就绪的后端。这两种情况都可能表现为 Service 连不通，但排查起点不同。

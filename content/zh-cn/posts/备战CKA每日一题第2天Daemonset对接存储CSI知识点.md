@@ -4,6 +4,7 @@ date: '2019-11-19 09:54:46'
 updated: '2019-11-21 23:24:21'
 tags: [kubernetes, CKA]
 permalink: /201911190954kube
+summary: "围绕 DaemonSet 与 CSI 驱动的部署关系，整理第二天的 CKA 备考知识点。"
 ---
 
 **接上一篇[备战CKA每日一题——第1天](https://liabio.blog.csdn.net/article/details/103126903)**

@@ -4,9 +4,10 @@ date: '2019-10-17 17:57:03'
 updated: '2019-10-17 17:57:03'
 tags: [java, springmvc]
 permalink: /201910171756java
+summary: "从 Tomcat 日志定位静态资源 404，并给出 Spring MVC 的三种资源映射配置。"
 ---
 
-## 正文
+## 复现静态页面 404
 
 今天在tomcat里部署运行了一个小工程，工程结构如下：
 
@@ -23,6 +24,8 @@ permalink: /201910171756java
 去看webapps里工程目录下，index.html文件是有的，见鬼了，是哪儿出了问题？
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/de65e64c8f1ef51a3d2287a02a3d5a66.png)
+
+## 从 Tomcat 日志定位 Servlet 映射
 
 然后看到控制台日志（或者tomcat_home/logs/catalina.log）报错如下：
 
@@ -61,7 +64,7 @@ und for HTTP request with URI [/artmuseum/index.html] in DispatcherServlet with 
 
 
 
-**可以通过以下几种方式去解决：**
+## Spring MVC 静态资源的三种配置方式
 
 
 

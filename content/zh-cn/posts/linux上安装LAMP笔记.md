@@ -4,10 +4,13 @@ date: '2019-10-18 13:11:44'
 updated: '2019-10-18 13:11:44'
 tags: [linux, lamp]
 permalink: /201910181311linux
+summary: "用 Yum 安装 Apache、MariaDB 和 PHP，记录服务验证与数据库登录问题。"
 ---
 B哥最近在参加比赛，需要把一个php项目部署到服务器上，故此在linux上安装LAMP环境，用于部署项目，第一次安装，做点儿笔记记录一下。
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191017235607126.jpeg)
+
+## 安装 LAMP 组件
 
 安装条件：
 
@@ -42,6 +45,8 @@ rpm -qa|grep -P "httpd|php|maria"
 正常情况输出如下：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191017235607313.jpeg)
+
+## 启动和验证 Apache
 
 启动httpd：
 
@@ -80,6 +85,8 @@ systemctl restart httpd
 ```
 
 具体原因就不得而知了。重启以后在用curl命令调用就返回200OK了。
+
+## 启动 MariaDB 与重置密码
 
 启动mariadb：
 
@@ -150,6 +157,8 @@ mysql -uroot -p
 输入密码，登陆进去如下：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191017235608705.jpeg)
+
+## 验证 PHP
 
 测试php：
 

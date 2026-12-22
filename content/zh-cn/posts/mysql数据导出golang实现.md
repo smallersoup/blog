@@ -4,9 +4,10 @@ date: '2019-10-18 13:34:05'
 updated: '2019-10-18 13:34:05'
 tags: [mysql]
 permalink: /201910181333mysql
+summary: "用 Go 编写命令行工具，将 MySQL 表数据导出为 Excel，并演示参数与使用方式。"
 ---
 
-## 正文
+## 导出依赖
 
 mysql数据导出为excel文件，golang实现：
 
@@ -21,6 +22,8 @@ $ go get -u github.com/go-sql-driver/mysql
 **具体说明请看：**
 [库地址](https://github.com/go-sql-driver/mysql)
 [wiki说明](https://github.com/go-sql-driver/mysql/wiki/Examples)
+
+## 命令行参数
 
 代码示例如下，用到了go的flag包的能力，传入命令行参数。具体看helpInfo：
 ```source-shell
@@ -40,7 +43,7 @@ Usage of mysqldataexport:
     	the tables will export data, multi tables separator by comma, default:op_log,sc_log,sys_log
 ```
 
-代码：
+## Go 导出代码
 
 ```go
 package main
@@ -205,7 +208,7 @@ func usage() {
 }
 
 ```
-操作示例：
+## 编译和导出示例
 
 编译代码生成可执行文件：
 ```

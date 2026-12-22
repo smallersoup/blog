@@ -4,6 +4,7 @@ date: '2019-10-17 14:43:07'
 updated: '2019-10-17 14:43:07'
 tags: [kubernetes]
 permalink: /201910171442kube
+summary: "用失败的 Job 对比 Never 与 OnFailure 两种重启策略，观察 Pod 重试与 Job 的失败状态。"
 ---
 ![](https://img.hacpai.com/bing/20180724.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 

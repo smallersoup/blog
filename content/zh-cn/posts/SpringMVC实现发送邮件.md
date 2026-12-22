@@ -4,9 +4,10 @@ date: '2019-10-17 18:03:34'
 updated: '2019-10-17 18:03:34'
 tags: [java, springmvc, email]
 permalink: /201910171803java
+summary: "在 Spring MVC 中配置邮件发送与测试，并定位无法解析 email.protocol 的原因。"
 ---
 
-## 正文
+## 邮件依赖
 
 今天来试着用SpringMVC发送邮件，主要需要依赖以下两个包；
 
@@ -25,6 +26,8 @@ permalink: /201910171803java
 <version>1.4.5</version>
 </dependency>
 ```
+
+## 配置 Spring 邮件组件
 
 spring-mail.xml配置文件如下：
 
@@ -103,6 +106,8 @@ email.auth=true
 email.timout=25000
 ```
 
+## 发送简单邮件
+
 发送简单邮件代码：
 
 ```java
@@ -151,6 +156,8 @@ public class EmailServiceImpl implements EmailService {
    }
 }
 ```
+
+## 排查属性占位符异常
 
 跑单元测试的时候报：Could not resolve placeholder异常，不可以解析email.protocol
 

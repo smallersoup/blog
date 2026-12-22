@@ -9,6 +9,7 @@ tags:
   - 云原生
 categories:
   - Kubernetes
+summary: "结合 KWOK 虚拟节点，记录 Kubernetes 1.38 Pod 级 CPU 和内存原地调整实验。"
 ---
 
 一个 Pod 跑着跑着，CPU 或内存不够用了，能不能把它的预算直接调大？Kubernetes 1.38 把 **Pod 级 CPU 和内存的原地调整**转成了稳定版。我用一组小实验看看资源申请改完以后，调度器会怎么放下一个 Pod。

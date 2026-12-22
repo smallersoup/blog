@@ -4,7 +4,11 @@ date: '2019-10-18 13:05:47'
 updated: '2019-10-18 13:05:47'
 tags: [golang]
 permalink: /201910181305golang
+summary: "从跨文件调用示例出发，阅读 Go 1.8.3 的初始化流程和 go 命令源码。"
 ---
+
+## 跨包函数调用问题
+
 前段时间有群友在群里问一个go语言的问题：
 
 就是有一个main.go的main函数里调用了另一个demo.go里的hello()函数。其中main.go和hello.go同属于main包。但是在main.go的目录下执行go run main.go却报hello函数没有定义的错：
@@ -56,7 +60,7 @@ func hello() {
 
 虽然是个很简单的问题，但是也涉及到了go语言底层对于命令行参数的解析。那就来分析一下语言底层的实现吧，看一下底层做了什么，为什么报这个错？
 
-**分析：**
+## Go 命令源码与初始化流程
 
 *以下使用到的Go SDK版本为1.8.3*
 
@@ -124,6 +128,8 @@ func init() {
 ```
 
 init()中，将runRun（其实类型是一个方法，用于处理run后的参数）赋值给cmdRu.run，addBuildFlags(cmdRun)主要是给run后面增加命令行参数（如：-x是打印其执行过程中用到的所有命令，同时执行它们）。其他15个命令和cmdRun类似，各有各的run实现。
+
+## 命令注册与执行
 
 下来主要看main.go中main的这块代码：
 

@@ -4,6 +4,7 @@ date: '2019-10-16 23:14:24'
 updated: '2019-10-22 19:40:57'
 tags: [kubernetes]
 permalink: /201910162317kube
+summary: "沿 kube-controller-manager 源码追踪垃圾回收器的启动、资源监听和依赖图构建。"
 ---
 ![](https://img.hacpai.com/bing/20190604.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
@@ -28,13 +29,16 @@ permalink: /201910162317kube
 
 ---
 
-## 正文
+## 启用垃圾回收控制器
 
 想要启用`GC`，需要在`kube-apiserver`和`kube-controller-manager`的启动参数中都设置`--enable-garbage-collector`为`true`,`1.13.2`版本中默认开启`GC`。
 
 **需要注意：两组件该参数必须保持同步。**
 
 ----
+
+## 加载控制器默认配置
+
 `kube-controller-manager`启动入口，`app.NewControllerManagerCommand()`中加载`controller manage`r默认启动参数，创建`* cobra.Command`对象：
 
 ```go
@@ -129,6 +133,8 @@ func SetDefaults_GarbageCollectorControllerConfiguration(obj *kubectrlmgrconfigv
 	}
 }
 ```
+
+## 启动垃圾回收控制器
 
 回到Run函数，里面调用了NewControllerInitializers启动所有控制器：
 ![在这里插入图片描述](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20190902154623724.png)
@@ -236,6 +242,9 @@ func (h *debugHTTPHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 ```
 
 ![在这里插入图片描述](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/2019090223362528.png)
+
+## 同步可删除资源与监听器
+
 GarbageCollector通过restMapper定期重置可删除的资源类型，更新GraphBuilder中的monitors，monitors将创建所有资源类型的变更通知回调函数，将变化的资源对象加入到GraphBuilder的graphChanges队列，GraphBuilder的runProcessGraphChanges()会一直从队列中获取变化，构建一个缓存对象之间依赖关系的图形，以及触发dependencyGraphBuilder将可能被垃圾收集的对象排队到`attemptToDelete`队列，并将其依赖项需要孤立的对象排队到`attemptToOrphan`队列。GarbageCollector具有使用这两个队列的工作人员runAttemptToDeleteWorker和runAttemptToOrphanWorker死循环，分别从`attemptToDelete`队列和`attemptToOrphan`队列取出，向API服务器发送请求以相应地删除更新对象。
 
 ```go
@@ -315,6 +324,8 @@ type GraphBuilder struct {
 	ignoredResources map[schema.GroupResource]struct{}
 }
 ```
+
+## 构建依赖图与事件队列
 
 创建NewGarbageCollector结构体：
 ```go
@@ -435,6 +446,8 @@ func (gb *GraphBuilder) controllerFor(resource schema.GroupVersionResource, kind
 该方法主要功能是：
 1、将新增、更改、删除的资源对象构建为event结构体，放入GraphBuilder的graphChanges队列里，最终被runProcessGraphChanges这个worker消费；
 2、构建大多数内置资源的SharedInformerFactory，构建失败的用cache.NewInformer构建（通过CRD定义的对象以及部分k8s内置对象）
+
+## 启动监听器和工作队列
 
 代码继续回到k8s.io\kubernetes\cmd\kube-controller-manager\app\core.go中的`startGarbageCollectorController`中，看`
 garbageCollector.Run(workers, ctx.Stop)`方法：

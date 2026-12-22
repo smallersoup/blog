@@ -4,6 +4,7 @@ date: '2019-10-18 13:06:55'
 updated: '2019-10-18 13:06:55'
 tags: [elasticsearch]
 permalink: /201910181306elasticsearch
+summary: "用 Elasticsearch 5.x 示例说明如何删除文档、按条件批量删除和删除索引。"
 ---
 以下测试在elasticsearch5.6.10版本。
 

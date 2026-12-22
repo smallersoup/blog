@@ -4,6 +4,7 @@ date: '2019-10-17 14:37:39'
 updated: '2019-10-17 14:37:39'
 tags: [服务器]
 permalink: /201910171437aes
+summary: "回顾 EC2 免费期结束后的扣费，记录核对账单、清理资源和提交退款工单的经过。"
 ---
 ![](https://img.hacpai.com/bing/20180512.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
@@ -14,6 +15,8 @@ permalink: /201910171437aes
 很简单，全程基本都是中文，不用担心看不懂英文。
 
 ----
+
+## 免费期结束后继续扣费
 
 我是2018年6月30号注册的账号，在EC2面板创建了一个实例，平时就上上谷歌；国内网速慢，在上面下载一些kubernetes镜像，编译一些golang项目。
 
@@ -28,6 +31,8 @@ permalink: /201910171437aes
 到10月份又收到信用卡扣费提醒：
 ![(/img/2019-10-13-cloud-service-server-deduct-fee.md/fee5.PNG)\]](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191013230948297.png)
 这次我就解释不了了。
+
+## 检查账单并释放资源
 
 登陆亚马逊控制台，点击到【用户名】>> 我的账户 >> 账单，选择7月份，看到扣费详情：
 ![(/img/2019-10-13-cloud-service-server-deduct-fee.md/fee6.PNG)\]](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191013230956871.png)
@@ -44,6 +49,8 @@ permalink: /201910171437aes
 有一个默认安全组，是直接删不掉的，需要去删除vpc，安全组就会被删除。![(/img/2019-10-13-cloud-service-server-deduct-fee.md/fee1.png)\]](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191013231010720.png)
 
 如果不是因为免费，1核2M，40G硬盘这价格，其实还是很贵的。
+
+## 提交退款工单
 
 能不能把这些费用让退回来呢？于是我点击 支持中心 >> create case：
 ![(/img/2019-10-13-cloud-service-server-deduct-fee.md/fee7.PNG)\]](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191013231020827.png)
@@ -80,6 +87,8 @@ let us know if you have any questions regarding the billing aspects of our servi
 提case时也不用担心英语不好，怕客服看不懂，直接在谷歌翻译上翻译一下就可以，基本都可以理解！
 
 其实AWS的服务真的挺好、只要不是恶意使用还去退款的、基本上都可以申请退款成功。
+
+## 免费套餐使用记录
 
 如果你也在使用亚马逊，以下这些点还是得注意一下，避免带来困扰：
 

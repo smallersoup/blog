@@ -4,10 +4,13 @@ date: '2019-10-18 13:33:00'
 updated: '2019-10-18 13:33:00'
 tags: [shell]
 permalink: /201910181332shell
+summary: "记录排查 Redis 健康检查脚本的过程，定位导致字符串比较失败的回车符。"
 ---
 
 
 
+
+## Redis 健康检查的需求
 
 redis在容器化的过程中，涉及到纵向扩pod实例cpu、内存以及redis实例的maxmemory值，statefulset管理的pod需要重启。所以把redis集群的状态检查放到了健康检查中，依赖statefulset的原生能力（pod实例ready后才重启下一个，ready后endpoints controller将pod信息更新到endpoints资源对象中）,而没有在redis operator中写逻辑去判断。
 
@@ -22,6 +25,8 @@ redis在容器化的过程中，涉及到纵向扩pod实例cpu、内存以及red
 如果redis集群为纵向扩容(扩CPU、内存)升级重启，cluster_known_nodes不为1，cluster_state为ok时才认为集群正常，才能重启下一个pod。
 
 
+
+## 定位字符串判断失败
 
 因为涉及到字符串相等判断，所以用以下这样判断：
 ```shell
@@ -50,6 +55,8 @@ vi 1.txt查看文件，在vi里用set ff命令查看文件格式为unix，但是
 网上说^M是windows格式文本文件的换行符\r\n，可以用dos2unix命令转为unix格式。但是执行cluster info命令全程在linux中操作，而且重定向到文件中set ff命令看到也是unix格式。这点还是很费解。
 
 
+
+## 清除回车符并修正脚本
 
 先用sed命令将^M换掉，试了sed  's/^M//g'没有用，所以选择用sed 's?\r??g'替换，最终脚本如下。
 

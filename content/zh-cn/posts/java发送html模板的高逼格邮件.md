@@ -4,9 +4,10 @@ date: '2019-10-18 13:26:26'
 updated: '2019-10-18 13:26:26'
 tags: [java, email]
 permalink: /201910181325java
+summary: "用 Spring Boot 发送带内嵌图片的 HTML 邮件，并在发送前替换模板占位符。"
 ---
 
-## 正文
+## HTML 模板邮件示例
 
 
 最近做了一个监测k8s服务pod水平伸缩发送邮件的功能（当pod的cpu/内存达到指定阈值后会水平扩展出多个pod、或者指定时间内pod数应扩展到指定数量），一开始写了个格式很low的邮件，像下面这样：
@@ -18,6 +19,8 @@ permalink: /201910181325java
 感兴趣的小伙伴可以参考，模板可以找你公司前端和美工小姐姐设计。
 
 因为监测k8s服务pod水平伸缩是用go开发的，发送通知邮件提供了个接口，用springboot写的，以下也用springboot做demo
+
+## 添加 Spring Boot 邮件依赖
 
 Springboot的pom.xml文件：
 ```xml
@@ -82,6 +85,8 @@ Springboot的pom.xml文件：
 ```
 
 
+## 设计模板与占位符
+
 pod-scale-alarm.html模板文件：
 模板中的{0}、{1}这样的占位符后面java代码会替换掉
 ```html
@@ -130,6 +135,8 @@ pod-scale-alarm.html模板文件：
 ```
 success-alarm.png图标：
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/4ab725309eaa4743cdada229209b1ade.png)
+
+## 生成并发送邮件
 
 java代码如下，简单的demo，优化可以自己在项目中去做。
 ```java

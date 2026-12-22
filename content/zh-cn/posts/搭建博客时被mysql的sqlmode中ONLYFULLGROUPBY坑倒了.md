@@ -4,6 +4,7 @@ date: '2019-11-03 09:54:58'
 updated: '2019-11-03 09:54:58'
 tags: [mysql, blog]
 permalink: /201911030954mysqlblog
+summary: "从博客部署时遇到的 SQL 报错出发，说明 ONLY_FULL_GROUP_BY 的行为与处理方式。"
 ---
 
 ## 1、背景

@@ -4,6 +4,7 @@ date: '2019-10-17 14:46:13'
 updated: '2019-10-17 14:46:13'
 tags: [kubernetes, ingress-nginx]
 permalink: /201910171445kube
+summary: "记录 ingress-nginx 的部署过程，并验证 Ingress 是否能把请求路由到后端服务。"
 ---
 ![](https://img.hacpai.com/bing/20190422.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 

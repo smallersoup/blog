@@ -4,15 +4,15 @@ date: '2019-10-17 15:23:44'
 updated: '2019-10-17 15:23:44'
 tags: [beego, golang, curl]
 permalink: /201910171522beego
+summary: "梳理 Beego 的请求体与异常处理配置、三种参数接收方式，以及 curl 的 URL 引号用法。"
 ---
 ![](https://img.hacpai.com/bing/20190706.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
 
 今天来看三件事：
 
-#### **1、beego的两个重要参数：**
+## Beego 请求体与异常处理配置
 
 **beego.BConfig.CopyRequestBody：**
 
@@ -64,7 +64,7 @@ HTTPPort = 8081
 
 有兴趣可以看看各位大佬激烈的讨论。
 
-**2、beego参数接收：**
+## 接收路径、查询和表单参数
 
 **第一种：路径参数 (Path Parameters)：**
 
@@ -136,7 +136,7 @@ myStruct := MyStruct{}
 json.Unmarshal(this.Ctx.Input.RequestBody, &myStruct)
 ```
 
-**3、执行curl命令：**
+## 处理 curl URL 中的特殊字符
 
 执行curl命令调接口时，参数传递需要注意：
 

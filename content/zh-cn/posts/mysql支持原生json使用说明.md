@@ -4,9 +4,10 @@ date: '2019-10-17 18:08:26'
 updated: '2019-10-17 18:08:26'
 tags: [mysql]
 permalink: /201910171808mysql
+summary: "用 SQL 示例演示 MySQL 原生 JSON 字段的创建、写入、查询和局部更新。"
 ---
 
-## 正文
+## JSON 字段与建表示例
 
 MySQL在5.7.8开始对json原生支持，本文将对MySQL中json类型的用法简单说明，希望对你有用。
 
@@ -32,7 +33,7 @@ CREATE TABLE testproject (
 
 **注：**JSON类型不能有默认值。
 
-### 插入JSON
+## 插入 JSON
 
 
 插入 json 格式的字符串，可以是对象的形式，也可以是数组的形式，
@@ -46,7 +47,7 @@ INSERT INTO `testproject` (student, skill) VALUES ('{"id": 5, "name": "guogege"}
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/7766e0dd76091032df10a2d0a966124e.png)
 
-### 查询JSON：
+## 查询 JSON
 
 查询 json 中的数据用 column->path 的形式，其中对象类型 path 这样表示 $.path, 而数组类型则是 $[index]
 
@@ -168,7 +169,7 @@ mysql> SELECT * FROM testproject WHERE JSON_CONTAINS(skill, '1');
 ```
 
 
-### 更新数据
+## 更新 JSON
 
 
 
@@ -254,7 +255,7 @@ json_remove() 删除元素。
 
 
 
-**json_replace：**
+### JSON_REPLACE
 
 ```sql
 mysql> select * from testproject;                                                                                      
@@ -287,7 +288,7 @@ mysql> select * from testproject;
 3 rows in set (0.00 sec)
 ```
 
-**json_set：**
+### JSON_SET
 
 ```sql
 mysql> select * from testproject;
@@ -315,7 +316,7 @@ mysql> select * from testproject;
 3 rows in set (0.00 sec)
 ```
 
-**json_insert：**
+### JSON_INSERT
 
 ```sql
 mysql> select * from testproject;                                                                                      
@@ -344,7 +345,7 @@ mysql> select * from testproject;
 3 rows in set (0.00 sec)
 ```
 
-**json_remove() :**
+### JSON_REMOVE
 
 ```sql
 mysql> select * from testproject;

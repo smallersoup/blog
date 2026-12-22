@@ -4,9 +4,10 @@ date: '2019-10-18 13:31:08'
 updated: '2019-10-18 13:31:08'
 tags: [kubernetes]
 permalink: /201910181331k8s
+summary: "以 Redis 为例讲解 Kubernetes Operator 的设计、代码生成、调试、镜像构建和高可用。"
 ---
 
-## 正文
+## Operator 开发示例
 
 Operator 是 CoreOS 推出的旨在简化复杂有状态应用管理，它是一个感知应用状态的控制器，通过扩展 Kubernetes API 来自动创建、管理和配置应用实例。 Operator 基于 CRD 扩展资源对象，并通过控制器来保证应用处于预期状态。
 

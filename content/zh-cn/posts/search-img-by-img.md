@@ -18,6 +18,7 @@ tags:
 - Towhee
 categories: AIGC
 img: https://images.kubeinfo.cn/uPic/202109151325055.png
+summary: "演示如何提取图片向量、建立索引，并用向量检索找到相似图片。"
 ---
 # 手把手带你 5 分钟构建以图搜图系统
 

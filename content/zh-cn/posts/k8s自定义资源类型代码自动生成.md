@@ -4,16 +4,18 @@ date: '2019-10-18 13:29:09'
 updated: '2019-10-18 13:29:09'
 tags: [kubernetes]
 permalink: /201910181329k8s
+summary: "使用 Kubernetes code-generator 为自定义资源生成客户端代码，记录依赖和脚本运行问题。"
 ---
 
-## 正文
+## 运行代码生成脚本
 
 
 用以下命令生成代码：
 ```sh
 ./generate-groups.sh all "github.com/openshift-evangelist/crd-code-generation/pkg/client" "github.com/openshift-evangelist/crd-code-generation/pkg/apis" "ingressgroup:v1"
 ```
-### 第一个报错
+### 生成依赖相关报错
+
 生成代码报错：
 ```sh
 Generating deepcopy funcs
@@ -31,7 +33,8 @@ https://medium.com/@trstringer/create-kubernetes-controllers-for-core-and-custom
 [https://www.jianshu.com/p/dcfe6eac4152](https://www.jianshu.com/p/dcfe6eac4152)
 
 
-### 第二个报错：
+### GOPATH 中的 apimachinery 依赖
+
 ```sh
 Generating deepcopy funcs
 F1104 02:57:44.419529      35 main.go:82] Error: Failed executing generator: some packages had errors:
@@ -50,7 +53,8 @@ $GOPATH/src
 $GOPATH/src/github.com/
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/1dbf78a43881c04ec67bc77955a84201.png)
 
-### 第三个报错
+### 脚本运行平台
+
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/185c6b7818fa5f451e3248adfc837d2d.png)
 ```sh
 Generating deepcopy funcs
@@ -60,7 +64,8 @@ unable to format file "D:\\SoftwareAndProgram\\program\\Go\\Development\\src\\gi
 ```
 windows上执行报这个错，需要在linux上执行generate-groups.sh 脚本。
 
-### 最终生成如下：
+## 生成结果与目录结构
+
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/e77908ca30379d872bc61040d05f0a21.png)
 
 ```sh

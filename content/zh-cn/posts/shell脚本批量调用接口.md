@@ -4,15 +4,17 @@ date: '2019-10-17 14:50:11'
 updated: '2019-10-17 14:50:11'
 tags: [shell]
 permalink: /201910171449shell
+summary: "用 Shell 和 curl 批量调用 Beego 接口，生成用于页面查询测试的数据。"
 ---
 ![](https://img.hacpai.com/bing/20190405.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 批量插入的需求
 
 **&emsp;&emsp;要求在页面查询到5000条数据，为了方便插入，用shell脚本写curl命令调用自己写的代码接口；**  
 
-**脚本如下：**
+## 编写批量请求脚本
+
 ```shell
 #!/bin/bash
 a=0
@@ -32,12 +34,15 @@ done
 ```
 ![批量curl脚本](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/e6c0e7d20e52cc72a5a802afa5196c5f.png)
 
-**执行脚本**
+## 执行脚本
 
 ```sh batch_curl.sh  gege  21```
 
 **执行结果**
 ![10次curl执行结果](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/a601cc1d3cd4f11718a4b23aba08b1f6.png)
+
+## Beego 接口示例
+
 
 **该接口是用go语言提供的demo接口：如下：**
 

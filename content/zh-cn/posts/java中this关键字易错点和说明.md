@@ -4,11 +4,12 @@ date: '2019-10-17 15:36:27'
 updated: '2019-10-17 15:36:27'
 tags: [java]
 permalink: /201910171536java
+summary: "用 Servlet 继承示例解释 Java 中 this 的指向，再梳理构造器、内部类和静态方法的用法。"
 ---
 ![](https://img.hacpai.com/bing/20180324.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## Servlet 调用中的 this
 
 今天首先来看个问题，用原生servlet实现的接口，大家看下控制台输出结果是什么？
 
@@ -140,7 +141,7 @@ https://www.cnblogs.com/zheting/p/7751752.html
 
 
 
-### Java中this关键字使用小结：
+## Java 中 this 的用法
 
 
 
@@ -355,7 +356,7 @@ java允许同一个对象的方法直接调用该对象的属性或者方法，�
 
  -------------
 
-**注意：java中为什么在static中不能使用this关键字？**
+## 静态方法中的 this 限制
 
 Static方法是类方法，先于任何的实例（对象）存在。即Static方法在类加载时就已经存在了，但是对象是在创建时才在内存中生成。而this指代的是当前的对象在方法中定义使用的this关键字,它的值是当前对象的引用。也就是说你只能用它来调用属于当前对象的方法或者使用this处理方法中成员变量和局部变量重名的情况，而且，更为重要的是this和super都无法出现在static 修饰的方法中，static 修饰的方法是属于类的，该方法的调用者可能是一个类,而不是对象。如果使用的是类来调用而不是对象，则 this就无法指向合适的对象.所以static 修饰的方法中不能使用this
 

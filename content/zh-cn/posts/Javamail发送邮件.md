@@ -4,15 +4,17 @@ date: '2019-10-18 13:27:45'
 updated: '2019-10-18 13:27:45'
 tags: [java, email]
 permalink: /201910181327java
+summary: "用 JavaMail 发送普通邮件和带图片的 HTML 邮件，并记录 SMTP 连接超时的排查过程。"
 ---
 
-## 正文
+## JavaMail 发送邮件
 
 这几篇文章写的就挺好了，传送过去看看吧：
 
 1、 [使用JavaMail创建邮件和发送邮件](https://www.cnblogs.com/xdp-gacl/p/4216311.html)
 
-可能遇到的问题：
+## SMTP 连接超时
+
 1、因为端口号问题导致的错误：
 ```sh
 javax.mail.MessagingException: Exception reading response;
@@ -32,6 +34,8 @@ javax.mail.MessagingException: Exception reading response;
 ```
 问题和解决这里可以看到，把port configuration from 465 to 587(把端口从465改成587)
 https://stackoverflow.com/questions/31535863/error-when-sending-email-via-java-mail-api
+
+## 发送带图片的 HTML 邮件
 
 2、[使用javamail发送内嵌图片的html格式邮件](http://outofmemory.cn/code-snippet/1194/usage-javamail-send-neiqian-tupian-html-format-email)
 
@@ -162,6 +166,9 @@ public class SendEmailUtil {
     }
 }
 ```
+
+## Spring Boot 邮件依赖
+
 SpringBoot发送邮件需要加依赖：
 ```xml
   <dependency>

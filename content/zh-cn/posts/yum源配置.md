@@ -4,7 +4,11 @@ date: '2019-10-18 13:21:40'
 updated: '2019-10-19 14:41:50'
 tags: [linux, yum]
 permalink: /201910181321linux
+summary: "在旧版 Red Hat 上配置 CentOS Yum 源，记录依赖升级、缓存刷新和验证过程。"
 ---
+
+## RPM 与 Yum 的依赖管理
+
 在配置yum前首先得说说rpm，在redhat和centos linux系统上，rpm作为软件包管理工具，可以方便的安装、查询、卸载软件包。常见命令如下：
 
 ```sh
@@ -41,6 +45,8 @@ This system is not registered to Red Hat Subscription Management. You can use su
 所以我们需要把yum源修改为centos的源。
 
 
+
+## 替换 Yum 和依赖包
 
 查看自带yum：
 
@@ -104,6 +110,8 @@ rpm -Uvh python-urlgrabber-3.10-8.el7.noarch.rpm --nodeps
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/f810c1c0b1dfd72aff9a543b6854f531.png)
 
 
+## 配置 CentOS 软件源
+
 新建配置文件：
 
 ```
@@ -155,6 +163,8 @@ gpgcheck=1
 enabled=0
 gpgkey=http://mirrors.163.com/centos/RPM-GPG-KEY-CentOS-7
 ```
+
+## 刷新缓存并验证
 
 然后清理缓存：
 

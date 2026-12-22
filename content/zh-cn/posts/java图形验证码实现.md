@@ -4,11 +4,12 @@ date: '2019-10-17 17:59:04'
 updated: '2019-10-17 18:00:18'
 tags: [java, 验证码]
 permalink: /201910171758java
+summary: "用 Kaptcha 和 Servlet 生成图形验证码，并演示前端如何请求和刷新图片。"
 ---
 ![](https://img.hacpai.com/bing/20190705.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 添加 Kaptcha 依赖
 
 今天来学习下图形验证码的生成，首先依赖开源组件：
 
@@ -19,6 +20,8 @@ permalink: /201910171758java
    <version>2.3.2</version>
 </dependency>
 ```
+
+## 配置验证码 Servlet
 
 在web.xml中配置名为Kaptcha的servlet：
 
@@ -80,6 +83,8 @@ permalink: /201910171758java
  <url-pattern>/Kaptcha</url-pattern>
 </servlet-mapping>
 ```
+
+## 前端展示与刷新
 
 html中添加验证码标签，并绑定javascript事件：
 

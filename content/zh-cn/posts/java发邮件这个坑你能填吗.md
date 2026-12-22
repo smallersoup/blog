@@ -4,11 +4,12 @@ date: '2019-10-17 17:53:49'
 updated: '2019-10-17 17:53:49'
 tags: [email, java]
 permalink: /201910171753java
+summary: "记录 Outlook 邮件在本地发送成功、部署到服务器后失败的排查过程。"
 ---
 ![](https://img.hacpai.com/bing/20190601.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## Outlook 邮件发送示例
 
 今天利用java发邮件，本地windows上测试时发送ok的，部署到服务器上却报异常，让我们走进异常，探索到底坑在哪里，并填之。
 
@@ -91,6 +92,8 @@ public class EmailServiceImpl {
 }
 ```
 
+## 定位服务器上的登录异常
+
 上面的代码打包在本地tomcat上运行，可以发送邮件成功。但是将war包部署到亚马逊云服务器上发送邮件报错：
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/6fe14ede87123be1f6341842dd58f420.png)
@@ -108,6 +111,8 @@ public class EmailServiceImpl {
 这么一来就知道问题了，由于亚马逊云实际位置在美国，所以发邮件时相当于在异地登陆被拒绝。当点击了“是我本人”之后，重新发邮件，就发出去了。
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/5034178739d02011494eb6a6c601f66c.png)
+
+## 163 SMTP 的另一条报错
 
 之所以不用163发邮件，是因为本地部署也可以发出去，放到服务器上也发不出，报554 DT:SPM 163 smtp3，网上说是因为邮件主题和正文中又非法字符导致，目前还没解决，之后再填此坑。
 

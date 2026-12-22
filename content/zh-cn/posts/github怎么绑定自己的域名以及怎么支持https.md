@@ -5,10 +5,13 @@ date: '2019-10-20 21:49:14'
 updated: '2019-10-20 21:49:14'
 tags: [blog]
 permalink: /201910202149blog
+summary: "记录 GitHub Pages 自定义域名的 CNAME、DNS 记录和 HTTPS 配置过程。"
 ---
 > 作者：严晟嘉   
 链接：https://www.zhihu.com/question/31377141/answer/103056861
 
+
+## 添加 CNAME 文件
 
 **1. 向你的 Github Pages 仓库添加一个CNAME(一定要*大写*)文件**
 
@@ -31,6 +34,8 @@ example.com
 
   
 
+## 配置 DNS 记录
+
 **2. 向你的 DNS 配置中添加 3 条记录**
 
 ```text
@@ -49,13 +54,13 @@ www      CNAME           username.github.io.
 
   
 
-**3. 等待你的 DNS 配置生效**
+## 等待 DNS 生效
 
 对DNS的配置不是立即生效的，过10分钟再去访问你的域名看看有没有配置成功 : )D
 
   
 
-**4. 启用 HTTPS**
+## 启用 HTTPS
 
 自 2018 年 5 月 1 日，Github 支持自定义域名的 HTTPS 请求了。
 

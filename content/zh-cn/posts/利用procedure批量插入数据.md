@@ -4,11 +4,13 @@ date: '2019-10-17 14:47:21'
 updated: '2019-10-17 14:47:21'
 tags: [mysql]
 permalink: /201910171447mysql
+summary: "用 MySQL 存储过程批量写入日志测试数据，并演示如何调用和查看结果。"
 ---
 ![](https://img.hacpai.com/bing/20180204.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 用存储过程准备测试数据
+
 **&emsp;&emsp;要求在页面查询到5000条数据，为了方便插入，准备用shell脚本写curl命令调用自己写的代码接口，但是速度慢，而且写的时候遇到点儿小问题，故用sql语句写了这个功能**
 **&emsp;&emsp;由于operationlog表中的ts字段为13位的时间戳，所以采用了截取的方式。**
 
@@ -58,11 +60,14 @@ call batchAdd(10, 'INFO', 'AJG');
 --删除procedure
 drop procedure batchAdd;
 ```
-### create procedure batchAdd如图所示：
+## 创建 batchAdd
+
 ![batchAdd_procedure](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/e599aae5f5e3b5e722c08f8936da3b92.png)
 
 
-### 创建好procedure后,可以通过call batchAdd(10, 'INFO', 'AJG');来调用,如下图所示：
+## 调用 batchAdd 并查看结果
+
+创建好procedure后,可以通过call batchAdd(10, 'INFO', 'AJG');来调用,如下图所示：
 ![call_batchAdd](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/5b4bcb20ff2a7bbdb3a9f5e8c772d3b3.png)
 
 

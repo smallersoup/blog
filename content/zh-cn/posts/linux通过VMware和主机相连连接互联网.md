@@ -4,11 +4,12 @@ date: '2019-10-17 14:48:20'
 updated: '2019-10-17 14:48:20'
 tags: [linux]
 permalink: /201910171448linux
+summary: "配置 VMware 的 NAT 网络与 Linux 网卡，让虚拟机通过宿主机接入网络。"
 ---
 ![](https://img.hacpai.com/bing/20181014.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 配置 VMware NAT 网络
 
  **1.&emsp;VM8 使用固定IP：**
 ![VMnet8 IP设置](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/0c5b7b8d8f09e1491ce01376a868beda.png)
@@ -22,9 +23,11 @@ permalink: /201910171448linux
 
 ![虚拟网络编辑器设置](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/74d7496b7d442fb524af73de78579c0d.png)
 
-#### *网关IP和刚才的IP也是同一个网段。*
+*网关IP和刚才的IP也是同一个网段。*
 
 ![NAT设置网关](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/fe2160f5829d6345d5cd93e8ad1109f7.png)
+
+## 设置 Linux 网卡和网关
 
 **4.&emsp;vim  /etc/sysconfig/network-scripts/ifcfg-eno16777736**
 
@@ -53,6 +56,9 @@ PEERROUTES=yes
 IPV6_PEERDNS=yes
 IPV6_PEERROUTES=yes
 ```
+
+## 重启网络服务并验证
+
 **5.&emsp;修改完以后重启network**  
 
 systemctl restart network

@@ -4,6 +4,7 @@ date: '2019-10-22 10:57:26'
 updated: '2019-10-22 19:39:43'
 tags: [kubernetes]
 permalink: /201910221057gc
+summary: "梳理 Kubernetes 垃圾回收器的依赖图、删除与孤立队列，并回看 Redis 资源被删除的案例。"
 ---
 
 # kubernetes垃圾回收器GarbageCollector 源码分析
@@ -22,9 +23,8 @@ permalink: /201910221057gc
 ![在这里插入图片描述](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/2019090122334772.png)
 可以看到是garbage collector触发删除操作的。这个问题在apiserver正常的时候是不存在，要想弄其究竟，就得看看kube-controller-manager内置组件garbage collector这个控制器的逻辑。
 
-## 正文
 
-### gc整体架构
+### 垃圾回收器架构
 
 **GarbageCollector Controller源码主要分为以下几部分：**
 
@@ -46,7 +46,7 @@ permalink: /201910221057gc
 **需要注意：两组件该参数必须保持同步。**
 
 ----
-### gc启动
+### 启动垃圾回收器
 
 `kube-controller-manager`启动入口，`app.NewControllerManagerCommand()`中加载`controller manage`r默认启动参数，创建`* cobra.Command`对象：
 
@@ -493,7 +493,7 @@ func (gc *GarbageCollector) Run(workers int, stopCh <-chan struct{}) {
 
 
 
-### runProcessGraphChanges处理主流程
+### 处理依赖图变更
 
 来到源码k8s.io\kubernetes\pkg\controller\garbagecollector\graph_builder.go中，runProcessGraphChanges中一直死循环处理变化的资源对象：
 
@@ -825,7 +825,7 @@ type ObjectMeta struct {
 **同时，也希望可以看一下"垃圾回收"官网文档**：
 [垃圾收集](https://kubernetes.io/zh/docs/concepts/workloads/controllers/garbage-collection/)
 
-### attemptToDelete队列
+### 删除队列
 
 来到代码$GOPATH\src\k8s.io\kubernetes\pkg\controller\garbagecollector\garbagecollector.go中：
 ```go
@@ -1140,7 +1140,7 @@ func (gc *GarbageCollector) isDangling(reference metav1.OwnerReference, item *no
 }
 ```
 
-### attemptToOrphan队列
+### 孤立资源队列
 
 来到代码：
 ```go

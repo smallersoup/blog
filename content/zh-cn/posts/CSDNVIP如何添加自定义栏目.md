@@ -5,6 +5,7 @@ date: '2019-10-17 14:33:49'
 updated: '2019-10-17 14:33:49'
 tags: [blog]
 permalink: /201910171433blog
+summary: "演示在 CSDN 博客后台添加自定义栏目，并检查栏目的展示位置。"
 ---
 ![](https://img.hacpai.com/bing/20180806.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 

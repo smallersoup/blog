@@ -4,11 +4,12 @@ date: '2019-10-18 13:34:48'
 updated: '2019-10-18 13:34:48'
 tags: [openresty, nginx]
 permalink: /201910181334nginx
+summary: "记录 Windows 上启动 OpenResty 时找不到 nginx.pid 的问题，以及使用绝对路径启动的过程。"
 ---
 
-## 正文
 
-#### 报错：
+## 启动时找不到 nginx.pid
+
 nginx: [error] CreateFile() "./logs/nginx.pid" failed (2: The system cannot find the file specified)
 
 博主在执行了nginx -s stop后，再次启动nginx时报错：
@@ -21,6 +22,9 @@ nginx: [error] CreateFile() "./logs/nginx.pid" failed (2: The system cannot find
 ```
 nginx -c  conf/nginx.conf
 ```
+
+## 指定 Nginx 程序和配置文件
+
 还是直接说正解吧 ：开启你的cmd（命令列） 然后你需要以你nginx.exe所在路径的绝对路径，比如博主的路径在 D:\Program Files\openresty-1.13.6.2-win64
 
 那么命令列就需要这样写

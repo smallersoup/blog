@@ -4,11 +4,13 @@ date: '2019-10-17 18:01:34'
 updated: '2019-10-17 18:01:34'
 tags: [java, 短信]
 permalink: /201910171801java
+summary: "记录 Java 接入短信服务的过程，演示如何通过腾讯云短信 SDK 发送验证码。"
 ---
 ![](https://img.hacpai.com/bing/20180526.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 选择短信服务
+
 今天来用java实现手机验证码的发送。
 
 
@@ -53,6 +55,8 @@ https://cloud.tencent.com/product/sms
 
 ***https://github.com/qcloudsms/qcloudsms_java***
 
+## 添加 Java SDK 依赖
+
 首先加入maven依赖：
 
 ```xml
@@ -62,6 +66,8 @@ https://cloud.tencent.com/product/sms
      <version>1.0.4</version>
 </dependency>
 ```
+
+## 调用 SDK 发送验证码
 
 编写调用SDK的代码：
 
@@ -107,6 +113,8 @@ https://cloud.tencent.com/product/sms
        }
    }
 ```
+
+## 参数与错误码
 
 参数说明：
 
