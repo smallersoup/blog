@@ -1,6 +1,7 @@
 ---
 title: linux通过VMware和主机相连连接互联网
 date: '2019-10-17 14:48:20'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-e12d3db2.jpg"
 updated: '2019-10-17 14:48:20'
 tags: [linux]
 permalink: /201910171448linux

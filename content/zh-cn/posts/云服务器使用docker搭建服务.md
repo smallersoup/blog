@@ -1,6 +1,7 @@
 ---
 title: 云服务器使用docker搭建服务
 date: '2019-10-17 14:44:30'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-47109538.jpg"
 updated: '2019-10-17 14:44:30'
 tags: [docker]
 permalink: /201910171444docker

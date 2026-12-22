@@ -1,6 +1,7 @@
 ---
 title: 备战CKA每日一题——第3天 | 对接CSI存储知识
 date: '2019-11-21 22:56:55'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-eeb063f1.jpg"
 updated: '2019-11-21 22:56:55'
 tags: [kubernetes, CKA]
 permalink: /201911212256cka

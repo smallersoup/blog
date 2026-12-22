@@ -1,6 +1,7 @@
 ---
 title: "给运行中的 Pod 加 CPU 和内存｜Kubernetes 1.38 实测"
 description: "Kubernetes 1.38 将 Pod 级 CPU 和内存原地调整转为稳定版，结合 KWOK 虚拟节点实测调度器、cgroup v2 与 kuberc 行为。"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/kubernetes-138.jpg"
 date: 2026-12-19T00:30:00+08:00
 lastmod: 2026-12-19T00:30:00+08:00
 draft: false

@@ -1,6 +1,7 @@
 ---
 title: SpringMVC实现发送邮件
 date: '2019-10-17 18:03:34'
+featureimage: "https://gcore.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-05f941c9.jpg"
 updated: '2019-10-17 18:03:34'
 tags: [java, springmvc, email]
 permalink: /201910171803java

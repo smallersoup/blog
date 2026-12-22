@@ -1,6 +1,7 @@
 ---
 title: 备战CKA每日一题——第1天 | CKA简介、考纲、Daemonset知识知识点初探
 date: '2019-11-19 09:52:40'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-6e782f82.jpg"
 updated: '2019-11-21 22:55:02'
 tags: [kubernetes, CKA]
 permalink: /201911190952kube

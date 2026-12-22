@@ -2,6 +2,7 @@
 draft: true
 title: github怎么绑定自己的域名？以及怎么支持https？
 date: '2019-10-20 21:49:14'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-f77e52f5.jpg"
 updated: '2019-10-20 21:49:14'
 tags: [blog]
 permalink: /201910202149blog

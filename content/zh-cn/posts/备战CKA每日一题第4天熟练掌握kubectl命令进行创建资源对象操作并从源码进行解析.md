@@ -1,6 +1,7 @@
 ---
 title: 备战CKA每日一题——第4天 | 熟练掌握kubectl命令进行创建资源对象操作，并从源码进行解析
 date: '2019-11-21 22:57:53'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-561a7c3e.jpg"
 updated: '2019-11-21 22:57:53'
 tags: [kubernetes, CKA]
 permalink: /201911212257cka

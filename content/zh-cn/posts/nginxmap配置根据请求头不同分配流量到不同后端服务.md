@@ -1,6 +1,7 @@
 ---
 title: nginx map配置根据请求头不同分配流量到不同后端服务
 date: '2019-10-18 13:28:31'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-78e57d8f.jpg"
 updated: '2019-10-18 13:28:31'
 tags: [nginx]
 permalink: /201910181328nginx

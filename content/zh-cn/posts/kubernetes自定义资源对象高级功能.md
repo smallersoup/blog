@@ -1,6 +1,7 @@
 ---
 title: kubernetes自定义资源对象高级功能
 date: '2019-10-18 13:33:34'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-96bccd4f.jpg"
 updated: '2019-10-18 13:33:34'
 tags: [kubernetes]
 permalink: /201910181333kubernetes

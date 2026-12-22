@@ -1,6 +1,7 @@
 ---
 title: 搭建个私有docker镜像仓库
 date: '2019-10-18 13:04:24'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-1f472eb4.jpg"
 updated: '2019-10-18 13:04:24'
 tags: [docker]
 permalink: /201910181304docker

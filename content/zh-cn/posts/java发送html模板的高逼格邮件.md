@@ -1,6 +1,7 @@
 ---
 title: java发送html模板的高逼格邮件
 date: '2019-10-18 13:26:26'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-5c11b793.jpg"
 updated: '2019-10-18 13:26:26'
 tags: [java, email]
 permalink: /201910181325java

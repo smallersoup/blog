@@ -1,6 +1,7 @@
 ---
 title: mysql支持原生json使用说明
 date: '2019-10-17 18:08:26'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-b8d7648c.jpg"
 updated: '2019-10-17 18:08:26'
 tags: [mysql]
 permalink: /201910171808mysql

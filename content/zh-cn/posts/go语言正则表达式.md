@@ -2,6 +2,7 @@
 draft: true
 title: go语言正则表达式
 date: '2019-10-18 12:55:32'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-27b48b5d.jpg"
 updated: '2019-10-18 12:57:45'
 tags: [golang, 爬虫]
 permalink: /201910181255golang

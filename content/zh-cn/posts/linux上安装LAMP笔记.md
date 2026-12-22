@@ -1,6 +1,7 @@
 ---
 title: linux上安装LAMP笔记
 date: '2019-10-18 13:11:44'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-a35523b2.jpg"
 updated: '2019-10-18 13:11:44'
 tags: [linux, lamp]
 permalink: /201910181311linux

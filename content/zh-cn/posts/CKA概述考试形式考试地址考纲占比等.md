@@ -1,6 +1,7 @@
 ---
 title: CKA概述、考试形式、考试地址、考纲占比等
 date: '2019-11-21 22:53:38'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-85bcf974.jpg"
 updated: '2019-11-21 22:53:38'
 tags: [kubernetes, CKA]
 permalink: /201911212253cka

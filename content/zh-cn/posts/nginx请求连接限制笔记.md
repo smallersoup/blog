@@ -1,6 +1,7 @@
 ---
 title: nginx请求连接限制笔记
 date: '2019-10-18 13:09:48'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-bd713201.jpg"
 updated: '2019-10-18 13:09:48'
 tags: [nginx]
 permalink: /201910181309nginx

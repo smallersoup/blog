@@ -1,6 +1,7 @@
 ---
 title: 备战CKA每日一题——第2天 | Daemonset、对接存储CSI知识点
 date: '2019-11-19 09:54:46'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-447f52fd.jpg"
 updated: '2019-11-21 23:24:21'
 tags: [kubernetes, CKA]
 permalink: /201911190954kube

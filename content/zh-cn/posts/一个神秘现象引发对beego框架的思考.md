@@ -1,6 +1,7 @@
 ---
 title: 一个神秘现象引发对beego框架的思考
 date: '2019-10-18 12:57:23'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-7e24e667.jpg"
 updated: '2019-10-18 12:57:23'
 tags: [golang, beego]
 permalink: /201910181257beego

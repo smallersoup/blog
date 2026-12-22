@@ -2,6 +2,7 @@
 draft: true
 title: 自动评论csdn博客文章实现
 date: '2019-10-17 17:52:19'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-53b69a4c.jpg"
 updated: '2019-10-17 17:52:19'
 tags: [blog, java]
 permalink: /201910171752blog

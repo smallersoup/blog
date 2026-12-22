@@ -1,6 +1,7 @@
 ---
 title: 一款效率神器Ditto
 date: '2019-10-17 17:50:48'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-99231583.jpg"
 updated: '2019-10-17 17:50:48'
 tags: [工具, ditto]
 permalink: /201910171750tools

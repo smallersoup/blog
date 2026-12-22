@@ -1,6 +1,7 @@
 ---
 title: 利用procedure批量插入数据
 date: '2019-10-17 14:47:21'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-1794fd9a.jpg"
 updated: '2019-10-17 14:47:21'
 tags: [mysql]
 permalink: /201910171447mysql

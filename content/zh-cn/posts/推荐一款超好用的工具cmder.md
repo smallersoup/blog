@@ -1,6 +1,7 @@
 ---
 title: 推荐一款超好用的工具cmder
 date: '2019-10-18 13:13:44'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-5a005b86.jpg"
 updated: '2019-10-18 13:13:44'
 tags: [工具, cmder]
 permalink: /201910181313cmder

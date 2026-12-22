@@ -4,6 +4,7 @@ keywords:
 title: "Grafana 一个面板配置多数据源"
 date: 2025-06-23T05:15:34Z
 description: 使用 Mixed 数据源在同一个 Grafana 面板中配置不同来源的查询，说明结果合并、表格查看和分享权限的区别。
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-915cb1f4.jpg"
 lastmod: 2026-10-31T14:00:00+08:00
 draft: false
 author: 小碗汤

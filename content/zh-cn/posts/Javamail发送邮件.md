@@ -1,6 +1,7 @@
 ---
 title: Javamail发送邮件
 date: '2019-10-18 13:27:45'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-e548d267.jpg"
 updated: '2019-10-18 13:27:45'
 tags: [java, email]
 permalink: /201910181327java

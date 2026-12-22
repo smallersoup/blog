@@ -1,6 +1,7 @@
 ---
 title: k8s中负载均衡器【ingress-nginx】部署
 date: '2019-10-17 14:46:13'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-1f0a1074.jpg"
 updated: '2019-10-17 14:46:13'
 tags: [kubernetes, ingress-nginx]
 permalink: /201910171445kube

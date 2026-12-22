@@ -1,6 +1,7 @@
 ---
 title: mysql大小写敏感与校对规则
 date: '2019-10-17 15:34:30'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-7cf1dc3c.jpg"
 updated: '2019-10-17 15:34:30'
 tags: [mysql]
 permalink: /201910171534mysql

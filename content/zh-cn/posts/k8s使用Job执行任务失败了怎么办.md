@@ -1,6 +1,7 @@
 ---
 title: k8s使用Job执行任务失败了怎么办
 date: '2019-10-17 14:43:07'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-57e162ce.jpg"
 updated: '2019-10-17 14:43:07'
 tags: [kubernetes]
 permalink: /201910171442kube

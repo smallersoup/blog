@@ -1,6 +1,7 @@
 ---
 title: go语言生成可执行文件
 date: '2019-10-17 14:49:10'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-319b6311.jpg"
 updated: '2019-10-17 14:49:10'
 tags: [golang]
 permalink: /201910171448golang

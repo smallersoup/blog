@@ -7,6 +7,7 @@ title: "手把手带你 5 分钟构建以图搜图系统..."
 date: 2021-09-15T05:15:34Z
 lastmod: 2021-09-15T05:15:34Z
 description: 描述构建以图搜图系统。
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/search-img-by-img.jpg"
 draft: false
 author: 小碗汤
 hideToc: false

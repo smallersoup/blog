@@ -1,6 +1,7 @@
 ---
 title: Go语言及Beego框架环境搭建
 date: '2019-10-18 13:00:25'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-2f0cb848.jpg"
 updated: '2019-10-18 13:00:25'
 tags: [golang, beego]
 permalink: /201910181300golang

@@ -1,6 +1,7 @@
 ---
 title: kubernetes垃圾回收器GarbageCollector控制器源码分析（一）
 date: '2019-10-16 23:14:24'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-564c90d8.jpg"
 updated: '2019-10-22 19:40:57'
 tags: [kubernetes]
 permalink: /201910162317kube

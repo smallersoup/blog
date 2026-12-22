@@ -1,6 +1,7 @@
 ---
 title: 如何批量删除k8s资源对象
 date: '2019-10-17 14:38:49'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-68eeadc7.jpg"
 updated: '2019-10-17 14:38:49'
 tags: [kubernetes]
 permalink: /201910171438kube

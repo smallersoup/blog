@@ -1,6 +1,7 @@
 ---
 title: java、golang日志文件转储压缩实现
 date: '2019-10-17 15:27:52'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-0b6f0bd6.jpg"
 updated: '2019-10-17 15:27:52'
 tags: [golang, java, 日志]
 permalink: /201910171527golangjava

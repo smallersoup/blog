@@ -2,6 +2,7 @@
 draft: true
 title: 用go语言爬取珍爱网 | 第三回
 date: '2019-10-18 10:21:53'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-e9ccd130.jpg"
 updated: '2019-10-18 10:21:53'
 tags: [golang, 爬虫]
 permalink: /201910181022golang

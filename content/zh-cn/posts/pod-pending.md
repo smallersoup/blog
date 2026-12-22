@@ -1,6 +1,7 @@
 ---
 title: "Pod 一直 Pending 时，按这个顺序查"
 description: "Kubernetes Pod 停在 Pending 时，先读 Events，再按资源、污点、节点选择、存储和配额逐项排除。"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/pod-pending.jpg"
 date: 2026-12-18T09:00:00+08:00
 lastmod: 2026-12-18T09:00:00+08:00
 draft: false

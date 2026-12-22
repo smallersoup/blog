@@ -2,6 +2,7 @@
 draft: true
 title: CSDN VIP如何添加自定义栏目
 date: '2019-10-17 14:33:49'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-312c35a0.jpg"
 updated: '2019-10-17 14:33:49'
 tags: [blog]
 permalink: /201910171433blog

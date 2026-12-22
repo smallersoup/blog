@@ -1,6 +1,7 @@
 ---
 title: 亚马逊AWS云服务器不合理扣费怎么处理
 date: '2019-10-17 14:37:39'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-de156606.jpg"
 updated: '2019-10-17 14:37:39'
 tags: [服务器]
 permalink: /201910171437aes

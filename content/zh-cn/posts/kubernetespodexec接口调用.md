@@ -1,6 +1,7 @@
 ---
 title: kubernetes pod exec接口调用
 date: '2019-10-18 13:30:04'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-61ee66cb.jpg"
 updated: '2019-10-18 13:30:04'
 tags: [kubernetes]
 permalink: /201910181329kubernetes

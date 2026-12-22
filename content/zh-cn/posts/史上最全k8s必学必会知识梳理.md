@@ -1,6 +1,7 @@
 ---
 title: 史上最全k8s必学必会知识梳理
 date: '2019-10-18 13:32:28'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-a34f770e.jpg"
 updated: '2019-10-18 13:32:28'
 tags: [kubernetes]
 permalink: /201910181332k8s

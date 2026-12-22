@@ -1,6 +1,7 @@
 ---
 title: java加载国际化文件的几种姿势
 date: '2019-10-17 15:37:23'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-86426044.jpg"
 updated: '2019-10-17 15:37:23'
 tags: [java]
 permalink: /201910171537java

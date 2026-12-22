@@ -1,6 +1,7 @@
 ---
 title: 采坑指南——k8s域名解析coredns问题排查过程
 date: '2019-10-17 14:40:05'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-6658528e.jpg"
 updated: '2019-10-17 14:40:05'
 tags: [kubernetes]
 permalink: /201910171439kube
