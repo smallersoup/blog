@@ -4,11 +4,11 @@ date: '2019-10-17 18:02:26'
 updated: '2019-10-17 18:02:26'
 tags: [golang]
 permalink: /201910171802golang
+summary: "解释 Go HTTP 响应状态码的写入顺序和响应头字段名的规范化，并给出读写示例。"
 ---
 
-## 正文
 
-**1、 设置WriteHeader的顺序问题**
+## WriteHeader 与 Write 的调用顺序
 
 
 之前遇到个问题，在一段代码中这样设置WriteHeader,最后在header中取Name时怎么也取不到。
@@ -63,7 +63,7 @@ func (w *response) WriteHeader(code int) {
 }
 ```
 
-**2、 go会对Header中的key进行规范化处理**
+## 响应头字段名的规范化
 
 go会对Header中的key进行规范化处理，所以在获取response的Header中的K,V值时一定要小心。
 
@@ -100,7 +100,7 @@ for i, c := range a {
 ```
 
 
-正确的调用方式：
+## 服务端和客户端示例
 
 
 

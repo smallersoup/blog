@@ -4,11 +4,12 @@ date: '2019-10-17 15:22:03'
 updated: '2019-10-17 15:22:03'
 tags: [java, slf4j]
 permalink: /201910171521java
+summary: "说明 SLF4J 对接 Log4j 所需的依赖，并演示日志配置与 Web 应用加载方式。"
 ---
 ![](https://img.hacpai.com/bing/20180329.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## SLF4J 和 Log4j 依赖
 
 日志相关包 slf4j打印日志必须的三个依赖包
 slf4j假设使用log4j做为底层日志工具，运行以上程序需要三个包：
@@ -35,6 +36,8 @@ slf4j假设使用log4j做为底层日志工具，运行以上程序需要三个�
 </dependency>
 ```
 
+## Log4j 配置
+
 log4j.properties文件配置：
 ```
 ### set log levels ###
@@ -54,6 +57,8 @@ log4j.appender.root=org.apache.log4j.RollingFileAppender
 log4j.appender.root.zipPermission=400
 log4j.appender.root.logPermission=600
 ```
+
+## 在 Web 应用中加载配置
 
 web.xml配置：
 ```

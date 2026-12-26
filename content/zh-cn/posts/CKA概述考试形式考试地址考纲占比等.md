@@ -4,6 +4,7 @@ date: '2019-11-21 22:53:38'
 updated: '2019-11-21 22:53:38'
 tags: [kubernetes, CKA]
 permalink: /201911212253cka
+summary: "整理 CKA 的考试形式、报名入口和考纲权重，并汇总备考资料。"
 ---
 ## CKA概述
 认证Kubernetes管理员（CKA）计划由Linux基金会和云原生计算基金会（CNCF）创建，作为他们为帮助开发Kubernetes生态系统而不断努力的一部分。作为速度最快的开源项目之一，Kubernetes的使用正在爆炸式增长。

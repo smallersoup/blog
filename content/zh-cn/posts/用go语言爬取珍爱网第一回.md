@@ -5,8 +5,11 @@ date: '2019-10-18 10:24:14'
 updated: '2019-10-18 10:24:14'
 tags: [golang, 爬虫]
 permalink: /2019101623181024golang
+summary: "用 Go 请求网页，识别返回体的编码并转换为 UTF-8，解决页面乱码。"
 ---
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002129589.jpeg)
+
+## 请求城市列表页
 
 我们来用go语言爬取“珍爱网”用户信息。
 
@@ -55,6 +58,8 @@ func main() {
 }
 ```
 
+## 定位网页编码乱码
+
 运行后会发现返回体里有很多乱码：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002130138.jpeg)
@@ -72,6 +77,8 @@ mkdir -p $GOPATH/src/golang.org/x
 cd $GOPATH/src/golang.org/x
 git clone https://github.com/golang/text.git
 ```
+
+## 将页面转为 UTF-8
 
 然后将gbk编码转换为utf-8，需要修改代码如下：
 

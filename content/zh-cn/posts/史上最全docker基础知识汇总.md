@@ -4,13 +4,13 @@ date: '2019-10-17 14:25:20'
 updated: '2019-10-17 14:25:20'
 tags: [docker]
 permalink: /201910171424docker
+summary: "按常用命令、存储驱动、网络模式和 Dockerfile 指令整理 Docker 基础知识。"
 ---
 ![](https://img.hacpai.com/bing/20191002.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
 
-**Docker常用命令**
+## Docker 常用命令
 
 **run**
 
@@ -176,7 +176,7 @@ docker load -i my_ubuntu_v3.tar
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/084ad3db632ecb7747fcd44d6af3c882.png)
 
-**Docker的存储驱动**
+## Docker 存储驱动
 
 Docker支持AUFS、Btrfs、Device mapper、OverlayFS、ZFS五种存储驱动；
 
@@ -202,7 +202,7 @@ overlay驱动只工作在一个lower OverlayFS层之上，因此需要硬链接�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/a145547bfa79067b025633b5770eecb0.png)
 
-**Docker的网络模式**
+## Docker 网络模式
 
 可以看：[docker的五种网络模式总结]
 
@@ -218,7 +218,7 @@ overlay驱动只工作在一个lower OverlayFS层之上，因此需要硬链接�
 
 *   host 网络在主机网络堆栈上添加一个容器。容器中的网络配置与主机相同。可以通过主机IP访问，端口也会使用主机端口。所以主机端口不能被占用，否则容器启动会有问题。
 
-**Dockerfile知识点**
+## Dockerfile 指令
 
 **ENV**
 

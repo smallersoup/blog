@@ -4,6 +4,7 @@ date: '2019-11-21 22:57:53'
 updated: '2019-11-21 22:57:53'
 tags: [kubernetes, CKA]
 permalink: /201911212257cka
+summary: "用 kubectl 创建资源对象，并从源码追踪命令的处理过程。"
 ---
 
 

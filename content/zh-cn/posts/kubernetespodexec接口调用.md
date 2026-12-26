@@ -4,9 +4,10 @@ date: '2019-10-18 13:30:04'
 updated: '2019-10-18 13:30:04'
 tags: [kubernetes]
 permalink: /201910181329kubernetes
+summary: "从 kubectl exec 出发，说明 Pod exec 如何通过 API Server 调用，以及如何使用 Java 客户端。"
 ---
 
-## 正文
+## Pod exec 的使用场景
 
 一般生产环境上由于网络安全策略，大多数端口是不能为集群外部访问的。多个集群之间一般都是通过k8s的ApiServer组件提供的接口通信，如https://192.168.1.101:6443。所以在做云平台时，集群管理平台（雅称：观云台）需要操作其他集群的资源对象时，必然也得通过ApiServer。
 
@@ -18,6 +19,8 @@ k8s负载均衡器组件ingress-nginx-controller中集成的nginx，当集群ing
 通过修改ingress-nginx-controller源码提供接口reload方案，由于网络规则限制肯定行不通；
 只有6443端口可以走。能不能像操作集群内资源一样去操作其他集群资源？
 
+## 从 kubectl 到 API Server
+
 1、kubectl命令其实对应的就是调用apiserver去操作资源，在集群内我们都知道可以用以下命令：
 ```sh
 kubectl exec -ti ingress-nginx-abab121 -nkube-system -- nginx -s reload
@@ -27,6 +30,8 @@ kubectl exec -ti ingress-nginx-abab121 -nkube-system -- nginx -s reload
 kubectl exec -ti ingress-nginx-abab121 -nkube-system --server=https://192.168.1.101:6443 --token=212k1jj1jak12k1kjaeeba --insecure-skip-tls-verify=true -- nginx -s reload
 ```
 通过查看kubelet的源代码，可以发现$GOPATH\src\k8s.io\kubernetes\pkg\kubelet\server\server.go的InstallDebuggingHandlers方法中注册了exec、attach、portForward等接口，同时kubelet的内部接口通过api server对外提供服务，所以对API server的这些接口调用，可以直接访问到kubelet，即client -->> API server --> kubelet
+
+## 查看 HTTP 请求
 
 2、可以用curl命令调用如下：
 ```sh
@@ -39,6 +44,8 @@ curl -k \
 "https://192.168.26.19:6443/api/v1/namespaces/liano/pods/nginx/exec?command=ls&stdin=true&stout=true&tty=true"
 ```
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/79e732b139c04b0359d7df701ce92435.png)
+
+## 使用 Kubernetes Java 客户端
 
 3、kubernetes开源社区维护了各种语言版本与k8s apiserver交互的client库，比如java库地址如下：
 https://github.com/kubernetes-client/java

@@ -4,11 +4,11 @@ date: '2019-10-18 13:32:28'
 updated: '2019-10-18 13:32:28'
 tags: [kubernetes]
 permalink: /201910181332k8s
+summary: "梳理 Kubernetes 控制平面、节点组件和服务暴露方式，并串起 Pod 的创建流程。"
 ---
 
-## 正文
 
-**kube-apiserver**
+## kube-apiserver
 
 对外暴露了Kubernetes API。它是的 Kubernetes 核心控制层。它被设计为水平扩展，即通过部署更多实例来横向扩展。API Server 负责和 etcd 交互（其他组件不会直接操作 etcd，只有 API Server 这么做），是整个 kubernetes 集群的数据中心，所有的交互都是以 API Server 为核心的。API Server 提供了以下的功能：
 
@@ -18,7 +18,7 @@ permalink: /201910181332k8s
 
 *   集群安全控制：API Server 提供的验证和授权保证了整个集群的安全。
 
-**kube-controller-manager和kube-scheduler的高可用选主机制**
+## 控制平面组件的高可用选主
 
 *https://blog.csdn.net/weixin_39961559/article/details/81877056*
 
@@ -51,7 +51,7 @@ permalink: /201910181332k8s
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/ceb6d67c668f9fa6fb6dd862253e5012.png)
 
-**etcd**
+## etcd
 
 Etcd使用的是raft一致性算法来实现的，是一款分布式的一致性KV存储，主要用于共享配置和服务发现。用于 Kubernetes 的后端存储。所有集群数据都存储在此处，ETCD在k8s技术栈的地位，就仿佛数据库（Mysql、Postgresql或oracle等）在Web应用中的地位，它存储了k8s集群中所有的元数据（以key-value的方式）。整个kubernetes系统需要用到etcd用来协同和存储配置的有：
 
@@ -70,7 +70,7 @@ k8s主要把自己的数据注册在/registry/前缀下面（在ETCD-v3版本后
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/6d8f032e39800b35a3060ec4b3de9d6c.png)
 
 
-**kube-controller-manager**
+## kube-controller-manager
 
 kube-controller-manager运行控制器，它们是处理集群中常规任务的后台线程。逻辑上，每个控制器是一个单独的协程。用于监视 apiserver 暴露的集群状态，并且不断地尝试把当前状态向集群的目标状态迁移。为了避免频繁查询 apiserver，apiserver 提供了 watch 接口用于监视资源的增加删除和更新，client-go 对此作了抽象，封装一层 informer 来表示本地 apiserver 状态的 cache 。
 
@@ -140,7 +140,7 @@ kube-proxy进程获取每个Service的Endpoints，实现Service的负载均衡�
 
 以上只是部分控制器，都是一个独立的协程，被controller-manager这个进程所管理。
 
-**Statefulset和Deployment的区别**
+## StatefulSet 与 Deployment
 
 Deployment用于部署无状态服务，StatefulSet用来部署有状态服务。
 
@@ -180,7 +180,7 @@ Deployment用于部署无状态服务，StatefulSet用来部署有状态服务�
 
 *   当缩容StatefulSet应用时，没删除一个Pod必须是前一个Pod shutdown并成功删除为前提。
 
-**kube-scheduler**
+## kube-scheduler
 
 kube-scheduler监视没有分配节点的新创建的 Pod，选择一个节点供他们运行。调度节点分配主要可以分为预选（Predicates）与优选（Priorities）两个环节：
 
@@ -194,7 +194,7 @@ kube-scheduler监视没有分配节点的新创建的 Pod，选择一个节点�
 
 **注：**如果经过优选将 Node 打分排名后，有多个 Node 并列得分最高，那么kube-scheduler将随机从中选择一个 Node 作为目标 Node 。
 
-**预选阶段算法**
+### 预选算法
 
 **NoDiskConflict**：评估是否存在volume冲突。如果该 volume 已经 mount 过了，k8s可能会不允许重复mount(取决于volume类型)；
 
@@ -208,7 +208,7 @@ kube-scheduler监视没有分配节点的新创建的 Pod，选择一个节点�
 
 **CheckNodeDiskPressure**：检查 Pod 是否可以调度到存在硬盘压力的节点；
 
-**优选阶段算法**
+### 优选算法
 
 依次计算该 Pod 运行在每一个 Node 上的得分。主要算法有：
 
@@ -228,7 +228,7 @@ kube-scheduler监视没有分配节点的新创建的 Pod，选择一个节点�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/923d5dbedc4e2db1fab9110e87efdd5f.png)
 
-**调度算法的扩展**
+### 调度扩展
 
 如果kube-scheduler提供的调度算法不满足调度要求，也可以自己开发扩展调度器，在kube-scheduler启动参数的policy-config中指定扩展调度器的地址，包括（预选接口、优选接口、优先级抢占，pod和node绑定的Bind接口）。
 
@@ -339,7 +339,7 @@ leaderElection:
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/5210da055412e680b427dbf3d6fac2af.png)
 
-**DNS**
+## 集群 DNS
 
 kube-dns这个插件是官方推荐安装的。通过将 Service 注册到 DNS 中，k8s 可以为我们提供一种简单的服务注册发现与负载均衡方式。
 
@@ -370,11 +370,11 @@ kubernetes-dashboard  ClusterIP   10.233.22.223          443/TCP         124d
 
 statefulset一般使用Headless Service，如statefulset名为test，创建2个pod，则域名为test-0.test.kube-system.svc.cluster.local和test-1.test.kube-system.svc.cluster.local
 
-**节点组件**
+## 节点组件
 
 节点组件在每个节点上运行，维护运行的 Pod 并提供Kubernetes 运行时环境。kubelet一般作为二进制运行到每个k8s节点；kube-proxy作为daemonset pod运行到每个k8s节点。
 
-**kubelet**
+### kubelet
 
 在kubernetes集群中，每个Node节点都会启动kubelet进程，用来处理Master节点下发到本节点的任务，管理Pod和其中的容器。kubelet会在API Server上注册节点信息，定期向Master汇报节点资源使用情况，并通过cAdvisor监控容器和节点资源。
 
@@ -388,7 +388,7 @@ statefulset一般使用Headless Service，如statefulset名为test，创建2个p
 
 *   容器监控所在节点的资源使用情况，并定时向 kube-apiserver报告。知道整个集群所有节点的资源情况，对于 pod 的调度和正常运行至关重要。kubelet 使用cAdvisor进行资源使用率的监控。
 
-**kube-proxy**
+### kube-proxy
 
 *https://blog.csdn.net/qq_21816375/article/details/86310844*
 
@@ -411,11 +411,11 @@ kube-proxy提供了三种负载均衡器（LB）模式: 一种是基于用户态
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/7844bec203e3b888ec18ac04b363de32.png)
 
 
-**服务暴露方式**
+## 服务暴露方式
 
 *http://dockone.io/article/4884*
 
-**NodePort**
+### NodePort
 
 NodePort服务是引导外部流量到你的服务的最原始方式。可以通过访问集群内的每个NodeIP:NodePort的方式，访问到对应Service后端的Endpoint。在所有节点（虚拟机）上开放一个特定端口，任何发送到该端口的流量都被转发到对应服务。
 
@@ -454,19 +454,19 @@ spec:
 
 基于以上原因，我不建议在生产环境上用这种方式暴露服务。如果你运行的服务不要求一直可用，或者对成本比较敏感，你可以使用这种方法。这样的应用的最佳例子是 demo 应用，或者某些临时应用。
 
-#### **hostNetwork**
+### hostNetwork
 
 这种方式在创建pod时的yaml中spec.hostNetwork: true指定走主机网络，这种方式pod使用的端口必须是宿主机上没有被占用的端口。外部可以直接通过pod所在宿主机IP:Pod端口访问。
 
-**LoadBalancer**
+### LoadBalancer
 
 这也是用来对集群外暴露服务的，不同的是这需要云服务商的支持，比如亚马逊等。这个方式的最大缺点是每一个用 LoadBalancer 暴露的服务都会有它自己的 IP 地址，每个用到的 LoadBalancer 都需要付费，这是非常昂贵的。
 
-**Ingress**
+### Ingress
 
 ingress配置一种路由转发规则，ingress controller会根据ingress中的规则，生成路由转发配置。如nginx-ingress-controller，控制循环会检测ingress对象的添加，通过其规则和service、pod信息生成nginx的配置，通过nginx实现对外服务和负载均衡。
 
-**pod创建流程**
+## Pod 创建流程
 
 1、客户端提交创建请求，通过API Server的Restful API，或者用kubectl命令行工具。支持的数据类型包括JSON和YAML。
 

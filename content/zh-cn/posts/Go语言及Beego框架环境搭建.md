@@ -4,10 +4,11 @@ date: '2019-10-18 13:00:25'
 updated: '2019-10-18 13:00:25'
 tags: [golang, beego]
 permalink: /201910181300golang
+summary: "在 Windows 上安装 Go、LiteIDE 和 Git，然后用 Bee 生成并运行 Beego 示例项目。"
 ---
 在开始环境搭建之前，我们先一起来看看：
 
-**Go有什么优势：**
+## Go 的优势
 
 *   不用虚拟机，它可直接编译成机器码，除了glibc外没有其他外部依赖，部署十分方便，就是扔一个文件就完成了。
 
@@ -19,7 +20,7 @@ permalink: /201910181300golang
 
 *   跨平台编译，如果你在windows上想生成linux上的可执行文件，只需要一条命令(set GOOS=linux)，即可以做到windows系统编译linux的应用。
 
-**Go适合做什么**
+## 适用场景
 
 *   服务器编程，用Go来做很合适，例如处理日志、数据打包、虚拟机处理、文件系统等
 
@@ -27,7 +28,7 @@ permalink: /201910181300golang
 
 *   网络编程，这一块目前应用最广，包括Web应用、API应用、下载应用
 
-**Go成功的项目**
+## 代表项目
 
 *   nsq：bitly开源的消息队列系统，性能非常高，目前他们每天处理数十亿条的消息
 
@@ -51,7 +52,7 @@ permalink: /201910181300golang
 
 如果你觉得Go语言很强大，也想去学习它，那么现在可以跟我一起来学习环境搭建过程。
 
-**1、 相关软件准备：**
+## 准备安装包
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018003906966.png)
 
@@ -61,7 +62,7 @@ permalink: /201910181300golang
 
 *   liteIde：国人开发的一款简单、开源、跨平台的 Go 语言IDE。
 
-**2、 安装go安装包：**
+## 安装和验证 Go
 
 1、根据操作系统是32位或64位选择对应的go1.8.3.windows-XXX.msi文件，双击开始安装，一路下一步，即可完成安装。安装到选择目标文件夹时，可以选D盘。
 
@@ -91,7 +92,7 @@ win   R，输入cmd，打开命令提示符，输入“go”，出现下图即�
 
 *   src文件夹：每个次级文件夹就是代表一个go项目，里面存放源程序。
 
-**3、 Go语言开发IDE工具LiteIDE的使用：**
+## 配置 LiteIDE
 
 解压我们下载好的 liteidex32.1.windows-qt5 ，把liteide文件夹放在你喜欢的位置，找到\LiteIDE\bin路径下的liteide.exe，非常帅气的一个太极图标，双击运行即可。
 
@@ -113,13 +114,13 @@ win   R，输入cmd，打开命令提示符，输入“go”，出现下图即�
 
 国人大牛Visualfc制作的这个IDE真的很帅气，智能提示、各种调试都有，速度也很快。
 
-**4、 Git工具安装：**
+## 安装 Git
 
 双击安装我们下载的Git-2.15.1.2-XX-bit.exe，一路下一步安装。安装完成后，鼠标右键可以看到如下图标即可：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/2019101800390934.png)
 
-**5、 Beego**框架**环境搭建：**
+## 搭建 Beego 环境
 
 Beego这个框架是国人大牛谢孟军写的轻量级应用框架，在他的书《Go Web编程》中就有对这个框架的说明，各种写的好。
 

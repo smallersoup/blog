@@ -16,6 +16,7 @@ tags:
 - Grafana
 categories: Grafana
 img: https://images.kubeinfo.cn/uPic/202109151325055.png
+summary: "用 Mixed 数据源在同一个 Grafana 面板里配置不同来源的查询，并说明结果合并与分享权限。"
 ---
 
 原笔记参考了 [Grafana 官方的多数据源示例](https://grafana.com/blog/2024/11/07/how-to-work-with-multiple-data-sources-in-grafana-dashboards-best-practices-to-get-started/)。

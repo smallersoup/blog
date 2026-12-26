@@ -4,10 +4,10 @@ date: '2019-10-18 13:09:03'
 updated: '2019-10-18 13:09:03'
 tags: [nginx]
 permalink: /201910181308nginx
+summary: "演示 Nginx 的状态统计、随机首页和响应内容替换模块。"
 ---
-***1、***
 
-**stub_status模块：**
+## stub_status 模块
 
 用于展示nginx处理连接时的状态。
 
@@ -62,9 +62,8 @@ nginx -s reload -c /etc/nginx/nginx.conf
 
 所以，在访问效率高,请求很快被处理完毕的情况下，Waiting数比较多是正常的。如果reading +writing数较多，则说明并发访问量非常大，正在处理过程中。
 
-***2、***
 
-**random_index模块：**
+## random_index 模块
 
 指定目录中选择一个随机主页。
 
@@ -109,9 +108,8 @@ systemctl reload nginx.service
 
 用浏览器访问随着刷新会显示不同颜色的页面。值得注意的是，nginx是不会加载指定目录下隐藏文件的.
 
-***3、***
 
-**sub_module模块：**
+## sub_module 模块
 
 主要用于HTTP内容替换。
 

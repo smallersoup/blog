@@ -4,6 +4,7 @@ date: '2019-10-17 14:38:49'
 updated: '2019-10-17 14:38:49'
 tags: [kubernetes]
 permalink: /201910171438kube
+summary: "介绍如何筛选 Kubernetes 资源对象，再使用 kubectl 批量删除。"
 ---
 ![](https://img.hacpai.com/bing/20180630.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 

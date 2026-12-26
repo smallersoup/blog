@@ -4,11 +4,11 @@ date: '2019-10-17 15:21:00'
 updated: '2019-10-17 15:21:00'
 tags: [mysql, docker]
 permalink: /201910171520mysql
+summary: "用 Docker 安装并启动 MySQL，演示如何从宿主机和远程客户端连接容器。"
 ---
 ![](https://img.hacpai.com/bing/20181021.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
 
 
 

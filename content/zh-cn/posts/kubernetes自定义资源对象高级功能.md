@@ -4,6 +4,7 @@ date: '2019-10-18 13:33:34'
 updated: '2019-10-18 13:33:34'
 tags: [kubernetes]
 permalink: /201910181333kubernetes
+summary: "以 Redis 自定义资源为例，梳理 CRD 的高级配置与实际用法。"
 ---
 kubernetes自定义资源对象再极大程度提高了API Server的可扩展性，让企业能够根据业务需求通过CRD编写controller或者operator来实现生产中各种特殊场景。随着k8s的版本升级，CRD的功能也越来越完善，下面对其中几点进行说明。
 

@@ -4,6 +4,7 @@ date: '2019-10-16 23:29:12'
 updated: '2019-10-22 19:40:05'
 tags: [kubernetes]
 permalink: /201910162329kube
+summary: "分析 Kubernetes 垃圾回收控制器如何处理依赖图中的资源事件。"
 ---
 ![](https://img.hacpai.com/bing/20190103.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 

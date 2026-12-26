@@ -4,6 +4,7 @@ date: '2019-10-18 13:08:21'
 updated: '2019-10-18 13:08:21'
 tags: [nginx]
 permalink: /201910181307nginx
+summary: "从虚拟机环境准备开始，记录如何安装 Nginx、查看配置和日志位置并验证首页。"
 ---
 > 中间件位于客户机/ 服务器的操作系统之上，管理计算机资源和网络通讯。 是连接两个独立应用程序或独立系统的软件。
 
@@ -23,7 +24,7 @@ linux环境搭建可以参考：
 
 [vmware上安装linux过程记录](http://mp.weixin.qq.com/s?__biz=MjM5MzU5NDYwNA==&mid=2247484370&idx=1&sn=f701fa2a8477143327d24b33eb175652&chksm=a695ee5191e26747c37132dca65bc6cefb1abd4b3b5e5361e4b00b7cc1680bdff7da1140f6f7&scene=21#wechat_redirect)
 
-***1、***
+## 虚拟机网络与软件源
 
 检查系统网络是否能连通公网：
 ```shell
@@ -32,7 +33,6 @@ ping www.taobao.com
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005845129.png)
 
-***2、***
 
 确认yum源是否配置好，用于下载安装环境基础包：
 
@@ -44,7 +44,7 @@ yum源配置可以参考：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005845421.jpeg)
 
-***3、***
+## 防火墙与 SELinux
 
 确定iptables是否关闭，避免对后续学习验证造成影响，当然也可以设置好对应规则：
 
@@ -55,7 +55,6 @@ iptables -F
 iptables -t nat -F
 ```
 
-***4、***
 
 确认关闭selinux，避免对服务和请求造成影响，建议关闭。
 
@@ -83,7 +82,7 @@ setenforce 0      ##设置SELinux 成为permissive模式
 
 修改/etc/selinux/config 文件，将SELINUX=enforcing改为SELINUX=disabled
 
-***5、***
+## 配置 Nginx 软件源
 
 配置nginx的yum源：
 
@@ -99,7 +98,6 @@ gpgcheck=0
 enabled=1
 ```
 
-***6、***
 
 然后执行命令测试：
 
@@ -109,7 +107,7 @@ yum list | grep nginx
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005845791.jpeg)
 
-***7、***
+## 安装和检查版本
 
 利用yum安装nginx：
 ```shell
@@ -126,7 +124,7 @@ yum install nginx
 rpm -ql nginx
 ```
 
-***8、***
+## 配置、日志和缓存目录
 
 下面对主要目录做说明：
 
@@ -171,7 +169,7 @@ Nginx日志轮转，用于logrotate服务的日志切割，相当于java中的lo
 
 其下放了首页index.html，为nginx的默认首页。
 
-***9、***
+## 启动 Nginx 并验证
 
 利用以下命令启动nginx：
 

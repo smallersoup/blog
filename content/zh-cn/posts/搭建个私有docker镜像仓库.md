@@ -4,14 +4,15 @@ date: '2019-10-18 13:04:24'
 updated: '2019-10-18 13:04:24'
 tags: [docker]
 permalink: /201910181304docker
+summary: "比较公有和私有镜像仓库，记录 Docker Registry 与 Harbor 的搭建过程。"
 ---
-**公有仓库和私有仓库：**
+## 公有与私有镜像仓库
 
 **速度：**公有仓库走的公网，速度较慢；私有仓库走的是内网，即局域网；
 
 **安全性：**公有仓库存放在公共硬盘上；私有仓库存在自己服务器硬盘上。
 
-**公有仓：**
+### Docker Hub
 
 最权威的，但速度比较慢：
 
@@ -42,7 +43,7 @@ docker push smallsoup/zookeeper:3.5
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005123310.jpeg)
 
-**私有仓：**
+### 私有 Registry
 
 用docker提供的registry在本地搭建私有仓：
 
@@ -68,7 +69,7 @@ Status: Image is up to date for localhost:5000/zookeeper:3.5
 
 业内出现的harbor，主要提供 Dcoker Registry 管理UI，可基于角色访问控制, AD/LDAP 集成，日志审核等功能，完全的支持中文，非常适用于生产环境。
 
-**harbor私有仓库搭建**
+## 搭建 Harbor
 
 github地址：
 
@@ -251,7 +252,7 @@ push报错。由于默认采用的是http协议，即harbor.cfg中的ui_url_prot
 
 这里暂且用http的方式。
 
-**以上报错解决办法：**
+## 排查访问报错
 
 在”/etc/docker/“目录下，创建”daemon.json“文件。在文件中写入：
 ```shell
@@ -275,7 +276,7 @@ docker重启后，./install或者docker-compose down;docker-compose up -d重启h
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018005123244.jpeg)
 
-**题外话：**
+## 镜像标签与推送
 
 在安装过程中，将80端口映射到宿主机的8081端口，push的时候遇到很多问题（报错80端口连接拒绝，大概就是这个issue
 

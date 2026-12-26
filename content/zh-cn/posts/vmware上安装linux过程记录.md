@@ -4,9 +4,10 @@ date: '2019-10-18 13:20:03'
 updated: '2019-10-19 14:47:11'
 tags: [linux, vmware]
 permalink: /201910181319linux
+summary: "在 VMware 中创建虚拟机、安装 Linux，并配置桥接网络。"
 ---
 
-## 正文
+## 创建和配置虚拟机
 
 以前的电脑上安装过vmware+redhat，但是奈何电脑太老，配置太低，打开的时候超级卡，没法用。换了电脑后，再装上玩玩，故此记录一下安装过程。需要安装的小伙伴可以在此获取包然后按此步骤安装。
 
@@ -77,6 +78,8 @@ permalink: /201910181319linux
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/1431e07b96e3929c256bcb9218297ab2.png)
 
 
+## 挂载系统镜像
+
 14、设置刚才新建的虚拟机，编辑虚拟机设置，cd/dvd选项，使用光盘镜像安装，选择光盘路径点击确定：
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/2b65a7e72b892f5f05a1c80f329d37f9.png)
@@ -106,6 +109,8 @@ permalink: /201910181319linux
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/b8863bec0eb086f82bc8d3d32c2cd838.png)
 
+
+## 安装 Linux 系统
 
 17、加电进入安装选项，选择第一个选项
 
@@ -189,6 +194,8 @@ LVM改成标准分区，点击加号，挂载点 / 容量20G；点击添加挂�
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/c33772e22e66a620cae8d86ff3102eab.png)
 
 
+
+## 配置桥接网络
 
 18、接下来配置桥接模式上网
 

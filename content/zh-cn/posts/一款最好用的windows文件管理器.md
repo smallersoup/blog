@@ -4,11 +4,12 @@ date: '2019-10-17 15:33:29'
 updated: '2019-10-17 15:33:29'
 tags: [windows, xYplorer]
 permalink: /201910171533windows
+summary: "介绍 XYplorer 的双窗格、多标签、目录大小统计与批量重命名功能。"
 ---
 ![](https://img.hacpai.com/bing/20180704.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## Windows 文件管理器 XYplorer
 
 在日常生活或工作中，除了一些文本编辑工具以及网页浏览器以外，我们接触的最多的可能就是资源管理器了。资源管理器软件有很多。如：
 
@@ -39,7 +40,7 @@ XYplorer 是一款资源管理器增强工具，提供多面板操作、将程�
 **下面介绍几个吸引我的点...............**
 
 
-**双屏多标签：**
+## 双窗格与多标签
 
 
 
@@ -47,33 +48,33 @@ XYplorer 是一款资源管理器增强工具，提供多面板操作、将程�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/1839e9df8aa0f7d5710fa93760a4e9bb.png)
 
-**自动计算文件夹大小：**
+## 计算文件夹大小
 
 以往要用专门的软件或插件才能做到，而XYplorer原生即可计算，相当方便，而且速度非常快！（最牛X的是还能自定义文件夹大小的单位！）
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/f604984f29a4efba042911bcd91c2c44.png)
 
-**文件筛选：**
+## 筛选文件
 
 XYplorer 还同时提供了强大的文件筛选工具并支持用户自行设定的文件类型 (单种或多种拓展名)，其将为您筛选并显示某一或数个类型的所有文件以方便您进行批量操作。
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/158cd8c189aa5704c388489a96cdb2c4.png)
 
 
-**自定义命令：**
+## 自定义命令
 
 在平日整理文件时可能经常需要将某些类型的文件移动至某个文件夹，通过定义 XYplorer 用户命令，您可以先使用筛选工具选择您所需要处理的文件然后按下所定义的快捷键即可将文件备份、移动至指定文件夹，亦可对其路径进行自定义，例如按时间、按长度、按数量等方式建立文件夹等等。您可以单击动作后的技巧找到所有的可代替值，例如时间、路径、长度等。
 
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/004c2d9e3aae375fbe558aae3c64b04f.png)
 
 
-**文件查找：**
+## 查找文件
 
 加速查找文件的速度，比windows自带的查找功能流畅速度快，好用不卡。
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/0721a0537ec1eeb8c5ad504b9d3e70bb.png)
 
-**批量重命名：**
+## 批量重命名
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/6bb8038c270d950dedd2cbf67621f7f1.png)
 

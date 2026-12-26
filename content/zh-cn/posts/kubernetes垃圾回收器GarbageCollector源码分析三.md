@@ -4,6 +4,7 @@ date: '2019-10-21 17:40:11'
 updated: '2019-10-22 10:39:05'
 tags: [kubernetes]
 permalink: /201910211740k8s
+summary: "沿源码梳理 Kubernetes 垃圾回收器如何消费删除和孤立队列。"
 ---
 > **kubernetes版本：1.13.2**
 

@@ -4,17 +4,17 @@ date: '2019-10-17 15:27:52'
 updated: '2019-10-17 15:27:52'
 tags: [golang, java, 日志]
 permalink: /201910171527golangjava
+summary: "分别用 Go 和 Java 遍历、转储并压缩日志文件。"
 ---
 ![](https://img.hacpai.com/bing/20190324.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
 
 日志的转储和压缩是非常关键的，它不仅可以减少硬盘空间占用，主要还可以在发生故障时根据日志定位出故障原因。下面来看看golang和java的文件转储实现。
 
 
 
-### go语言：
+## Go 实现
 
 用到了filepath包下的Walk方法，具体说明可以参看历史文章：
 [go语言path/filepath包之Walk源码解析](https://mp.weixin.qq.com/s?__biz=MjM5MzU5NDYwNA==&mid=2247483686&idx=1&sn=dd9fae8d6c4954f595dd3b6c1f96179c&scene=21#wechat_redirect)
@@ -108,7 +108,7 @@ func zipFile(source, target string) error {
 ![go压缩结果](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/9bc4cc1b122b1a9bc03f8b5216f320ab.png)
 
 
-### java版：
+## Java 实现
 
 说明见注释。
 
@@ -318,6 +318,8 @@ public class ZipFile {
 ![java压缩结果](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/cd2b612fb817fb1a5115e0bab21d1ae4.png)
 
 修改权限也可以利用Java7中NIO.2对元数据文件操作的支持，具体可以查看NIO包的使用，其相关教程见文末说明。
+
+## Java 路径和权限工具
 
 代码如下：
 

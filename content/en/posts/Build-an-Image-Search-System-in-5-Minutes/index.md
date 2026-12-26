@@ -18,6 +18,7 @@ tags:
 - Towhee 
 categories: AIGC 
 img: https://images.kubeinfo.cn/uPic/202109151325055.png 
+summary: "Build an image search system with image embeddings, a vector database, and similarity queries."
 --- 
 
 # Build an Image Search System in 5 Minutes

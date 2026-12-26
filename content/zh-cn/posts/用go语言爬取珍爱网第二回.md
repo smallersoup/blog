@@ -5,6 +5,7 @@ date: '2019-10-18 10:23:11'
 updated: '2019-10-18 10:23:11'
 tags: [golang, 爬虫]
 permalink: /201910181023golang
+summary: "比较解析 HTML 的几种方式，并用正则分组提取城市名称和链接。"
 ---
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002356226.jpeg)
 
@@ -12,10 +13,14 @@ permalink: /201910181023golang
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002355495.gif)
 
 
+## 确定要提取的城市信息
+
 昨天我们一起爬取珍爱网首页，拿到了城市列表页面，接下来在返回体城市列表中提取城市和url，即下图中的a标签里的href的值和innerText值。
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002403470.gif)
 
+
+## 用 CSS 选择器定位元素
 
 提取a标签，可以通过CSS选择器来选择，如下：
 
@@ -42,6 +47,8 @@ xpath和goquery相比还是比较麻烦的，通过以下这张图可以看出�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002405351.png)
 
+
+## 用正则表达式提取城市和 URL
 
 我们这里不用xpath，也不用goquery提取，用更加通用的正则表达式来提取。
 
@@ -92,6 +99,8 @@ func printAllCityInfo(body []byte){
  fmt.Printf("Matches count: %d\n", len(submatch))
 }
 ```
+
+## 完整示例与输出
 
 那么提取URL和City的完整代码如下：
 

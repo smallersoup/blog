@@ -8,6 +8,7 @@ tags:
   - Kubernetes
 categories:
   - Kubernetes
+summary: "Pod 一直 Pending 时，从 Events 入手排查资源、污点、节点选择、存储和配额。"
 ---
 
 `Pending` 是 Pod 的阶段（`.status.phase`），既可能是在等调度，也可能是分配了节点后还在挂载卷、创建沙箱或拉镜像。`kubectl get pod` 的 `STATUS` 列不等于 Pod 阶段：例如显示 `ImagePullBackOff` 时，阶段仍可能是 `Pending`。

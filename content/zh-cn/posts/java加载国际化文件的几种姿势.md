@@ -4,13 +4,13 @@ date: '2019-10-17 15:37:23'
 updated: '2019-10-17 15:37:23'
 tags: [java]
 permalink: /201910171537java
+summary: "对比 Java ResourceBundle 与 Spring 的两种 MessageSource 实现，演示如何加载国际化资源。"
 ---
 ![](https://img.hacpai.com/bing/20190316.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
 
-***1、***
+## JDK ResourceBundle
 
 通过util包中的ResourceBundle加载：
 
@@ -108,7 +108,7 @@ public class ResourceUtils {
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/f8f5e69dedebc75f59513e8868aeecce.png)
 
 
-***2、***
+## Spring ResourceBundleMessageSource
 
 利用spring的ResourceBundleMessageSource
 
@@ -164,7 +164,7 @@ public class ResourceUtils {
 
 }
 ```
-***3、***
+## Spring ReloadableResourceBundleMessageSource
 
 利用spring的ReloadableResourceBundleMessageSource
 

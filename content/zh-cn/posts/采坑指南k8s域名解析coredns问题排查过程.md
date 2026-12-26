@@ -4,16 +4,18 @@ date: '2019-10-17 14:40:05'
 updated: '2019-10-17 14:40:05'
 tags: [kubernetes]
 permalink: /201910171439kube
+summary: "记录 Kubernetes 集群内域名解析异常的排查过程，涉及 CoreDNS 配置和查询结果。"
 ---
 ![](https://img.hacpai.com/bing/20180826.jpg?imageView2/1/w/960/h/540/interlace/1/q/100)
 
 
-## 正文
+## 故障背景
+
 前几天，在ucloud上搭建的k8s集群（搭建教程后续会发出）。今天发现域名解析不了。
 
 **组件版本：k8s 1.15.0，coredns：1.3.1**
 
-### 过程是这样的：
+## 排查 CoreDNS 解析异常
 
 首先用以下yaml文件创建了一个nginx服务
 ```yaml
@@ -163,12 +165,13 @@ nginx-svc-old.default.svc.cluster.local -> nginx-svc-old.svc.cluster.local -> ng
 
 
 
-#### issues1：
+### 相关问题一
+
 https://github.com/kubernetes/kubernetes/issues/66924
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/7f1adc3c7e65b64efcddc9afaa122851.png)
 
 
-#### issues2：
+### 相关问题二
 
 https://github.com/easzlab/kubeasz/issues/260
 ![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/6648a62139adbe2d828ac443324c14f6.png)

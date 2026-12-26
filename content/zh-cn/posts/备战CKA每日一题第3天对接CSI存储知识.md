@@ -4,6 +4,7 @@ date: '2019-11-21 22:56:55'
 updated: '2019-11-21 22:56:55'
 tags: [kubernetes, CKA]
 permalink: /201911212256cka
+summary: "整理 CKA 备考中 CSI 存储的相关概念与对接要点。"
 ---
 
 ## 昨日考题

@@ -4,9 +4,9 @@ date: '2019-10-18 13:31:42'
 updated: '2019-10-18 13:31:42'
 tags: [kubernetes]
 permalink: /201910181331scheduler
+summary: "比较 Kubernetes 调度扩展方式，并演示 Scheduler Extender 的实现、部署和验证。"
 ---
 
-## 正文
 
 Kubernetes 自带了一个默认调度器kube-scheduler，其内置了很多节点预选和优选的调度算法，一般调度场景下可以满足要求。但是在一些特殊场景下，默认调度器不能满足我们复杂的调度需求。我们就需要对调度器进行扩展，以达到调度适合业务场景的目的。
 

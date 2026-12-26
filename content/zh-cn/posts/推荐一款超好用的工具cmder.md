@@ -4,6 +4,7 @@ date: '2019-10-18 13:13:44'
 updated: '2019-10-18 13:13:44'
 tags: [工具, cmder]
 permalink: /201910181313cmder
+summary: "介绍 Cmder 的安装配置、右键入口、中文显示、自定义别名和快捷键。"
 ---
 今天来推荐一个超级好用的命令行工具：cmder
 
@@ -12,6 +13,8 @@ permalink: /201910181313cmder
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018001448994.gif)
 
 上面演示了linux下的ls -l、vi，以及vi编辑中的删除行，复制、粘贴，跳到行首、行尾。等基本命令，通过设置别名可以让操作起来更加方便。
+
+## 配置启动与右键菜单
 
 1、   把解压后的目录加到系统环境变量，然后win  R，输入cmder即可快捷打开：
 
@@ -35,6 +38,8 @@ $ cmder.exe /REGISTER ALL
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018001451442.gif)
 
+## 解决中文乱码
+
 4、   解决中文乱码：
 
 在Settings ->Startup -> Environment中添加一行：
@@ -44,6 +49,8 @@ set LC_ALL=zh_CN.UTF-8
 如下：记得加后面的分号哦！
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018001451625.png)
+
+## 自定义提示符与别名
 
 5、  修改命令提示符号：
 
@@ -70,6 +77,8 @@ ll=ls -alF --show-control-chars -F --color $*
 如下：
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/2019101800145231.png)
+
+## 常用快捷键
 
 7、  快捷键：
 

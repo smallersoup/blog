@@ -4,7 +4,11 @@ date: '2019-10-18 13:12:36'
 updated: '2019-10-18 13:12:36'
 tags: [linux, lamp, 物联网]
 permalink: /201910181312lamp
+summary: "在 LAMP 环境部署 PHP 物联网项目，记录 Apache、MariaDB 导入和登录错误的处理过程。"
 ---
+
+## 物联网项目背景
+
 今天来在LAMP环境下搭建一个PHP项目，开始之前，先来普及下物联网常识：
 
 > 物联网，即Internet of Things，简写IOT。让所有能行使独立功能的普通物体实现互联互通的网络，通过物联网可以用中心计算机对机器、设备、人员进行集中管理、控制，实现物物相连。近几年物联网在运输、物流、健康医疗、智能环境（家庭、办公、工厂）等领域都在迅速发展，前景打好。
@@ -17,6 +21,8 @@ B哥最近研究一个物联网项目：基本功能就是要在web网站和手�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018000243311.png)
 
+
+## 上传项目并配置 Apache
 
 先把项目传到服务器上，然后解压：
 
@@ -113,6 +119,8 @@ systemctl restart httpd
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018000244563.jpeg)
 
 
+## 修复 PHP 时区报错
+
 然后在本地windows浏览器里访问http://120.79.147.88:80地址，报错：
 ```shell
 date(): It is not safe to rely on the system's timezone settings：
@@ -138,7 +146,7 @@ vim /etc/php.ini#加入如下配置：date.timezone = "Asia/Shanghai"
 
 到这一步，说明项目部署流程已经打通，但是现在需要登录，那么肯定要在数据库里面先存入用户名密码等一些数据。接下来，先给数据库里导入些初始化数据。
 
-**数据库导入数据：**
+## 启动 MariaDB 并导入数据
 
 先重新启动数据库：
 
@@ -219,6 +227,8 @@ netstat -anp | grep 3306
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018000246300.jpeg)
 
+
+## 排查验证码和登录错误
 
 导入以后，打开刚才的web登陆页面，输入用户名和密码，发现验证码图片看不见：
 

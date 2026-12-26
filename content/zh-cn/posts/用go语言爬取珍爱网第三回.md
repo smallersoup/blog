@@ -5,6 +5,7 @@ date: '2019-10-18 10:21:53'
 updated: '2019-10-18 10:21:53'
 tags: [golang, 爬虫]
 permalink: /201910181022golang
+summary: "梳理 Go 爬虫的任务调度、页面解析和数据保存流程。"
 ---
 前两节我们获取到了城市的URL和城市名，今天我们来解析用户信息。
 
@@ -14,7 +15,7 @@ permalink: /201910181022golang
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002654262.gif)
 
-**爬虫的算法：**
+## 任务调度算法
 
 我们要提取返回体中的城市列表，需要用到城市列表解析器；
 
@@ -24,13 +25,13 @@ permalink: /201910181022golang
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002654523.jpeg)
 
-**爬虫整体架构：**
+## 爬虫整体架构
 
 Seed把需要爬的request送到engine，engine负责将request里的url送到fetcher去爬取数据，返回utf-8的信息，然后engine将返回信息送到解析器Parser里解析有用信息，返回更多待请求requests和有用信息items，任务队列用于存储待请求的request，engine驱动各模块处理数据，直到任务队列为空。
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018002654745.jpeg)
 
-**代码实现：**
+## 代码实现
 
 按照上面的思路，设计出城市列表解析器citylist.go代码如下：
 
