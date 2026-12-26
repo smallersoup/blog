@@ -1,6 +1,7 @@
 ---
 title: LAMP环境部署物联网项目
 date: '2019-10-18 13:12:36'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-cb6cd73f.jpg"
 updated: '2019-10-18 13:12:36'
 tags: [linux, lamp, 物联网]
 permalink: /201910181312lamp

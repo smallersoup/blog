@@ -1,6 +1,7 @@
 ---
 title: 连上公司的vpn后，电脑上不了外网解决办法
 date: '2019-10-18 13:30:29'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-327f0cc7.jpg"
 updated: '2019-11-05 15:21:24'
 tags: [windows]
 permalink: /201910181330vpn

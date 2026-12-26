@@ -1,6 +1,7 @@
 ---
 title: java中this关键字易错点和说明
 date: '2019-10-17 15:36:27'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-7c5822dd.jpg"
 updated: '2019-10-17 15:36:27'
 tags: [java]
 permalink: /201910171536java

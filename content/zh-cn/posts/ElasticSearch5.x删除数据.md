@@ -1,6 +1,7 @@
 ---
 title: ElasticSearch5.x 删除数据
 date: '2019-10-18 13:06:55'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-13e76338.jpg"
 updated: '2019-10-18 13:06:55'
 tags: [elasticsearch]
 permalink: /201910181306elasticsearch

@@ -1,6 +1,7 @@
 ---
 title: "Service 没有 Endpoints 时怎么查"
 description: "Service 已创建但没有后端时，先核对选择器、Pod 是否 Ready，以及端口名是否一致。"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/service-endpoints.jpg"
 date: 2026-12-18T10:00:00+08:00
 lastmod: 2026-12-18T10:00:00+08:00
 draft: false

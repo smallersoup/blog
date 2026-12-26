@@ -1,6 +1,7 @@
 ---
 title: java这个404你能解决吗？
 date: '2019-10-17 17:57:03'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-a11f2145.jpg"
 updated: '2019-10-17 17:57:03'
 tags: [java, springmvc]
 permalink: /201910171756java

@@ -1,6 +1,7 @@
 ---
 title: java子类调用父类构造器函数
 date: '2019-10-17 14:51:34'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-176220bf.jpg"
 updated: '2019-10-17 14:51:34'
 tags: [java]
 permalink: /201910171451java

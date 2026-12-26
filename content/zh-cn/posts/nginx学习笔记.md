@@ -1,6 +1,7 @@
 ---
 title: nginx学习笔记
 date: '2019-10-18 13:08:21'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-b8b3ebb9.jpg"
 updated: '2019-10-18 13:08:21'
 tags: [nginx]
 permalink: /201910181307nginx

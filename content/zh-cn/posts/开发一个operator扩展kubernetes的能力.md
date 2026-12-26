@@ -1,6 +1,7 @@
 ---
 title: 开发一个operator扩展kubernetes的能力
 date: '2019-10-18 13:31:08'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-cd1ef6ab.jpg"
 updated: '2019-10-18 13:31:08'
 tags: [kubernetes]
 permalink: /201910181331k8s

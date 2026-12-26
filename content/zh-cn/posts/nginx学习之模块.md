@@ -1,6 +1,7 @@
 ---
 title: nginx学习之模块
 date: '2019-10-18 13:09:03'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-8180099c.jpg"
 updated: '2019-10-18 13:09:03'
 tags: [nginx]
 permalink: /201910181308nginx

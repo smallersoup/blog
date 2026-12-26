@@ -1,6 +1,7 @@
 ---
 title: vmware上安装linux过程记录
 date: '2019-10-18 13:20:03'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-eeea81c2.jpg"
 updated: '2019-10-19 14:47:11'
 tags: [linux, vmware]
 permalink: /201910181319linux

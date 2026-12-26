@@ -1,6 +1,7 @@
 ---
 title: yum源配置
 date: '2019-10-18 13:21:40'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-c8efd653.jpg"
 updated: '2019-10-19 14:41:50'
 tags: [linux, yum]
 permalink: /201910181321linux

@@ -1,6 +1,7 @@
 ---
 title: java发邮件，这个坑你能填吗？
 date: '2019-10-17 17:53:49'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-8f4ab812.jpg"
 updated: '2019-10-17 17:53:49'
 tags: [email, java]
 permalink: /201910171753java

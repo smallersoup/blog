@@ -1,6 +1,7 @@
 ---
 title: 一款很好用的markdown编辑器
 date: '2019-10-17 15:25:57'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-a4194cff.jpg"
 updated: '2019-10-17 15:25:57'
 tags: [工具, typora]
 permalink: /201910171525tools

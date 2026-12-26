@@ -1,6 +1,7 @@
 ---
 title: mysql数据导出golang实现
 date: '2019-10-18 13:34:05'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-f32829be.jpg"
 updated: '2019-10-18 13:34:05'
 tags: [mysql]
 permalink: /201910181333mysql

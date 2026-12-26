@@ -1,6 +1,7 @@
 ---
 title: java发送手机验证码实现
 date: '2019-10-17 18:01:34'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-21095750.jpg"
 updated: '2019-10-17 18:01:34'
 tags: [java, 短信]
 permalink: /201910171801java

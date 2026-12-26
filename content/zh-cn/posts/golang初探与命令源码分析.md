@@ -1,6 +1,7 @@
 ---
 title: golang初探与命令源码分析
 date: '2019-10-18 13:05:47'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-5898febe.jpg"
 updated: '2019-10-18 13:05:47'
 tags: [golang]
 permalink: /201910181305golang

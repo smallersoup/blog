@@ -1,6 +1,7 @@
 ---
 title: MySql镜像安装
 date: '2019-10-17 15:21:00'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-e61a2ba8.jpg"
 updated: '2019-10-17 15:21:00'
 tags: [mysql, docker]
 permalink: /201910171520mysql

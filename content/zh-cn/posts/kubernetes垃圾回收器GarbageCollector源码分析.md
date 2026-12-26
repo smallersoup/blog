@@ -1,6 +1,7 @@
 ---
 title: kubernetes垃圾回收器GarbageCollector源码分析
 date: '2019-10-22 10:57:26'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-f78f126c.jpg"
 updated: '2019-10-22 19:39:43'
 tags: [kubernetes]
 permalink: /201910221057gc

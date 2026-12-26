@@ -1,6 +1,7 @@
 ---
 title: slf4j打印日志必须的三个依赖包
 date: '2019-10-17 15:22:03'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-4c102c29.jpg"
 updated: '2019-10-17 15:22:03'
 tags: [java, slf4j]
 permalink: /201910171521java

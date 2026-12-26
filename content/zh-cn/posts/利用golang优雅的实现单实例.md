@@ -1,6 +1,7 @@
 ---
 title: 利用golang优雅的实现单实例
 date: '2019-10-18 12:58:57'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-decbf599.jpg"
 updated: '2019-10-18 12:58:57'
 tags: [golang]
 permalink: /201910181258golang

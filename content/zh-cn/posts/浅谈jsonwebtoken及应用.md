@@ -1,6 +1,7 @@
 ---
 title: 浅谈json web token及应用
 date: '2019-10-18 13:02:25'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-d9f87016.jpg"
 updated: '2019-10-18 13:02:25'
 tags: [golang, jwt]
 permalink: /201910181302jwt

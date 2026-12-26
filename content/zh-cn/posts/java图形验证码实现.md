@@ -1,6 +1,7 @@
 ---
 title: java图形验证码实现
 date: '2019-10-17 17:59:04'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-6940501b.jpg"
 updated: '2019-10-17 18:00:18'
 tags: [java, 验证码]
 permalink: /201910171758java

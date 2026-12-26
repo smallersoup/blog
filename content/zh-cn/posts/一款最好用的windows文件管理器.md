@@ -1,6 +1,7 @@
 ---
 title: 一款最好用的windows文件管理器
 date: '2019-10-17 15:33:29'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-33393b1e.jpg"
 updated: '2019-10-17 15:33:29'
 tags: [windows, xYplorer]
 permalink: /201910171533windows

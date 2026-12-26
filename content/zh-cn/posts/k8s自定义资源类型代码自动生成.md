@@ -1,6 +1,7 @@
 ---
 title: k8s自定义资源类型代码自动生成
 date: '2019-10-18 13:29:09'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-a0e8671f.jpg"
 updated: '2019-10-18 13:29:09'
 tags: [kubernetes]
 permalink: /201910181329k8s

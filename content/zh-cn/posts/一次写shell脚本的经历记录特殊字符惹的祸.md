@@ -1,6 +1,7 @@
 ---
 title: 一次写shell脚本的经历记录——特殊字符惹的祸
 date: '2019-10-18 13:33:00'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-71b87c1b.jpg"
 updated: '2019-10-18 13:33:00'
 tags: [shell]
 permalink: /201910181332shell

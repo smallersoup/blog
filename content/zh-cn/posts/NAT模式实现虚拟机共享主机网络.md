@@ -1,6 +1,7 @@
 ---
 title: NAT模式实现虚拟机共享主机网络
 date: '2019-10-18 13:20:47'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-6b01ce3b.jpg"
 updated: '2019-10-18 13:20:47'
 tags: [linux]
 permalink: /201910181320linux

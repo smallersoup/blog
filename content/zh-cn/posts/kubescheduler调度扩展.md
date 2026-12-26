@@ -1,6 +1,7 @@
 ---
 title: kube-scheduler调度扩展
 date: '2019-10-18 13:31:42'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-0bed6d69.jpg"
 updated: '2019-10-18 13:31:42'
 tags: [kubernetes]
 permalink: /201910181331scheduler

@@ -1,6 +1,7 @@
 ---
 title: kube-apiserver审计日志记录和采集
 date: '2019-10-18 13:03:22'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-111817b6.jpg"
 updated: '2019-10-18 13:03:22'
 tags: [kubernetes]
 permalink: /201910181303k8s

@@ -1,6 +1,7 @@
 ---
 title: docker镜像制作必备技能
 date: '2019-10-17 14:18:17'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-d5d00a76.jpg"
 updated: '2019-10-17 14:21:27'
 tags: [docker]
 permalink: /articles/2019/10/17/1571293096948.html

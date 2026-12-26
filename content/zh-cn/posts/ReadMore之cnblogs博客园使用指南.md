@@ -2,6 +2,7 @@
 draft: true
 title: ReadMore 之 cnblogs 博客园使用指南
 date: '2019-10-17 14:30:32'
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-24bbcf9c.jpg"
 updated: '2019-10-17 14:30:32'
 tags: [blog]
 permalink: /201910171430blog
