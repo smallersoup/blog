@@ -1,0 +1,95 @@
+{{- $hub := . -}}
+{{- if not .IsSection }}{{ $hub = .Parent }}{{ end -}}
+{{- $feedback := $hub.GetPage "feedback" -}}
+{{- $repository := "https://github.com/smallersoup/blog" -}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ .Description }}">
+  <meta name="theme-color" content="#f4f7f4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ .Title }} · 进击云原生">
+  <meta property="og:description" content="{{ .Description }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <title>{{ .Title }} · 进击云原生</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
+  <link rel="stylesheet" href="{{ "tools/toolbox.css" | relURL }}">
+  {{ if and .Params.tool (ne .Params.tool "feedback") -}}
+  <script src="{{ "tools/image-tools.js" | relURL }}" defer></script>
+  {{- end }}
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 图片工具箱</a>
+      <nav aria-label="主导航">
+        <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
+        <a class="outline" href="{{ $feedback.RelPermalink }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>需求反馈 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+  {{ if .IsSection }}
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker"><span></span> 图片始终留在你的设备</p>
+        <h1>在线图片工具箱</h1>
+        <p>压缩、缩放、转换格式、裁剪。<br class="desktop-break">打开浏览器，选一张图就能开始。</p>
+        <a class="button primary" href="#tool-list">选择工具 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-ruler art-ruler-top"></div>
+        <div class="art-ruler art-ruler-side"></div>
+        <div class="art-frame"><div class="art-photo"><i></i></div></div>
+        <div class="art-crop"><i></i><i></i><i></i><i></i></div>
+        <span class="art-size">1200 × 800 PX</span>
+        <span class="art-format">WEBP</span>
+      </div>
+    </section>
+    <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">全部图片工具</h2>
+      <div class="tool-grid">
+        {{ range where .RegularPages.ByWeight "Params.tool" "ne" "feedback" }}
+        <a class="tool-card" href="{{ .RelPermalink }}">
+          <div class="card-top"><span class="tool-icon icon-{{ .Params.tool }}" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <h3>{{ .Params.label }}</h3>
+          <p>{{ .Params.card }}</p>
+          <small>{{ .Params.tag }}</small>
+        </a>
+        {{ end }}
+      </div>
+    </section>
+    <section class="callout">
+      <div><h2>还缺一个工具？</h2><p>告诉我你想处理什么，或反馈使用中遇到的问题。</p></div>
+      <a class="button outline" href="{{ $feedback.RelPermalink }}">提交需求 <span aria-hidden="true">↗</span></a>
+    </section>
+  {{ else }}
+    <nav class="breadcrumbs" aria-label="当前位置"><a href="{{ $hub.RelPermalink }}">图片工具箱</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
+    <section class="page-heading">
+      <h1>{{ .Title }}</h1>
+      <p>{{ .Description }}</p>
+    </section>
+    {{ if eq .Params.tool "feedback" }}
+      {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact")) }}
+    {{ else }}
+      <nav class="tool-tabs" aria-label="图片工具">
+        {{ $current := .RelPermalink }}
+        {{ range where $hub.RegularPages.ByWeight "Params.tool" "ne" "feedback" }}
+        <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>{{ .Params.label }}</a>
+        {{ end }}
+      </nav>
+      {{ partial "toolbox/editor.html" . }}
+      <section class="guide" aria-label="使用说明">{{ .Content }}</section>
+    {{ end }}
+  {{ end }}
+  </main>
+  <footer class="shell site-footer">
+    <a href="{{ .Site.Home.RelPermalink }}">进击云原生</a>
+    <div><a href="{{ $hub.RelPermalink }}">图片工具箱</a><a href="{{ $repository }}">GitHub</a></div>
+  </footer>
+</body>
+</html>

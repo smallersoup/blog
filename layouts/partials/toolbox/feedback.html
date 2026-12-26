@@ -1,0 +1,16 @@
+<div class="feedback-grid">
+  <form class="panel feedback-form" action="{{ .repository }}/issues/new" method="get">
+    <label for="issue-title">需求标题</label>
+    <input id="issue-title" name="title" type="text" required maxlength="70" placeholder="例如：批量把 PNG 转成 WebP">
+    <label for="issue-body">你想解决什么问题？</label>
+    <textarea id="issue-body" name="body" required maxlength="500" rows="6" placeholder="描述使用场景和期望结果。如果是故障，请写明工具名称、浏览器和复现步骤。"></textarea>
+    <p id="issue-info" class="hint">登录 GitHub 后检查草稿，再确认发布。提交后的内容公开可见，请勿填写个人信息或上传原图。</p>
+    <button class="button primary" type="submit" aria-describedby="issue-info">前往 GitHub 确认 <span aria-hidden="true">↗</span></button>
+  </form>
+  <aside class="panel feedback-aside">
+    <h2>查看反馈进度</h2>
+    <p>在 GitHub Issues 中查看现有需求，也可以在相关需求下补充你的使用场景。</p>
+    <a href="{{ .repository }}/issues">查看公开反馈 <span aria-hidden="true">↗</span></a>
+    {{ with .contact }}<a href="{{ .RelPermalink }}">其他联系方式 <span aria-hidden="true">↗</span></a>{{ end }}
+  </aside>
+</div>

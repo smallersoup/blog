@@ -36,6 +36,8 @@ defaultBackgroundImage = "/img/ocean.jpg"
 
 # 文章的 featured 图像的默认背景图像，这将被本地 featured 图像覆盖。
 defaultFeaturedImage = "/img/ocean.jpg"
+# 远程封面由浏览器加载，避免 CDN 连接失败中断 Hugo 构建。
+hotlinkFeatureImage = true
 
 # 在相应区域时，在主菜单中标记菜单项为活动状态
 highlightCurrentMenuArea = true

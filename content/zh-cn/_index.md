@@ -5,3 +5,5 @@ showLikes: false
 ---
 
 记录 Kubernetes、容器、微服务与 DevOps 的实践与思考。
+
+使用[图片工具箱](/tools/)，在浏览器里压缩、缩放、转换或裁剪图片。

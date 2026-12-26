@@ -5,3 +5,5 @@ showLikes: false
 ---
 
 Notes on Kubernetes, containers, microservices, and DevOps.
+
+Use the [image toolbox](/tools/) to compress, resize, convert, or crop images in your browser. The toolbox interface is in Chinese.

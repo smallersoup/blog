@@ -1,0 +1,61 @@
+{{- $mode := .Params.tool -}}
+<noscript><p class="notice">请启用 JavaScript，以便在浏览器里处理图片。</p></noscript>
+<section class="editor" id="editor" data-mode="{{ $mode }}" aria-label="{{ .Params.label }}" hidden>
+  <div class="editor-grid">
+    <div class="panel image-panel">
+      <label class="drop-zone" id="drop-zone" for="image-file">
+        <input class="visually-hidden" id="image-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong id="file-label">选择或拖入图片</strong>
+        <span class="hint">JPG、PNG、WebP · 单张最多 30 MB</span>
+      </label>
+      <figure class="original" id="original" hidden>
+        <div class="image-stage">
+          <div class="image-frame"><img id="original-image" alt="原图预览">{{ if eq $mode "crop" }}<span id="crop-box" aria-hidden="true"></span>{{ end }}</div>
+        </div>
+        <figcaption id="original-meta"></figcaption>
+      </figure>
+    </div>
+    <form class="panel settings" id="image-settings">
+      <h2>输出设置</h2>
+      <fieldset id="settings-fields" disabled>
+        {{ if eq $mode "resize" }}
+        <div class="dimension-fields">
+          <label for="width">宽度（像素）<input id="width" type="number" min="1" max="8192" step="1" required></label>
+          <label for="height">高度（像素）<input id="height" type="number" min="1" max="8192" step="1" required></label>
+        </div>
+        <label class="check"><input id="lock-ratio" type="checkbox" checked> 保持原图比例</label>
+        {{ end }}
+        {{ if eq $mode "crop" }}
+        <label for="aspect">裁剪比例</label>
+        <select id="aspect"><option value="1:1">1:1（头像）</option><option value="4:3">4:3</option><option value="16:9">16:9（横版）</option><option value="9:16">9:16（竖版）</option></select>
+        <label for="crop-x">水平位置</label>
+        <input id="crop-x" type="range" min="0" max="100" value="50">
+        <label for="crop-y">垂直位置</label>
+        <input id="crop-y" type="range" min="0" max="100" value="50">
+        {{ end }}
+        <label for="format">输出格式</label>
+        <select id="format">
+          {{ if or (eq $mode "resize") (eq $mode "crop") }}<option value="original">保留原格式</option>{{ end }}
+          <option value="image/webp">WebP</option>
+          <option value="image/jpeg">JPG</option>
+          {{ if ne $mode "compress" }}<option value="image/png">PNG</option>{{ end }}
+        </select>
+        <div class="quality" id="quality-control">
+          <label for="quality">画质 <output id="quality-value" for="quality">{{ if eq $mode "compress" }}80{{ else }}90{{ end }}%</output></label>
+          <input id="quality" type="range" min="10" max="100" value="{{ if eq $mode "compress" }}80{{ else }}90{{ end }}">
+        </div>
+        <button type="submit" class="button primary" id="process-image">{{ .Params.action }}</button>
+      </fieldset>
+    </form>
+  </div>
+  <p class="notice" id="image-status" role="status" aria-live="polite" hidden></p>
+  <section class="panel result" id="result" aria-labelledby="result-heading" hidden>
+    <div>
+      <h2 id="result-heading">处理结果</h2>
+      <p id="result-meta" class="hint"></p>
+      <a class="button primary" id="download" download>下载图片 <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="image-stage"><img id="result-image" alt="输出图片预览"></div>
+  </section>
+</section>
