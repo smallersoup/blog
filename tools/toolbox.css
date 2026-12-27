@@ -410,7 +410,7 @@ button.choice-trigger { margin-top: 0; }
 }
 
 .field, .utility-options label, .utility-grid label, .actions > * { min-width: 0; max-width: 100%; }
-.field input[type=file], .utility-options input { min-width: 0; width: 100%; max-width: 100%; }
+.field input[type=file], .utility-options input:not([type=checkbox]) { min-width: 0; width: 100%; max-width: 100%; }
 .field, .utility-options label { grid-template-columns: minmax(0, 1fr); }
 .utility-options input[type=color], .utility-options input[type=date] { border: 1px solid var(--line); border-radius: 7px; height: 42px; background: var(--paper); }
 .utility-options input[type=color] { min-width: 65px; }
