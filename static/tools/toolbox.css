@@ -136,7 +136,7 @@ input:disabled { cursor: default; }
 .dimension-fields input { margin-top: .25rem; }
 .check { display: flex; align-items: center; gap: .35rem; }
 .quality label { display: flex; justify-content: space-between; }
-.settings button, .feedback-form button { margin-top: .35rem; }
+.settings button { margin-top: .35rem; }
 .notice { margin-top: 12px; padding: .65rem .85rem; border-radius: 7px; background: var(--mint); overflow-wrap: anywhere; }
 .notice[data-error] { color: #782d23; background: #f9e9e5; }
 .result { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: center; margin-top: 14px; }
@@ -387,24 +387,22 @@ button.choice-trigger { margin-top: 0; }
 
 .feedback-grid { gap: 1.3rem; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
 .feedback-form, .feedback-aside { padding: clamp(18px, 3vw, 30px); }
-.feedback-form { gap: .5rem; }
-.feedback-form > label { margin-top: .55rem; }
-.feedback-form .required { margin-left: .25rem; color: var(--muted); font-size: .76rem; font-weight: 400; }
-.feedback-form input, .feedback-form textarea { padding: .7rem .85rem; border-radius: 9px; background: var(--paper); }
+.feedback-form { gap: .9rem; }
+.feedback-form h2 { margin: 0; }
+.feedback-form p { color: var(--muted); }
+.feedback-aside summary { cursor: pointer; padding-block: .8rem; color: var(--deep); border-top: 1px solid var(--line); font-weight: 650; }
 .feedback-form .hint { margin-top: .35rem; font-size: .84rem; }
 .feedback-aside { gap: 0; border-top: 4px solid var(--deep); }
 .feedback-aside p { font-size: .91rem; margin-block: .8rem 1.1rem; }
 .feedback-aside a { width: 100%; display: flex; justify-content: space-between; text-decoration: none; border-top: 1px solid var(--line); padding: .8rem 0; font-size: .93rem; }
 .feedback-aside a:hover { text-decoration: underline; }
 .feedback-aside a:last-child { padding-bottom: 0; }
-.panel:has(#guest-feedback) { margin-bottom: 1.2rem; }
 #guest-feedback { margin-top: .65rem; }
 @media (max-width: 760px) {
   .feedback-grid { grid-template-columns: minmax(0, 1fr); }
   .quick-find span:not(.search-icon), .quick-find kbd, .choice-search kbd { display: none; }
   .quick-find { padding: 0; width: 34px; height: 34px; }
   .topbar nav { gap: .5rem; }
-  .feedback-form input, .feedback-form textarea { font-size: 16px; }
 }
 @media (max-width: 440px) {
   .topbar nav a:first-of-type { display: none; }

@@ -1,14 +1,9 @@
-{{- $tag := "工具箱反馈" -}}
-{{- $query := printf "is:issue %q in:title,body" $tag -}}
-{{ with site.Params.toolboxFeedbackURL }}
-<section class="panel">
-  <h2>免登录反馈</h2>
-  <p>在表单里提交工具建议或报告问题。下方的 GitHub 入口适合公开讨论。</p>
-  <a id="guest-feedback" class="button primary" href="{{ . }}" rel="noreferrer">填写反馈表单 <span aria-hidden="true">↗</span></a>
-</section>
-{{ end }}
+{{- $url := site.Params.toolboxFeedbackURL -}}
+{{- if not $url }}{{ errorf "Missing toolboxFeedbackURL for the feedback page" }}{{ end -}}
 <div class="feedback-grid">
-  <form class="panel feedback-form" id="tool-feedback" action="{{ .repository }}/issues/new" method="get" data-feedback-tag="{{ $tag }}">
+  <section class="panel feedback-form" aria-labelledby="feedback-heading">
+    <h2 id="feedback-heading">免登录反馈</h2>
+    <p>选择反馈类型和相关工具，再到飞书表单填写标题和详情。</p>
     <div class="utility-grid" id="feedback-options" hidden>
       <label for="feedback-kind">反馈类型
         <select id="feedback-kind">
@@ -24,19 +19,18 @@
         </select>
       </label>
     </div>
-    <label for="issue-title">反馈标题 <span class="required">必填</span></label>
-    <input id="issue-title" name="title" type="text" required maxlength="70" placeholder="例如：文本对比支持忽略注释">
-    <label for="issue-body">反馈详情 <span class="required">必填</span></label>
-    <textarea id="issue-body" name="body" required maxlength="500" rows="6" placeholder="写明使用场景和期望结果。报告问题时，请提供浏览器、复现步骤和实际结果。"></textarea>
-    <p id="issue-info" class="hint">登录 GitHub 后检查并发布草稿。反馈公开可见，请先移除个人信息和敏感内容。</p>
-    <button class="button primary" type="submit" aria-describedby="issue-info">前往 GitHub 确认 <span aria-hidden="true">↗</span></button>
-  </form>
+    <a id="guest-feedback" class="button primary" href="{{ $url }}" rel="noreferrer">打开飞书反馈表单 <span aria-hidden="true">↗</span></a>
+    <p class="hint">在表单里点「匿名提交」即可。联系方式选填，请勿提供密码、密钥或敏感文件。</p>
+  </section>
   <aside class="panel feedback-aside">
-    <h2>查看工具箱反馈</h2>
-    <p>查看待处理的反馈，或在已有需求下补充你的使用场景。</p>
-    <a href="{{ .repository }}/issues?q={{ printf "%s is:open" $query | urlquery }}">待处理的工具箱反馈 <span aria-hidden="true">↗</span></a>
-    <a href="{{ .repository }}/issues?q={{ $query | urlquery }}">全部工具箱反馈 <span aria-hidden="true">↗</span></a>
-    <a href="{{ .repository }}/issues">仓库全部 Issues <span aria-hidden="true">↗</span></a>
+    <h2>谁能看到我的反馈？</h2>
+    <p>表单内容仅供有权限的人员查看。其他访客无法通过填写链接浏览你的反馈。</p>
+    <details>
+      <summary>参与公开讨论</summary>
+      <p>GitHub Issues 中的内容公开可见，发言需要登录 GitHub。</p>
+      {{- $query := "is:issue \"工具箱反馈\" in:title,body" -}}
+      <a href="{{ .repository }}/issues?q={{ $query | urlquery }}" rel="noreferrer">查看公开讨论 <span aria-hidden="true">↗</span></a>
+    </details>
     {{ with .contact }}<a href="{{ .RelPermalink }}">其他联系方式 <span aria-hidden="true">↗</span></a>{{ end }}
   </aside>
 </div>

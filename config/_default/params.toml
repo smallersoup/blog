@@ -6,6 +6,9 @@
 # Blowfish提供了大量控制主题功能的配置参数。下表概述了config/_default/params. toml文件中的每个可用参数
 # https://blowfish.page/docs/configuration/#theme-parameters
 
+# Public Feishu form link only. Never put the Base URL or API credentials here.
+toolboxFeedbackURL = "https://my.feishu.cn/share/base/shrcnYRQhAuVfhunlE9pFSs8Pqh"
+
 # 主题的配色方案
 # blowfish, avocado, fire, ocean, forest, princess, neon, bloody, terminal, marvel, noir, autumn, congo, slate
 colorScheme = "avocado"

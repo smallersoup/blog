@@ -49,11 +49,23 @@ test("catalog search and mobile layout", async ({ page }) => {
 
 test("keyboard search and feedback selection", async ({ page }) => {
   await page.goto("feedback/?tool=diff");
+  const guest = page.locator("#guest-feedback");
+  await expect(guest).toBeVisible();
+  await expect(page.locator("form[action*='github.com']")).toHaveCount(0);
+  const link = async () => new URL(await guest.getAttribute("href"));
+  const initial = await link();
+  expect(initial.protocol).toBe("https:");
+  expect(initial.hostname).toMatch(/\.feishu\.cn$/);
+  expect(initial.pathname).toMatch(/^\/share\/base\/[a-z0-9]+$/i);
+  expect(initial.searchParams.get("prefill_工具页面")).toBe("https://kubeinfo.cn/tools/diff/");
+  expect(initial.searchParams.get("prefill_反馈类型")).toBe("现有功能改进");
   await page.click("#feedback-tool-trigger");
   const search = page.locator("#choice-menu input");
   await search.fill("Excel");
   await search.press("Enter");
   await expect(page.locator("#feedback-tool")).toHaveValue("excel");
+  expect((await link()).searchParams.get("prefill_相关工具")).toMatch(/Excel/);
+  expect((await link()).searchParams.get("prefill_工具页面")).toBe("https://kubeinfo.cn/tools/excel/");
   await page.keyboard.press("/");
   await search.fill("base64");
   await search.press("Enter");
@@ -515,4 +527,19 @@ test("images to PDF, merge, reorder, rotate and split", async ({ page }) => {
     }, Array.from(parts["001.pdf"])),
     [1, 90],
   );
+});
+
+test("feedback link ignores untrusted query values and clears stale prefill", async ({ page }) => {
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("feedback/?tool=unknown&prefill_联系方式=private");
+  const guest = page.locator("#guest-feedback");
+  await expect(guest).toBeVisible();
+  const params = async () => Object.fromEntries(new URL(await guest.getAttribute("href")).searchParams);
+  expect(await params()).toEqual({ "prefill_反馈类型": "新工具建议" });
+  await page.selectOption("#feedback-tool", "pdf-edit");
+  await page.selectOption("#feedback-kind", "bug");
+  expect((await params())["prefill_工具页面"]).toBe("https://kubeinfo.cn/tools/pdf-edit/");
+  await page.selectOption("#feedback-tool", "");
+  expect(await params()).toEqual({ "prefill_反馈类型": "使用问题" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
