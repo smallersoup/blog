@@ -1,5 +1,7 @@
+{{- $tag := "工具箱反馈" -}}
+{{- $query := printf "is:issue %q in:title,body" $tag -}}
 <div class="feedback-grid">
-  <form class="panel feedback-form" id="tool-feedback" action="{{ .repository }}/issues/new" method="get">
+  <form class="panel feedback-form" id="tool-feedback" action="{{ .repository }}/issues/new" method="get" data-feedback-tag="{{ $tag }}">
     <div class="utility-grid" id="feedback-options" hidden>
       <label for="feedback-kind">反馈类型
         <select id="feedback-kind">
@@ -30,9 +32,11 @@
     <button class="button primary" type="submit" aria-describedby="issue-info">前往 GitHub 确认 <span aria-hidden="true">↗</span></button>
   </form>
   <aside class="panel feedback-aside">
-    <h2>查看反馈进度</h2>
-    <p>在 GitHub Issues 中查看工具建议和问题的处理进度，也可以在已有反馈下补充信息。</p>
-    <a href="{{ .repository }}/issues">查看公开反馈 <span aria-hidden="true">↗</span></a>
+    <h2>查看工具箱反馈</h2>
+    <p>查看待处理的反馈，或在已有需求下补充你的使用场景。</p>
+    <a href="{{ .repository }}/issues?q={{ printf "%s is:open" $query | urlquery }}">待处理的工具箱反馈 <span aria-hidden="true">↗</span></a>
+    <a href="{{ .repository }}/issues?q={{ $query | urlquery }}">全部工具箱反馈 <span aria-hidden="true">↗</span></a>
+    <a href="{{ .repository }}/issues">仓库全部 Issues <span aria-hidden="true">↗</span></a>
     {{ with .contact }}<a href="{{ .RelPermalink }}">其他联系方式 <span aria-hidden="true">↗</span></a>{{ end }}
   </aside>
 </div>
