@@ -1,0 +1,2 @@
+{{- $version := readFile (printf "static/%s" .) | sha256 | first 12 -}}
+{{- printf "%s?v=%s" (. | relURL) $version -}}
