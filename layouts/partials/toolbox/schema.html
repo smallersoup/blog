@@ -1,0 +1,16 @@
+{{- $type := "WebApplication" -}}
+{{- if .IsSection -}}
+  {{- $type = "CollectionPage" -}}
+{{- else if eq .Params.tool "feedback" -}}
+  {{- $type = "ContactPage" -}}
+{{- end -}}
+{{- $page := dict "@context" "https://schema.org" "@type" $type "name" .Title "description" .Description "url" .Permalink "inLanguage" .Language.Locale -}}
+{{- if eq $type "WebApplication" -}}
+  {{- $page = merge $page (dict "applicationCategory" "UtilitiesApplication" "operatingSystem" "Any" "isAccessibleForFree" true) -}}
+{{- end -}}
+<script type="application/ld+json">{{ $page }}</script>
+{{- if not .IsSection -}}
+  {{- $hub := dict "@type" "ListItem" "position" 1 "name" .Parent.Title "item" .Parent.Permalink -}}
+  {{- $current := dict "@type" "ListItem" "position" 2 "name" (.Params.label | default .Title) "item" .Permalink -}}
+  <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice $hub $current) }}</script>
+{{- end -}}

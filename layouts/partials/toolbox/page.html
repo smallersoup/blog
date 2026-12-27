@@ -17,6 +17,7 @@
   <meta property="og:url" content="{{ .Permalink }}">
   <title>{{ .Title }} · 进击云原生</title>
   <link rel="canonical" href="{{ .Permalink }}">
+  {{ partial "toolbox/schema.html" . }}
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
   <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/toolbox.css" "tools/toolbox.css" }}">
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/controls.js" "tools/controls.js" }}" defer></script>
