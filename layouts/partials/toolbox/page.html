@@ -42,8 +42,6 @@
   {{ end }}
   {{ $entry := printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
   <script type="module" src="{{ partialCached "toolbox/asset-url.html" $entry $entry }}"></script>
-  {{ else if .IsSection }}
-  <script src="{{ partialCached "toolbox/asset-url.html" "tools/catalog.js" "tools/catalog.js" }}" defer></script>
   {{ else if eq .Params.tool "feedback" }}
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/feedback.js" "tools/feedback.js" }}" defer></script>
   {{ end }}
@@ -112,10 +110,7 @@
       </div>
     </section>
     <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
-      <div class="catalog-heading">
-        <h2 id="catalog-title">全部工具 <small>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
-        <label id="tool-search-label" hidden>搜索工具 <input type="search" id="tool-search" placeholder="例如 Base64、对比、JSON"></label>
-      </div>
+      <h2 id="catalog-title">全部工具 <small>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
       <nav class="tool-tabs" aria-label="工具分类">
         {{ range $categories }}<a href="#category-{{ .id }}">{{ .name }}</a>{{ end }}
       </nav>
@@ -135,7 +130,6 @@
         </div>
       </section>
       {{ end }}
-      <p id="tool-empty" class="notice" role="status" hidden>没有找到工具，试试其他关键词。</p>
     </section>
     <section class="callout">
       <div><h2>工具箱需求与反馈</h2><p>提议新工具、改进现有功能，或报告使用问题。</p></div>

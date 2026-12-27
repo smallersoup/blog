@@ -37,8 +37,13 @@ test("catalog search and mobile layout", async ({ page }) => {
     "pdf-split",
   ];
   assert.deepEqual(slugs.sort(), [...Object.keys(fixtures), ...special].sort());
-  await page.fill("#tool-search", "base64");
-  await expect(page.locator(".tool-card:visible")).toHaveCount(2);
+  await expect(page.locator("#tool-list input[type=search]")).toHaveCount(0);
+  await page.locator("#find-tool").click();
+  await page.locator("#choice-menu input").fill("base64");
+  await expect(page.locator("#choice-list [role=option]")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#choice-menu")).toBeHidden();
+  await expect(page.locator(".tool-card:visible")).toHaveCount(slugs.length);
   for (const slug of slugs) {
     await page.goto(slug + "/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(360);
