@@ -35,8 +35,15 @@ jobs:
       #     cd ../envoy-handbook
       #     hugo --gc --minify -d ../blog/public/envoy-handbook
 
-      - name: Check AdSense pages
+      - name: Check SEO, internal links and AdSense pages
         run: python3 scripts/check-adsense-pages.py public
+
+      - name: Test toolbox in Chromium, Firefox and WebKit
+        working-directory: scripts/toolbox/tests
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+          npm test
 
       - uses: actions/checkout@v4
         with:

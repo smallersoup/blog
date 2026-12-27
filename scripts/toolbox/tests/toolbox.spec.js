@@ -1,0 +1,435 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const { test, expect } = require("@playwright/test");
+const { unzipSync } = require("fflate");
+
+test("catalog search and mobile layout", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("./");
+  const cards = page.locator(".tool-card");
+  const slugs = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
+  const special = [
+    "compress",
+    "convert",
+    "resize",
+    "crop",
+    "image-base64",
+    "image-color",
+    "qr-read",
+    "diff",
+    "merge",
+    "folder-diff",
+    "binary-diff",
+    "image-diff",
+    "excel",
+    "web-preview",
+  ];
+  assert.deepEqual(slugs.sort(), [...Object.keys(fixtures), ...special].sort());
+  await page.fill("#tool-search", "base64");
+  await expect(page.locator(".tool-card:visible")).toHaveCount(2);
+  for (const slug of slugs) {
+    await page.goto(slug + "/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(360);
+    await expect(page.locator("#find-tool")).toBeVisible();
+  }
+});
+
+test("keyboard search and feedback selection", async ({ page }) => {
+  await page.goto("feedback/?tool=diff");
+  await page.click("#feedback-tool-trigger");
+  const search = page.locator("#choice-menu input");
+  await search.fill("Excel");
+  await search.press("Enter");
+  await expect(page.locator("#feedback-tool")).toHaveValue("excel");
+  await page.keyboard.press("/");
+  await search.fill("base64");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/tools\/base64\/$/);
+  await page.fill("#utility-input", "你好");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("#utility-output")).toHaveValue("5L2g5aW9");
+});
+
+const fixtures = {
+  "url-encode": ["中国 +", /%E4%B8%AD%E5%9B%BD%20%2B/],
+  base64: ["你好", /^5L2g5aW9$/],
+  unicode: ["😀", /\\u\{1f600\}/],
+  hex: ["A中", /41 e4 b8 ad/],
+  "html-entities": ["<b>", /&lt;b&gt;/],
+  "html-bbcode": ["<strong>粗体</strong>", /\[b\]粗体\[\/b\]/],
+  uuid: [null, /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/],
+  morse: ["SOS", /\.\.\. --- \.\.\./],
+  punycode: ["例子.中国", /xn--/],
+  radix: ["-255", /^-ff$/],
+  json: ['{"a":2}', /\n  "a": 2/],
+  "json-query": ['{"a":["中","a"]}', /a=%E4%B8%AD&a=a/],
+  xml: ["<root><name>中</name></root>", /\n  <name>/],
+  yaml: ["field: true", /"field": true/],
+  csv: ['a,b\n"1,2",x\n', /"a": "1,2"/],
+  "json-types": ['{"a":2}', /"a": number/],
+  "code-format": ["var a={n:2};", /var a =/],
+  sql: ["select id from example where id=1", /SELECT/],
+  markdown: ["# Hello", /<h1>Hello<\/h1>/],
+  regex: ["abc xyz", /"match": "abc"/],
+  "text-count": ["你好abc", /汉字 2/],
+  "text-clean": ["a\na\nb", /^a\nb$/],
+  case: ["abc", /^ABC$/],
+  chinese: ["你好", /nǐ hǎo/],
+  timestamp: ["0", /1970-01-01T00:00:00.000Z/],
+  qrcode: ["https://example.com 中文", /example/],
+  color: ["#abc", /#aabbcc/],
+  robots: ["Disallow: /private/", /User-agent: \*\nDisallow: \/private\//],
+  "html-inspect": ['<title>中文</title><img src="https://example.invalid/x">', /"title": "中文"/],
+  "keyword-density": ["中文 中文 站点", /中文\t2/],
+  "user-agent": ["Mozilla Windows Chrome/99.1", /Chrome 99.1/],
+  subnet: ["192.168.1.4/24", /192\.168\.1\.0\/24/],
+  password: [null, /.{20}\n.{20}/],
+  hash: ["abc", /^ba7816bf/],
+  calculator: ["-2^2 + (8 / 2)", /^0$/],
+};
+
+for (const [slug, [input, expected]] of Object.entries(fixtures)) {
+  test(slug, async ({ page }) => {
+    await page.goto(slug + "/");
+    if (input !== null) await page.fill("#utility-input", input);
+    if (slug === "code-format") {
+      await page.click("#option-language-trigger");
+      await page.getByRole("option", { name: "JavaScript" }).click();
+    }
+    await page.click("#utility button.primary");
+    await expect(page.locator("#utility-output")).toHaveValue(expected);
+  });
+}
+
+test("invalid XML clears previous results without rejecting valid parsererror elements", async ({
+  page,
+}) => {
+  await page.goto("xml/");
+  for (const mode of ["format", "encode"]) {
+    await page.selectOption("#option-action", mode);
+    await page.fill("#utility-input", "<root><parsererror/></root>");
+    await page.click("#utility button.primary");
+    await expect(page.locator("#utility-output")).toHaveValue(/parsererror/);
+    for (const input of ["<root>", "<a></b>", "<a/><b/>", "hello"]) {
+      await page.fill("#utility-input", input);
+      await page.click("#utility button.primary");
+      await expect(page.locator("#utility-status[data-error]")).toBeVisible();
+      await expect(page.locator("#utility-output")).toHaveValue("");
+    }
+  }
+});
+
+test("text file size boundary", async ({ page }) => {
+  await page.goto("text-count/");
+  await page
+    .locator("#utility-file")
+    .setInputFiles({ name: "large.txt", mimeType: "text/plain", buffer: Buffer.alloc(5000001, 65) });
+  await expect(page.locator("#utility-status[data-error]")).toContainText("5 MB");
+});
+
+async function samplePng(page) {
+  return Buffer.from(
+    await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 80;
+      c.height = 48;
+      const canvas = c.getContext("2d");
+      canvas.fillStyle = "#1C5335";
+      canvas.fillRect(0, 0, 80, 48);
+      return c.toDataURL("image/png").split(",")[1];
+    }),
+    "base64",
+  );
+}
+test("image encoding, clipboard and picking colors", async ({ page }) => {
+  await page.goto("./");
+  const png = await samplePng(page);
+
+  async function paste() {
+    await page.evaluate((base64) => {
+      const files = new DataTransfer();
+      files.items.add(
+        new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], "paste.png", {
+          type: "image/png",
+        }),
+      );
+      document.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: files, bubbles: true, cancelable: true }),
+      );
+    }, png.toString("base64"));
+  }
+  await page.goto("compress/");
+  await paste();
+  await page.locator("#original").waitFor({ state: "visible" });
+  await page.locator("#process-image").click();
+  await page.locator("#result").waitFor({ state: "visible" });
+  await page.goto("image-base64/");
+  await paste();
+  await page.locator("#save-image").waitFor({ state: "visible" });
+  assert.equal(
+    await page.locator("#image-base64").inputValue(),
+    "data:image/png;base64," + png.toString("base64"),
+  );
+  await page.locator("#bare-base64").check();
+  assert.equal(await page.locator("#image-base64").inputValue(), png.toString("base64"));
+  await page.locator("#image-base64").fill(png.toString("base64"));
+  await page.locator("#decode-image").click();
+  await page.locator("#save-image").waitFor({ state: "visible" });
+  const d1 = await Promise.all([page.waitForEvent("download"), page.locator("#save-image").click()]);
+  assert.deepEqual(await fs.readFile(await d1[0].path()), png);
+  await page.goto("image-color/");
+  await paste();
+  await page.locator("#codec-preview").click();
+  assert.match(await page.locator("#image-color").textContent(), /#1c5335/);
+});
+test("compare and merge text", async ({ page }) => {
+  await page.goto("diff/");
+  await page.locator("#compare-left").fill("first\nold word\nlast\n");
+  await page
+    .locator("#file-right")
+    .setInputFiles({
+      name: "当前.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("first\nnew word\nlast\n"),
+    });
+  await page.waitForFunction(() => document.getElementById("name-right").textContent.includes("当前"));
+  await page.locator("#compare-run").click();
+  await page.locator("#compare-result").waitFor({ state: "visible" });
+  assert.match(await page.locator(".diff-code mark").first().textContent(), /old/);
+  await page.getByRole("button", { name: "采用右侧", exact: true }).click();
+  assert.equal(await page.locator("#merged-content").inputValue(), "first\nnew word\nlast\n");
+  await page.locator("#compare-view").selectOption("unified");
+  await page.locator("#compare-next").click();
+  assert.equal(await page.locator("#compare-counter").textContent(), "1 / 1");
+  const [patch] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#compare-patch").click(),
+  ]);
+  assert.match(await fs.readFile(await patch.path(), "utf8"), /-old word\n\+new word/);
+  await page.goto("merge/");
+  for (const [side, value] of Object.entries({
+    base: "a\nb\nc\n",
+    left: "A\nb\nL\n",
+    right: "a\nB\nR\n",
+  }))
+    await page.locator("#compare-" + side).fill(value);
+  await page.locator("#compare-run").click();
+  await page.locator("#compare-result").waitFor({ state: "visible" });
+  assert.match(await page.locator("#merged-content").inputValue(), /^A\nB\n<<<<<<</);
+  await page.getByRole("button", { name: "采用右侧", exact: true }).click();
+  assert.equal(await page.locator("#merged-content").inputValue(), "A\nB\nR\n");
+});
+test("compare folders and download merged archive", async ({ page }) => {
+  const temp = test.info().outputPath("folders");
+  await fs.mkdir(temp, { recursive: true });
+  for (const side of ["left", "right"]) {
+    await fs.mkdir(temp + "/" + side);
+    await fs.writeFile(temp + "/" + side + "/same.txt", "same");
+    await fs.writeFile(temp + "/" + side + "/change.txt", side);
+    await fs.writeFile(temp + "/" + side + "/" + side + ".txt", side);
+  }
+  await page.goto("folder-diff/");
+  await page.locator("#side-left").setInputFiles(temp + "/left");
+  await page.locator("#side-right").setInputFiles(temp + "/right");
+  await page.locator("#files-run").click();
+  await page.locator("#file-results").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#folder-table tbody tr").count(), 3);
+  await page.getByRole("button", { name: "查看差异" }).click();
+  await page.locator("#folder-detail pre").waitFor();
+  assert.match(await page.locator("#folder-detail pre").textContent(), /right/);
+  const [archive] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#folder-zip").click(),
+  ]);
+
+  const mergedEntries = unzipSync(new Uint8Array(await fs.readFile(await archive.path())));
+  assert.equal(Buffer.from(mergedEntries["change.txt"]).toString(), "left");
+  assert.ok(mergedEntries["left.txt"] && mergedEntries["right.txt"]);
+});
+test("binary comparison", async ({ page }) => {
+  await page.goto("binary-diff/");
+  await page
+    .locator("#side-left")
+    .setInputFiles({
+      name: "a.bin",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from([0, 1, 3]),
+    });
+  await page
+    .locator("#side-right")
+    .setInputFiles({
+      name: "b.bin",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from([0, 4, 3]),
+    });
+  await page.locator("#files-run").click();
+  await page.locator("#file-results").waitFor({ state: "visible" });
+  assert.match(await page.locator("#files-status").textContent(), /1 个不同字节/);
+  await page.locator("#binary-next-diff").click();
+  await page.waitForFunction(() =>
+    document.getElementById("files-status").textContent.includes("0x00000001"),
+  );
+});
+test("image comparison", async ({ page }) => {
+  await page.goto("./");
+  const png = await samplePng(page);
+  await page.goto("image-diff/");
+  await page.locator("#side-left").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: png });
+  await page.locator("#side-right").setInputFiles({ name: "b.png", mimeType: "image/png", buffer: png });
+  await page.locator("#files-run").click();
+  await page.locator("#file-results").waitFor({ state: "visible" });
+  assert.match(await page.locator("#files-status").textContent(), /0 个不同像素/);
+  await page.locator("#image-view").selectOption("difference");
+  assert.equal(await page.locator("#image-comparison").evaluate((el) => el.width), 80);
+  assert.match(await page.locator("#files-status").textContent(), /0 个不同像素/);
+});
+test("QR code round trip", async ({ page }) => {
+  await page.goto("qrcode/");
+  await page.locator("#utility-input").fill("你好 QR");
+  await page.getByRole("button", { name: "运行", exact: true }).click();
+  const [qr] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "下载二维码 PNG" }).click(),
+  ]);
+  await page.goto("qr-read/");
+  await page.locator("#image-file").setInputFiles(await qr.path());
+  await page.getByText("已识别二维码。").waitFor();
+  assert.equal(await page.locator("#qr-text").inputValue(), "你好 QR");
+});
+test("CSS minification", async ({ page }) => {
+  await page.goto("code-format/");
+  await page.locator("#utility-input").fill("/* remove */ body { color: #ffffff; }");
+  await page.locator("#option-action").selectOption("min");
+  await page.locator("#option-language").selectOption("CSS");
+  await page.getByRole("button", { name: "运行", exact: true }).click();
+  await page.getByText("处理完成。").waitFor();
+  assert.equal(await page.locator("#utility-output").inputValue(), "body{color:#fff}");
+});
+test("Excel round trip", async ({ page }) => {
+  await page.goto("excel/");
+  await page.locator("#spreadsheet-data").fill('[["中文","数字"],["值",2]]');
+  const [spread] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#spreadsheet-export").click(),
+  ]);
+  await page.locator("#spreadsheet-file").setInputFiles(await spread.path());
+  await page.getByText("已读取 2 行。").waitFor();
+  assert.equal(
+    await page.locator("#spreadsheet-data").inputValue(),
+    JSON.stringify(
+      [
+        ["中文", "数字"],
+        ["值", 2],
+      ],
+      null,
+      2,
+    ),
+  );
+});
+test("HTML preview", async ({ page }) => {
+  await page.goto("web-preview/");
+  await page.locator("#preview-html").fill('<p id="answer"></p>');
+  await page.locator("#preview-script").fill("document.getElementById('answer').textContent = 2 + 2");
+  await page.getByRole("button", { name: "运行预览" }).click();
+  assert.equal(await page.frameLocator("iframe").locator("#answer").textContent(), "4");
+});
+test("resize, crop, convert, compress, drag and drop", async ({ page }) => {
+  await page.goto("./");
+  const fixture = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 320;
+      const context = canvas.getContext("2d");
+      const gradient = context.createLinearGradient(0, 0, 360, 160);
+      gradient.addColorStop(0, "#2c7766");
+      gradient.addColorStop(1, "#bcecab");
+      context.fillStyle = gradient;
+      context.fillRect(60, 0, 580, 320);
+      return canvas.toDataURL("image/png").split(",")[1];
+    }),
+    "base64",
+  );
+
+  async function openTool(tool) {
+    await page.goto(tool + "/");
+    assert.equal(await page.locator("#process-image").isDisabled(), true);
+    await page
+      .locator("#image-file")
+      .setInputFiles({ name: "素材 & 演示.png", mimeType: "image/png", buffer: fixture });
+    await page.locator("#original").waitFor({ state: "visible" });
+    assert.match(await page.locator("#original-meta").textContent(), /640 × 320 px/);
+  }
+
+  async function processImage(type, width, height, filename) {
+    await page.locator("#process-image").click();
+    await page.locator("#result").waitFor({ state: "visible" });
+    const details = await page.locator("#result-image").evaluate(async (image) => {
+      await image.decode();
+      const data = await fetch(image.src).then((res) => res.blob());
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return [
+        data.type,
+        image.naturalWidth,
+        image.naturalHeight,
+        Array.from(context.getImageData(0, 0, 1, 1).data),
+      ];
+    });
+    assert.deepEqual(details.slice(0, 3), [type, width, height]);
+    const pending = page.waitForEvent("download");
+    await page.locator("#download").click();
+    const saved = await pending;
+    assert.equal(saved.suggestedFilename(), filename);
+    assert.equal(await saved.failure(), null);
+    return details[3];
+  }
+
+  await openTool("compress");
+  const supportsWebP = await page.evaluate(() =>
+    document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp;"),
+  );
+  const type = supportsWebP ? "image/webp" : "image/jpeg";
+  await expect(page.locator("#format")).toHaveValue(type);
+  await processImage(type, 640, 320, "素材 & 演示-compress." + (supportsWebP ? "webp" : "jpg"));
+  await page.locator("#quality").fill("50");
+  assert.equal(await page.locator("#result").isHidden(), true);
+
+  await openTool("resize");
+  await page.locator("#width").fill("300");
+  assert.equal(await page.locator("#height").inputValue(), "150");
+  const resizedPixel = await processImage("image/png", 300, 150, "素材 & 演示-resize.png");
+  assert.equal(resizedPixel[3], 0);
+  await page.locator("#lock-ratio").uncheck();
+  await page.locator("#height").fill("200");
+  await processImage("image/png", 300, 200, "素材 & 演示-resize.png");
+
+  await openTool("convert");
+  await page.locator("#format").selectOption("image/jpeg");
+  const jpegPixel = await processImage("image/jpeg", 640, 320, "素材 & 演示-convert.jpg");
+  assert.deepEqual(jpegPixel, [255, 255, 255, 255]);
+
+  await openTool("crop");
+  await page.locator("#aspect").selectOption("9:16");
+  assert.equal(await page.locator("#crop-y").isDisabled(), true);
+  await page.locator("#crop-x").fill("100");
+  assert.ok(parseFloat(await page.locator("#crop-box").evaluate((el) => el.style.left)) > 60);
+  await processImage("image/png", 180, 320, "素材 & 演示-crop.png");
+  const dragFile = Array.from(fixture);
+  await page.locator("#drop-zone").evaluate((el, data) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(data)], "drop.png", { type: "image/png" }));
+    el.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  }, dragFile);
+  await page
+    .locator("#original-meta")
+    .getByText(/drop\.png/)
+    .waitFor();
+  await page
+    .locator("#image-file")
+    .setInputFiles({ name: "坏文件.png", mimeType: "image/png", buffer: Buffer.from("bad") });
+  await page.locator("#image-status[data-error]").waitFor();
+  assert.equal(await page.locator("#result").isHidden(), true);
+});

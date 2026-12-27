@@ -143,6 +143,7 @@ input:disabled { cursor: default; }
 .result p { margin-block: .45rem .75rem; }
 .guide { max-width: 760px; margin-top: 28px; }
 .guide h2 { margin-bottom: .45rem; }
+.guide code { overflow-wrap: anywhere; }
 .guide p { margin-bottom: 1.2rem; }
 .guide a, .feedback-aside a { color: var(--deep); text-underline-offset: .2em; }
 .feedback-form, .feedback-aside { display: grid; gap: .65rem; }

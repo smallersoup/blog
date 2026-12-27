@@ -14,6 +14,12 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.head = False
+        self.in_title = False
+        self.title = ""
+        self.descriptions = []
+        self.canonicals = []
+        self.h1_count = 0
+        self.has_guide = False
         self.ad_loaders = []
         self.ad_units = []
         self.scripts = []
@@ -26,6 +32,16 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if tag == "head":
             self.head = True
+        if tag == "title" and self.head:
+            self.in_title = True
+        if tag == "h1":
+            self.h1_count += 1
+        if tag == "section" and "guide" in attrs.get("class", "").split():
+            self.has_guide = True
+        if tag == "meta" and attrs.get("name") == "description":
+            self.descriptions.append(attrs.get("content", "").strip())
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonicals.append(unquote(attrs.get("href", "")))
         if self.head and tag in {"div", "article", "section", "p", "img"}:
             self.invalid_head_elements.append(tag)
         if tag == "script":
@@ -40,7 +56,13 @@ class Page(HTMLParser):
         if tag == "meta" and attrs.get("name") == "robots":
             self.robots.append(attrs.get("content", ""))
 
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
     def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
         if tag == "head":
             self.head = False
 
@@ -96,11 +118,30 @@ html_paths = {path.removesuffix("/index.html") for path in pages} | set(pages)
 assert not drafts & html_paths, f"Published draft pages: {sorted(drafts & html_paths)}"
 
 namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-sitemap_paths = {
-    url_path(loc.text)
+sitemap_urls = [
+    loc.text
     for path in root.rglob("sitemap.xml")
     for loc in ElementTree.parse(path).iter(namespace + "loc")
-}
+    if not loc.text.endswith(".xml")
+]
+sitemap_paths = {url_path(url) for url in sitemap_urls}
+assert sitemap_paths and len(sitemap_paths) == len(sitemap_urls), "Missing or duplicate sitemap URLs"
+metadata = {"title": {}, "description": {}}
+for url in sitemap_urls:
+    path = url_path(url)
+    page = pages[(Path(path) / "index.html").as_posix()]
+    assert page.canonicals == [unquote(url)], f"Wrong canonical on {url}: {page.canonicals}"
+    assert page.h1_count == 1, f"Expected one H1 on {url}, got {page.h1_count}"
+    assert not any("noindex" in rule.lower() for rule in page.robots), f"Unindexable sitemap URL: {url}"
+    assert len(page.descriptions) == 1, f"Expected one meta description on {url}"
+    for field, value in (("title", page.title.strip()), ("description", page.descriptions[0])):
+        assert value, f"Empty {field} on {url}"
+        prior = metadata[field].get(value)
+        assert prior is None, f"Duplicate {field} on {prior} and {url}"
+        metadata[field][value] = url
+    if path.startswith("tools/") and path != "tools/feedback":
+        assert page.has_guide, f"Missing usage guide on {url}"
+print(f"PASS: {len(sitemap_paths)} sitemap pages, unique titles and descriptions, H1, canonical and tool guides")
 assert not drafts & sitemap_paths, f"Drafts in sitemap: {sorted(drafts & sitemap_paths)}"
 for prefix in ("", "en/"):
     index = json.loads((root / prefix / "index.json").read_text())

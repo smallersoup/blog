@@ -21,8 +21,6 @@ img: https://images.kubeinfo.cn/uPic/202109151325055.png
 summary: "Build an image search system with image embeddings, a vector database, and similarity queries."
 --- 
 
-# Build an Image Search System in 5 Minutes
-
 ## Vectors and Vector Databases
 
 In mathematics, a vector is an object that can represent multiple dimensions or characteristics. In our daily life, it can also be used to describe multiple attributes of an object.

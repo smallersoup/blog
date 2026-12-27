@@ -422,6 +422,8 @@ NodePort服务是引导外部流量到你的服务的最原始方式。可以通
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/819fc9b2f416188c77ee9348b2deb24e.png)
 
+可以把下面的示例放进 [YAML 转 JSON 工具](/tools/yaml/)，检查 ports 的层级。如果手头已有一份 Service 配置，用[文本对比](/tools/diff/)可以找出端口和选择器的差异。
+
 NodePort 服务的 YAML 文件类似如下：
 
 ```yaml

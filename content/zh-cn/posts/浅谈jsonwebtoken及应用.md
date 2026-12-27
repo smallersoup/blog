@@ -54,6 +54,8 @@ head由两部分组成，一个是token类型，一个是使用的算法，如�
 
 将以上json进行base64编码，当然编码前将json去格式化，如图：
 
+复现这个示例时，可以先[压缩 JSON](/tools/json/)，再用 [Base64 工具](/tools/base64/)选择 URL 安全编码。JWT 使用 Base64URL，末尾省略填充符。练习时只用示例数据即可。
+
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/2019101800460836.png)
 
 生成的编码为：

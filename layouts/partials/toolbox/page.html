@@ -22,7 +22,13 @@
   <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/toolbox.css" "tools/toolbox.css" }}">
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/controls.js" "tools/controls.js" }}" defer></script>
   {{ if in (slice "image" "image-base64" "utility" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
-  <script type="module" src="{{ printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) | relURL }}"></script>
+  {{ if in (slice "utility" "preview") $engine }}
+  {{ $module := "tools/conversions.js" }}
+  {{ $imports := dict "imports" (dict ($module | relURL) (partialCached "toolbox/asset-url.html" $module $module | string)) | jsonify }}
+  {{ printf "<script type=\"importmap\">%s</script>" $imports | safeHTML }}
+  {{ end }}
+  {{ $entry := printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
+  <script type="module" src="{{ partialCached "toolbox/asset-url.html" $entry $entry }}"></script>
   {{ else if .IsSection }}
   <script src="{{ "tools/catalog.js" | relURL }}" defer></script>
   {{ else if eq .Params.tool "feedback" }}
@@ -45,7 +51,7 @@
     </div>
   </header>
   <template id="tool-destinations">
-    <select>{{ partial "toolbox/tool-options.html" (dict "pages" $hub.RegularPages.ByWeight "categories" $categories) }}</select>
+    <select>{{ partial "toolbox/tool-options.html" (dict "pages" $hub.RegularPages.ByWeight "categories" $categories "relative" true) }}</select>
   </template>
   <dialog id="key-guide" aria-labelledby="key-guide-title">
     <form method="dialog"><h2 id="key-guide-title">键盘快捷键</h2><button aria-label="关闭">×</button></form>

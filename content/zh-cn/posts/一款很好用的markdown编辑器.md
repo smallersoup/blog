@@ -18,6 +18,8 @@ Typora的设计理念就是极致简洁，它将「写字」和「预览」这�
 
 ## 实时预览
 
+想先看看标题、列表和代码块的显示效果，可以把一段笔记粘贴到[在线 Markdown 预览](/tools/markdown/)里。
+
 所有的行内元素（如加粗、斜体）都会根据当前是否在编辑态而智能地在编辑态和预览态切换，而区块级元素（如标题、列表）则会在按下 Enter 后即时渲染，不能再次编辑。
 
 ![编辑预览合一](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/4faedb97bb889ae8690874d5f1f26026.png)

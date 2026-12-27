@@ -8,3 +8,7 @@ label: "HTML 实体编码与解码"
 category: "encoding"
 engine: "utility"
 ---
+
+## 怎样让网页直接显示标签源码？
+
+输入 `<b>`，编码后得到 `&lt;b&gt;`。放进 HTML 正文后，读者能看到尖括号和字母。若页面上直接出现 `&lt;`，检查内容是否被重复编码。

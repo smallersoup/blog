@@ -15,6 +15,8 @@ summary: "用 MySQL 存储过程批量写入日志测试数据，并演示如何
 **&emsp;&emsp;要求在页面查询到5000条数据，为了方便插入，准备用shell脚本写curl命令调用自己写的代码接口，但是速度慢，而且写的时候遇到点儿小问题，故用sql语句写了这个功能**
 **&emsp;&emsp;由于operationlog表中的ts字段为13位的时间戳，所以采用了截取的方式。**
 
+可以先用[时间戳转换](/tools/timestamp/)把一条记录按毫秒转成日期，核对它是否落在查询区间内。
+
 ```SQL
 DROP TABLE IF EXISTS `operationlog`;
 CREATE TABLE `operationlog` (

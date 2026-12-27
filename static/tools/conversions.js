@@ -112,7 +112,9 @@ function xmlToObject(node) {
 function parseXml(value) {
   assert(!/<!DOCTYPE/i.test(value), "请移除 DOCTYPE 后再处理 XML。");
   const xml = new DOMParser().parseFromString(value, "application/xml");
-  const error = xml.getElementsByTagNameNS("http://www.mozilla.org/newlayout/xml/parsererror.xml", "parsererror")[0];
+  // Chromium and WebKit insert the error in XHTML, Firefox uses its own namespace.
+  const error = xml.getElementsByTagNameNS("http://www.mozilla.org/newlayout/xml/parsererror.xml", "parsererror")[0]
+    || xml.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "parsererror")[0];
   assert(!error, error?.textContent.trim() || "XML 格式无效。");
   return xml;
 }
@@ -439,7 +441,6 @@ export const tools = {
       const xml = parseXml(value);
       if (op === "encode") return { text: pretty(xmlToObject(xml.documentElement)), filename: "结果.json" };
       function indent(node, depth = 0) {
-        if (node.namespaceURI && node.namespaceURI.includes("parsererror")) return;
         if (node.getAttribute("xml:space") === "preserve") return;
         const children = Array.from(node.childNodes);
         if (children.some((child) => child.nodeType === 4 || (child.nodeType === 3 && child.textContent.trim()))) return;

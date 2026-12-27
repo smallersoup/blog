@@ -2,7 +2,7 @@
 {{ range .categories }}
 <optgroup label="{{ .name }}">
   {{ range where $pages "Params.category" .id }}
-  <option value="{{ .Params.tool }}" data-url="{{ .Permalink }}">{{ .Params.label }}</option>
+  <option value="{{ .Params.tool }}" data-url="{{ if $.relative }}{{ .RelPermalink }}{{ else }}{{ .Permalink }}{{ end }}">{{ .Params.label }}</option>
   {{ end }}
 </optgroup>
 {{ end }}

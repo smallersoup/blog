@@ -21,8 +21,6 @@ categories: AIGC
 img: https://images.kubeinfo.cn/uPic/202109151325055.png
 summary: "演示如何提取图片向量、建立索引，并用向量检索找到相似图片。"
 ---
-# 手把手带你 5 分钟构建以图搜图系统
-
 ## 向量和向量数据库
 
 向量在数学中是一个可以表示多个维度或特性的对象。在我们日常生活中，也可以用来描述一个物体的多个属性。
@@ -164,6 +162,8 @@ python -m pip install -q towhee opencv-python pillow tcvectordb
 这个命令会将 Towhee，OpenCV、Pillow、tcvectordb 库安装到上面创建的虚拟目录 `venv` 中。
 
 ### 准备数据
+
+试跑时可以先取几张样本，用[图片缩放工具](/tools/resize/)等比缩小图片，另存为测试集，保留原图供后续检索效果对照。
 
 这里我们使用了 ImageNet 数据集的一个子集（100 个类别）。示例数据可在 Github 上获取。
 

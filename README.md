@@ -11,4 +11,19 @@
 - 文件夹对比可递归读取浏览器返回的本地文件，按路径匹配，导出 JSON 报告或重新打包为 ZIP。二进制对比按偏移比较字节，图片对比按左上角对齐像素。
 - 反馈表单接收新工具建议、功能改进和使用问题。进入某个工具页的反馈入口会预选该工具，反馈分类和内容会一起进入 GitHub Issue 草稿。反馈页提供待处理和全部工具箱反馈的筛选入口。
 
-工具通过浏览器处理输入。部署不需要 Node.js、后端或数据库。修改第三方依赖时运行 `npm ci --prefix scripts/toolbox` 和 `npm run build --prefix scripts/toolbox`，然后提交更新后的浏览器打包文件及 [第三方许可证](static/tools/vendor/LICENSES.txt)。
+工具通过浏览器处理输入。静态站点运行时不依赖 Node.js、后端或数据库。修改第三方依赖时运行 `npm ci --prefix scripts/toolbox` 和 `npm run build --prefix scripts/toolbox`，然后提交更新后的浏览器打包文件及 [第三方许可证](static/tools/vendor/LICENSES.txt)。
+
+## 发布前检查
+
+GitHub Actions 会检查站点地图中的页面、站内链接和工具说明，再用 Chromium、Firefox 和 WebKit 运行工具测试。测试依赖只在构建环境使用。可在仓库根目录执行以下命令复现。
+
+```sh
+hugo --gc --minify
+python3 scripts/check-adsense-pages.py public
+cd scripts/toolbox/tests
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+```
+
+新增工具时，请在工具页面补充使用示例，并在 `toolbox.spec.js` 中添加输入和预期结果。手机布局检查使用 360 像素宽的浏览器视口。剪贴板测试通过模拟粘贴事件触发，不会读取系统剪贴板。

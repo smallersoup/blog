@@ -8,10 +8,6 @@ permalink: /201910221057gc
 summary: "梳理 Kubernetes 垃圾回收器的依赖图、删除与孤立队列，并回看 Redis 资源被删除的案例。"
 ---
 
-# kubernetes垃圾回收器GarbageCollector 源码分析
-
-
-
 > **kubernetes版本：1.13.2**
 
 
