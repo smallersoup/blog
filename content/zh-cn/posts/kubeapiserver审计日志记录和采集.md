@@ -197,6 +197,8 @@ k8s目前提供两种日志后端，Log后端和webhook后端，Log后端可以�
 
 ![image](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/csdnimg/20191018004832845.png)
 
+检查采集结果时，取一行已脱敏的审计事件，用 [JSON 格式化](/tools/json/) 展开 `verb`、`objectRef` 和 `responseStatus`，再核对采集器解析出的字段。
+
 #### **日志采集**
 
 目前集群中已部署了fluentd elasticsearch日志方案，所以选用fluentd作为 Logging-agent ，Elasticsearch作为  Logging Backend 。集群中的fluentd-es作为DaemonSet 方式运行，根据DaemonSet的特性，应该在每个Node上都会运行fluentd-es的pod，但实际情况是19环境上3个master节点都没有该pod。查看名为fluentd-es-v1.22的DaemonSet yaml可以发现，pod只会运行在有alpha.kubernetes.io/fluentd-ds-ready: “true”标签的node上：

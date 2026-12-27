@@ -1,5 +1,6 @@
 ---
 title: "Markdown 编辑与预览"
+seoTitle: "在线 Markdown 编辑器与预览｜支持 LaTeX 公式和 HTML 导出"
 description: "在浏览器本地编辑 Markdown，预览标题、表格和 LaTeX 公式，导出含 SVG 公式的 HTML。"
 type: "toolbox"
 weight: 50

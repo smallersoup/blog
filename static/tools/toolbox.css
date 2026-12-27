@@ -201,6 +201,9 @@ input:disabled { cursor: default; }
 .guide code { overflow-wrap: anywhere; }
 .guide p { margin-bottom: 1.2rem; }
 .guide a, .feedback-aside a { color: var(--deep); text-underline-offset: .2em; }
+.related-articles { border-top: 1px solid var(--line); padding-top: 1rem; }
+.related-articles p { margin-bottom: .55rem; overflow-wrap: anywhere; }
+.site-footer, .site-footer div { flex-wrap: wrap; }
 .feedback-form, .feedback-aside { display: grid; gap: .65rem; }
 .feedback-aside a { width: fit-content; }
 

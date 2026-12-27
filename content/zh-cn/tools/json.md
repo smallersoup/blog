@@ -1,6 +1,8 @@
 ---
 title: "JSON 格式化与校验"
-description: "格式化、压缩和校验 JSON，支持字符串转义。"
+seoTitle: "在线 JSON 格式化、校验与压缩"
+description: "检查 JSON 语法，展开或压缩接口响应，转义或还原 JSON 字符串。可读取本地文件，复制或下载处理结果。"
+card: "格式化、压缩和校验 JSON，支持字符串转义。"
 type: "toolbox"
 weight: 41
 tool: "json"

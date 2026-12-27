@@ -1,5 +1,6 @@
 ---
 title: "在线图片压缩"
+seoTitle: "在线图片压缩｜JPG、PNG、WebP 转 JPG 或 WebP"
 description: "在线压缩 JPG、PNG 和 WebP 图片，调节输出画质并对比压缩前后的大小。图片在浏览器本地处理。"
 type: toolbox
 category: image

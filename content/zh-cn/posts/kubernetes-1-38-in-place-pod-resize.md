@@ -56,6 +56,8 @@ kubectl patch node kwok-node-142 --subresource=status --type=merge \
 
 再执行一次前面的 `/resize` 命令，API 保存了新的资源配置。前后查询出来的 Pod UID 完全相同，资源请求从 100m 和 64Mi 变成了 250m 和 96Mi，而且屏幕上那一列还是 Running。
 
+复现实验时，可以用 [JSON 格式化与校验](/tools/json/) 展开 `-p` 后单引号内的内容，确认改动位于 `spec.resources.requests` 下。
+
 随后读到的 `status.resources` 仍然为空。
 
 ![更新前后的 Pod UID 和资源请求](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/kubernetes-138/02-resize-same-uid.png)

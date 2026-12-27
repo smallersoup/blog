@@ -1,6 +1,8 @@
 ---
 title: "PDF 合并"
-description: "将多份 PDF 按文件顺序合为一个文档。"
+seoTitle: "在线合并 PDF 文件｜本地排序与合并"
+description: "选择多份 PDF，调整文件顺序后合并下载。浏览器在本地处理文档，保留每份 PDF 的页序。"
+card: "将多份 PDF 按文件顺序合为一个文档。"
 type: "toolbox"
 weight: 120
 tool: "pdf-merge"

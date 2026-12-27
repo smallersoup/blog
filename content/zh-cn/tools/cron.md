@@ -1,6 +1,8 @@
 ---
 title: "Crontab 执行时间计算"
-description: "解析五段或六段 Cron 表达式，列出接下来十次执行时间。"
+seoTitle: "Cron 表达式在线解析与 Crontab 执行时间计算"
+description: "输入五段或六段 Cron 表达式，按浏览器本地时区查看接下来十次执行时间，核对定时任务的运行计划。"
+card: "解析五段或六段 Cron 表达式，列出接下来十次执行时间。"
 type: "toolbox"
 weight: 106
 tool: "cron"

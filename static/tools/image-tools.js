@@ -230,6 +230,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     element("result-meta").textContent = `${extensions[type].toUpperCase()} · ${formatSize(width, height)} · ${sizeLabel(blob.size)}${change}`;
     result.hidden = false;
     announce("处理完成，可以下载图片。");
+    window.trackToolEvent?.("tool-convert");
   }
 
   bindImageInput(loadFile, (message) => announce(message, true));

@@ -117,6 +117,8 @@ Grafana 支持匿名访问，可以允许所有用户无需登录即可访问特
 
 导出前检查是否启用了 Apply panel transformations，确认导出的是原始查询结果还是经过面板转换后的结果。
 
+导出的 CSV 可以用 [CSV 转 JSON](/tools/csv/) 检查每一列对应的字段名。要把数据放进排障文档，也可以从电子表格复制几行，直接[生成 Markdown 表格](/tools/table/)。
+
 ## 参考资料
 
 - [Grafana 数据源与 Mixed 说明](https://grafana.com/docs/grafana/latest/datasources/)

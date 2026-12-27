@@ -10,6 +10,7 @@ export async function copyText(value) {
   if (!value) throw new Error("暂无内容可复制。");
   try {
     await navigator.clipboard.writeText(value);
+    window.trackToolEvent?.("tool-copy");
   } catch {
     throw new Error("浏览器未授权读取或写入剪贴板，请手动复制内容。");
   }
@@ -22,6 +23,7 @@ export function downloadFile(content, name, type = "text/plain;charset=utf-8") {
   link.href = url;
   link.download = name;
   link.click();
+  window.trackToolEvent?.("tool-download");
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

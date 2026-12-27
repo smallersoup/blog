@@ -5,6 +5,13 @@
   {{- $type = "ContactPage" -}}
 {{- end -}}
 {{- $page := dict "@context" "https://schema.org" "@type" $type "name" .Title "description" .Description "url" .Permalink "inLanguage" .Language.Locale -}}
+{{- if .IsSection -}}
+  {{- $items := slice -}}
+  {{- range $index, $tool := where .RegularPages.ByWeight "Params.category" "!=" nil -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "name" $tool.Params.label "url" $tool.Permalink) -}}
+  {{- end -}}
+  {{- $page = merge $page (dict "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $items) "itemListElement" $items)) -}}
+{{- end -}}
 {{- if eq $type "WebApplication" -}}
   {{- $page = merge $page (dict "applicationCategory" "UtilitiesApplication" "operatingSystem" "Any" "isAccessibleForFree" true) -}}
 {{- end -}}

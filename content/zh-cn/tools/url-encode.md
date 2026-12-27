@@ -1,6 +1,8 @@
 ---
 title: "URL 编码与解码"
-description: "转换查询参数、完整 URL 或表单数据，支持中文和空格。"
+seoTitle: "URL 在线编码与解码｜中文参数与表单转义"
+description: "编码或还原中文、空格、加号和特殊字符，可分别处理单个 URL 参数、完整网址和表单数据。"
+card: "转换查询参数、完整 URL 或表单数据，支持中文和空格。"
 type: "toolbox"
 weight: 31
 tool: "url-encode"

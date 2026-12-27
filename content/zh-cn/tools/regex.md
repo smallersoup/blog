@@ -1,6 +1,8 @@
 ---
 title: "正则表达式测试"
-description: "匹配、提取和替换文本，并生成 JavaScript 正则用法。"
+seoTitle: "正则表达式在线测试｜匹配、提取与替换"
+description: "输入示例文本和正则表达式，测试匹配范围、批量提取或替换文本，生成 JavaScript 用法示例。"
+card: "匹配、提取和替换文本，并生成 JavaScript 正则用法。"
 type: "toolbox"
 weight: 52
 tool: "regex"

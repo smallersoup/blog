@@ -1,10 +1,33 @@
-{{ if isset site.Params.umamiAnalytics "domain" }}
-<script data-id="umami-script" async src="https://{{ site.Params.umamiAnalytics.domain }}/{{ site.Params.umamiAnalytics.scriptName }}" data-website-id="{{ site.Params.umamiAnalytics.websiteid }}">
+{{- $config := site.Params.umamiAnalytics -}}
+{{- $src := "https://analytics.umami.is/script.js" -}}
+{{- with $config.domain -}}
+  {{- $src = printf "https://%s/%s" . $config.scriptName -}}
+{{- end -}}
+{{ if eq .Type "toolbox" }}
+<script>
+  // Do not load third-party scripts on local copies or in the browser test suite.
+  if (location.hostname === {{ (urls.Parse site.BaseURL).Hostname }}) {
+    const tracker = document.createElement("script");
+    tracker.async = true;
+    tracker.src = {{ $src }};
+    tracker.dataset.websiteId = {{ $config.websiteid }};
+    tracker.dataset.excludeSearch = "true";
+    tracker.dataset.excludeHash = "true";
+    tracker.referrerPolicy = "origin";
+    document.head.appendChild(tracker);
+    // Umami already sends the pageview. Never pass form values or filenames here.
+    window.trackToolEvent = async (name) => {
+      try {
+        await window.umami?.track(name, { tool: document.body.dataset.tool });
+      } catch {
+        // Tracking must not affect local processing or navigation.
+      }
+    };
+  }
 </script>
 {{ else }}
-<script data-id="umami-script" async src="https://analytics.umami.is/script.js" data-website-id="{{ site.Params.umamiAnalytics.websiteid }}">
+<script data-id="umami-script" async src="{{ $src }}" data-website-id="{{ $config.websiteid }}">
 </script>
-{{ end }}
 
 <script type="text/javascript">
     document.querySelector('script[data-id="umami-script"]').addEventListener('load', function () {
@@ -14,3 +37,4 @@
         umami.track(type + ':' + title, {'url': url});
     });
 </script>
+{{ end }}

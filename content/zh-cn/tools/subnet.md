@@ -1,6 +1,8 @@
 ---
 title: "IPv4 子网掩码计算"
-description: "根据 IPv4/CIDR 计算网段、掩码、广播和可用地址范围。"
+seoTitle: "IPv4 子网计算器｜CIDR、子网掩码和可用 IP 范围"
+description: "输入 IPv4 地址和前缀长度，计算网络地址、子网掩码、广播地址和可用 IP 范围，核对主机与网关是否在同一网段。"
+card: "根据 IPv4/CIDR 计算网段、掩码、广播和可用地址范围。"
 type: "toolbox"
 weight: 68
 tool: "subnet"

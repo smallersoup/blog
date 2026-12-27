@@ -1,6 +1,8 @@
 ---
 title: "CSV、TSV 与 JSON 互转"
-description: "粘贴或读取表格文本，转换 CSV、TSV 和 JSON。"
+seoTitle: "CSV 转 JSON、JSON 转 CSV 与 TSV 表格转换"
+description: "粘贴表格内容或读取本地文件，在 CSV、TSV 与 JSON 之间转换，核对表头、字段分隔符和含逗号的值。"
+card: "粘贴或读取表格文本，转换 CSV、TSV 和 JSON。"
 type: "toolbox"
 weight: 45
 tool: "csv"

@@ -1,5 +1,6 @@
 ---
 title: "LaTeX 公式编辑器"
+seoTitle: "在线 LaTeX 公式编辑器｜实时预览、图片导出与 PDF 编译"
 description: "实时预览数学、物理和化学公式，复制 MathML，导出 SVG、PNG 或 PDF。支持在浏览器内编译 LaTeX 文档。"
 type: "toolbox"
 weight: 51

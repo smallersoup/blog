@@ -193,6 +193,7 @@ export function mountUtility(tools) {
         preview.hidden = false;
       }
       status(message, data.message || "处理完成。");
+      window.trackToolEvent?.("tool-convert");
     } catch (error) {
       if (revision === current) status(message, error.message || "输入无效。", true);
     }

@@ -66,6 +66,8 @@ Typora支持Latex的公式编辑，公式编辑几乎和代码编辑的使用方
 ![公式](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/8b3278f9fabab43bc268ad36ac9a4694.png)
 
 
+单独调试公式时，可以把两个美元符号之间的内容粘贴到 [LaTeX 公式编辑器](/tools/latex/)中预览，再导出 SVG 或 PNG 插入文档。
+
 ## 插入图片
 
 在传统的 Markdown 编辑器中，如果想要插入一张图片，默认的语法是这样的：

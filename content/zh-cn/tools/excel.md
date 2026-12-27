@@ -1,6 +1,8 @@
 ---
 title: "Excel 与 JSON 互转"
-description: "读取本地 XLSX 第一个工作表或从 JSON 生成 XLSX 下载。"
+seoTitle: "Excel 转 JSON 与 JSON 转 XLSX 在线工具"
+description: "读取 Excel 文件的第一个工作表并导出 JSON，或将对象数组、二维数组转换为可下载的 XLSX 表格。"
+card: "读取本地 XLSX 第一个工作表或从 JSON 生成 XLSX 下载。"
 type: "toolbox"
 weight: 46
 tool: "excel"

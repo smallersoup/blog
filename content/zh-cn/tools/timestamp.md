@@ -1,6 +1,8 @@
 ---
 title: "Unix 时间戳转换"
-description: "转换秒或毫秒时间戳、UTC 日期和本地日期。"
+seoTitle: "Unix 时间戳在线转换｜秒、毫秒、UTC 与本地时间"
+description: "把秒级或毫秒级时间戳转换成 UTC 和本地日期，也可输入带时区的时间反查时间戳，用于核对日志与数据库记录。"
+card: "转换秒或毫秒时间戳、UTC 日期和本地日期。"
 type: "toolbox"
 weight: 61
 tool: "timestamp"

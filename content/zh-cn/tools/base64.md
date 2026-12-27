@@ -1,6 +1,8 @@
 ---
 title: "文本 Base64 编码与解码"
-description: "UTF-8 文本和标准 Base64、Base64URL 互转。"
+seoTitle: "在线 Base64 编码与解码｜支持中文和 Base64URL"
+description: "把 UTF-8 文本转为标准 Base64 或 Base64URL，解码还原中文，比较两种编码的字符和填充差异。"
+card: "UTF-8 文本和标准 Base64、Base64URL 互转。"
 type: "toolbox"
 weight: 32
 tool: "base64"

@@ -34,6 +34,8 @@ kubectl describe pod <pod> -n <namespace>
 
 在 `describe` 的 `Conditions` 里看 `PodScheduled`，并用 `get pod -o wide` 核对 `NODE`。还没分配节点、`PodScheduled=False` 时，优先查调度事件；如果 `.spec.nodeName` 已设置，优先查节点上的挂载、沙箱、镜像和容器启动。事件为空不代表没有问题：事件可能已过期，也可以检查 Pod 使用的 `schedulerName` 与调度器状态。
 
+如果只有新版本的 Pod 一直 Pending，可以把新旧清单里的 `resources`、`nodeSelector` 和 `tolerations` 放进[文本差异对比](/tools/diff/)逐行检查。比对 YAML 时保留缩进，先去掉密钥和环境变量值。
+
 ## 资源和 requests
 
 调度比较的是实际生效的 requests 和节点的可分配资源，不是当前 CPU、内存用量。只写了某项 limit、没写对应 request 时，如果准入没有提供默认 request，Kubernetes 会把 limit 作为 request；命名空间的 LimitRange 也可能填入默认值。应查看 API 中已创建的 Pod，不要只看提交前的 YAML。

@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let trigger;
   let source;
   let active;
+  let searchTracked;
 
   function closeMenu(restoreFocus = true) {
     if (!trigger) return;
@@ -114,6 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeMenu(false);
     trigger = button;
     source = select;
+    searchTracked = false;
     button.setAttribute("aria-expanded", "true");
     search.value = "";
     search.placeholder = "搜索" + name;
@@ -173,7 +175,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   findTool.hidden = false;
   connect(findTool, destinations, "工具");
-  search.addEventListener("input", filterOptions);
+  search.addEventListener("input", () => {
+    if (source === destinations && !searchTracked && search.value.trim()) {
+      searchTracked = true;
+      window.trackToolEvent?.("tool-search");
+    }
+    filterOptions();
+  });
+  for (const link of document.querySelectorAll("#download, #save-image")) {
+    link.addEventListener("click", () => window.trackToolEvent?.("tool-download"));
+  }
   list.addEventListener("mousedown", event => event.preventDefault());
   list.addEventListener("click", event => choose(event.target.closest("[role=option]")));
   search.addEventListener("keydown", event => {

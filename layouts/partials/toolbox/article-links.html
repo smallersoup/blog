@@ -1,0 +1,9 @@
+{{/* Build the reverse index once per language from published article links. */}}
+{{- $links := newScratch -}}
+{{- range where .Site.RegularPages.ByDate.Reverse "Section" "posts" -}}
+  {{- $post := . -}}
+  {{- range uniq (findRESubmatch `\]\((/tools/[a-z0-9-]+/)\)` .RawContent) -}}
+    {{- $links.Add (index . 1) (slice $post) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $links.Values -}}

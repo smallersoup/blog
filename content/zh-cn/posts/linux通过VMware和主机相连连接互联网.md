@@ -28,6 +28,8 @@ summary: "配置 VMware 的 NAT 网络与 Linux 网卡，让虚拟机通过宿�
 
 ![NAT设置网关](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/fe2160f5829d6345d5cd93e8ad1109f7.png)
 
+例如，VMnet8 的地址是 `192.168.56.1/24` 时，用 [IPv4 子网计算器](/tools/subnet/) 可以算出网段为 `192.168.56.0/24`。给虚拟机选地址时，避开网关、宿主机和已分配的地址。
+
 ## 设置 Linux 网卡和网关
 
 **4.&emsp;vim  /etc/sysconfig/network-scripts/ifcfg-eno16777736**

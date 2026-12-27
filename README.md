@@ -15,6 +15,16 @@
 
 工具通过浏览器处理输入。静态站点运行时不依赖 Node.js、后端或数据库。修改第三方依赖时运行 `npm ci --prefix scripts/toolbox` 和 `npm run build --prefix scripts/toolbox`，然后提交更新后的浏览器打包文件及 [第三方许可证](static/tools/vendor/LICENSES.txt)。
 
+## 工具箱统计与文章互链
+
+工具箱仅在生产域名加载 Umami。按 `/tools/` 路径查看页面访问。自定义事件的参数只有工具标识 `tool`，目录页记为 `catalog`。工具搜索每次打开菜单并输入非空内容时记一次 `tool-search`。通用表单、图片和表格转换成功时记 `tool-convert`，复制成功记 `tool-copy`，发起下载记 `tool-download`。下载事件不能确认文件已保存。请勿把输入、文件名或输出内容传给统计服务。
+
+工具页可用 `seoTitle` 单独设置搜索和分享标题，`title` 仍用于页面主标题，`card` 用于目录短介绍。在已发布的中文文章正文中使用 `[JSON 格式化](/tools/json/)` 这样的站内链接，构建时会自动在对应工具页列出相关文章。请使用带末尾斜线的路径。
+
+## Cloudflare HTML 缓存
+
+主站的 Cache Rule `kubeinfo.cn - public HTML (origin TTL)` 只处理无查询参数、路径以斜线结尾的 GET 和 HEAD 请求，范围为首页及 `/posts/`、`/tools/`、`/categories/`、`/tags/`、`/en/`。边缘缓存遵循源站 Cache-Control，未提供时跳过。浏览器遵循源站有效期。GitHub Pages 当前返回 `max-age=600`，更新后各节点可能暂时返回旧版。可连续请求同一网址，检查响应头中的 `CF-Ray` 节点和 `CF-Cache-Status`。需要立即更新时可在 Cloudflare 按 URL 清除对应页面缓存。
+
 ## 发布前检查
 
 GitHub Actions 会检查站点地图中的页面、站内链接和工具说明，再用 Chromium、Firefox 和 WebKit 运行工具测试。测试依赖只在构建环境使用。可在仓库根目录执行以下命令复现。
@@ -33,6 +43,6 @@ npm test
 
 ## 百度抓取与提交
 
-Cloudflare 仅将主站 `kubeinfo.cn/robots.txt` 内部改写为 `/robots-search.txt`。线上规则来自 `static/robots-search.txt`。调整爬虫策略时需同步检查此文件，避免改变其他爬虫的限制。
+Cloudflare 将主站 `kubeinfo.cn/robots.txt` 内部改写为 `/robots-search.txt`。线上规则来自 `static/robots-search.txt`。调整爬虫策略时需同步检查此文件，避免改变其他爬虫的限制。
 
 每次发布从 Hugo 的站点地图索引生成 [百度文本 Sitemap](https://kubeinfo.cn/baidu-sitemap.txt)。同一地址随站点更新，生成文件不代表百度已接收或收录。可在[百度搜索资源平台](https://ziyuan.baidu.com/linksubmit/index)的普通收录页面提交该地址并查看处理结果。

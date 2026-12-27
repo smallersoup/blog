@@ -1,6 +1,8 @@
 ---
 title: "YAML 与 JSON 互转"
-description: "转换 YAML 和 JSON，支持 YAML 格式化和校验。"
+seoTitle: "YAML 转 JSON、JSON 转 YAML 与在线校验"
+description: "在浏览器中转换 YAML 和 JSON，格式化配置文件，核对 Kubernetes 清单中的缩进、数组层级和字段类型。"
+card: "转换 YAML 和 JSON，支持 YAML 格式化和校验。"
 type: "toolbox"
 weight: 44
 tool: "yaml"

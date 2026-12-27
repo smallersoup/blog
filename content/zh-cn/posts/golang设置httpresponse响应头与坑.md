@@ -64,6 +64,8 @@ func (w *response) WriteHeader(code int) {
 }
 ```
 
+调试时可用 [HTTP 状态码速查](/tools/http-status/) 对照 `201` 和 `404` 的含义，再用 `curl -i` 核对客户端实际收到的状态行和响应头。
+
 ## 响应头字段名的规范化
 
 go会对Header中的key进行规范化处理，所以在获取response的Header中的K,V值时一定要小心。

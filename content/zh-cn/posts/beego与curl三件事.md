@@ -139,6 +139,8 @@ json.Unmarshal(this.Ctx.Input.RequestBody, &myStruct)
 
 ## 处理 curl URL 中的特殊字符
 
+构造请求时，用 [JSON 转 URL 参数](/tools/json-query/) 可以把 `{"name":"a&b","age":21}` 转成查询串。如果只想处理参数值，使用 [URL 编码](/tools/url-encode/) 把 `a&b` 转成 `a%26b`。Shell 中仍要用引号包住整条 URL。
+
 执行curl命令调接口时，参数传递需要注意：
 
 如：

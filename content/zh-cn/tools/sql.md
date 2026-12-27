@@ -1,6 +1,8 @@
 ---
 title: "SQL 格式化"
-description: "格式化 SQL，支持 PostgreSQL、MySQL 和 SQLite 等常用方言。"
+seoTitle: "SQL 在线格式化｜MySQL、PostgreSQL 与 SQLite"
+description: "选择数据库方言，格式化 SQL，分行查看查询字段、筛选条件与排序。工具只处理文本，不连接数据库执行语句。"
+card: "格式化 SQL，支持 PostgreSQL、MySQL 和 SQLite 等常用方言。"
 type: "toolbox"
 weight: 49
 tool: "sql"

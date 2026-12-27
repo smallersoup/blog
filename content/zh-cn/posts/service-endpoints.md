@@ -40,6 +40,8 @@ kubectl get pods -n <namespace> -l app=demo
 
 这里的 `app=demo` 换成完整的 Service 选择器。一条 Pod 都没有时，先核对命名空间和标签，再决定该改哪一边。不带选择器、需要指向固定后端的 Service，不会自动发现 Pod；应维护同一命名空间、带 `kubernetes.io/service-name` 标签的 EndpointSlice。`ExternalName` 是 DNS 别名，不适用这套排查流程。
 
+标签很多时，可以把 Service 的 `spec.selector` 和 Pod 的 `metadata.labels` 分别用 [YAML 转 JSON](/tools/yaml/) 展开。选择器里的每一对键和值都要出现在 Pod 标签里，Pod 可以有额外标签。
+
 ## Pod 还没有 Ready
 
 已获得 IP 的 Pod 即使没通过就绪检查，也可能出现在 EndpointSlice 中，只是 `conditions.ready: false`，通常不会作为正常流量的后端。`kubectl get pods` 的 `READY` 列是容器计数，多容器 Pod 不一定显示 `1/1`；应核对 Pod 的 `Ready` 条件。

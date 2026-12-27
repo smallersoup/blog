@@ -10,6 +10,8 @@ summary: "用 SQL 示例演示 MySQL 原生 JSON 字段的创建、写入、查�
 
 ## JSON 字段与建表示例
 
+排查 INSERT 失败时，先把字段值单独放进 [JSON 校验工具](/tools/json/)检查双引号和逗号，再用 [SQL 格式化](/tools/sql/) 的 MySQL 方言核对列名与值的顺序。
+
 MySQL在5.7.8开始对json原生支持，本文将对MySQL中json类型的用法简单说明，希望对你有用。
 
 ```sql

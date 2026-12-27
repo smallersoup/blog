@@ -141,7 +141,24 @@ for url in sitemap_urls:
         metadata[field][value] = url
     if path.startswith("tools/") and path != "tools/feedback":
         assert page.has_guide, f"Missing usage guide on {url}"
+    if path == "tools" or path.startswith("tools/"):
+        html = (root / path / "index.html").read_text()
+        assert html.count("analytics.umami.is/script.js") == 1, f"Expected one Umami loader on {url}"
+        assert not page.ad_loaders and "clarity.ms/tag" not in html, f"Unexpected tracker on {url}"
 print(f"PASS: {len(sitemap_paths)} sitemap pages, unique titles and descriptions, H1, canonical and tool guides")
+
+# Check both directions in rendered HTML, including articles with non-ASCII slugs.
+def linked_pairs(source_prefix, target_prefix):
+    return {(path, url_path(link)) for path in sitemap_paths if path.startswith(source_prefix)
+            for link in pages[path + "/index.html"].links if url_path(link).startswith(target_prefix)
+            and link.startswith("/" + target_prefix)}
+
+
+article_tools = linked_pairs("posts/", "tools/")
+tool_articles = {(article, tool) for tool, article in linked_pairs("tools/", "posts/")}
+assert article_tools and article_tools == tool_articles, f"Missing reciprocal links: {article_tools ^ tool_articles}"
+print(f"PASS: {len(article_tools)} reciprocal links between {len({p for p, _ in article_tools})} articles "
+      f"and {len({t for _, t in article_tools})} tools")
 assert not drafts & sitemap_paths, f"Drafts in sitemap: {sorted(drafts & sitemap_paths)}"
 for prefix in ("", "en/"):
     index = json.loads((root / prefix / "index.json").read_text())
