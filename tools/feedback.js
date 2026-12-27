@@ -8,6 +8,20 @@ if (requested && Array.from(tool.options).some((option) => option.value === requ
   kind.value = "improve";
 }
 
+const guest = document.getElementById("guest-feedback");
+if (guest) {
+  const base = guest.href;
+  function updateGuestLink() {
+    const url = new URL(base);
+    url.searchParams.set("tool", tool.value);
+    url.searchParams.set("kind", kind.value);
+    guest.href = url.href;
+  }
+  tool.addEventListener("change", updateGuestLink);
+  kind.addEventListener("change", updateGuestLink);
+  updateGuestLink();
+}
+
 form.addEventListener("formdata", ({ formData }) => {
   const tag = form.dataset.feedbackTag;
   const prefix = `[${tag}]`;
