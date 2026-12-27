@@ -20,6 +20,7 @@ GitHub Actions 会检查站点地图中的页面、站内链接和工具说明�
 ```sh
 hugo --gc --minify
 python3 scripts/check-adsense-pages.py public
+python3 scripts/baidu-sitemap.py public
 cd scripts/toolbox/tests
 npm ci
 npx playwright install chromium firefox webkit
@@ -27,3 +28,9 @@ npm test
 ```
 
 新增工具时，请在工具页面补充使用示例，并在 `toolbox.spec.js` 中添加输入和预期结果。手机布局检查使用 360 像素宽的浏览器视口。剪贴板测试通过模拟粘贴事件触发，不会读取系统剪贴板。
+
+## 百度抓取与提交
+
+Cloudflare 仅将主站 `kubeinfo.cn/robots.txt` 内部改写为 `/robots-search.txt`。线上规则来自 `static/robots-search.txt`。调整爬虫策略时需同步检查此文件，避免改变其他爬虫的限制。
+
+每次发布从 Hugo 的站点地图索引生成 [百度文本 Sitemap](https://kubeinfo.cn/baidu-sitemap.txt)。同一地址随站点更新，生成文件不代表百度已接收或收录。可在[百度搜索资源平台](https://ziyuan.baidu.com/linksubmit/index)的普通收录页面提交该地址并查看处理结果。

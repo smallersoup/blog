@@ -38,6 +38,9 @@ jobs:
       - name: Check SEO, internal links and AdSense pages
         run: python3 scripts/check-adsense-pages.py public
 
+      - name: Build Baidu text sitemap
+        run: python3 scripts/baidu-sitemap.py public
+
       - uses: actions/setup-node@v6
         with:
           node-version: '24'

@@ -124,3 +124,4 @@ User-agent: CitibotSiteCrawler
 Disallow: /
 
 Sitemap: https://kubeinfo.cn/sitemap.xml
+Sitemap: https://kubeinfo.cn/baidu-sitemap.txt
