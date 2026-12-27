@@ -2,7 +2,7 @@
 {{- if not .IsSection }}{{ $hub = .Parent }}{{ end -}}
 {{- $feedback := $hub.GetPage "feedback" -}}
 {{- $engine := .Params.engine -}}
-{{- $categories := slice (dict "id" "image" "name" "图片处理") (dict "id" "compare" "name" "差异对比") (dict "id" "encoding" "name" "编码转换") (dict "id" "data" "name" "数据与代码") (dict "id" "text" "name" "文本处理") (dict "id" "web" "name" "站长与实用工具") -}}
+{{- $categories := slice (dict "id" "image" "name" "图片处理") (dict "id" "compare" "name" "差异对比") (dict "id" "encoding" "name" "编码转换") (dict "id" "data" "name" "数据与代码") (dict "id" "text" "name" "文本处理") (dict "id" "graphics" "name" "图片创作") (dict "id" "document" "name" "文档与文件") (dict "id" "dev" "name" "开发辅助") (dict "id" "daily" "name" "日常计算") (dict "id" "web" "name" "站长与实用工具") -}}
 {{- $repository := "https://github.com/smallersoup/blog" -}}
 <!doctype html>
 <html lang="zh-CN">
@@ -21,16 +21,16 @@
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
   <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/toolbox.css" "tools/toolbox.css" }}">
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/controls.js" "tools/controls.js" }}" defer></script>
-  {{ if in (slice "image" "image-base64" "utility" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
+  {{ if in (slice "image" "image-base64" "utility" "extra" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
   {{ if in (slice "utility" "preview") $engine }}
   {{ $module := "tools/conversions.js" }}
   {{ $imports := dict "imports" (dict ($module | relURL) (partialCached "toolbox/asset-url.html" $module $module | string)) | jsonify }}
   {{ printf "<script type=\"importmap\">%s</script>" $imports | safeHTML }}
   {{ end }}
-  {{ $entry := printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
+  {{ $entry := printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
   <script type="module" src="{{ partialCached "toolbox/asset-url.html" $entry $entry }}"></script>
   {{ else if .IsSection }}
-  <script src="{{ "tools/catalog.js" | relURL }}" defer></script>
+  <script src="{{ partialCached "toolbox/asset-url.html" "tools/catalog.js" "tools/catalog.js" }}" defer></script>
   {{ else if eq .Params.tool "feedback" }}
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/feedback.js" "tools/feedback.js" }}" defer></script>
   {{ end }}
@@ -77,7 +77,7 @@
       <div class="hero-copy">
         <p class="kicker"><span></span> 文件在浏览器本地处理</p>
         <h1>在线工具箱</h1>
-        <p>图片处理、文件对比、编码转换和开发工具。<br class="desktop-break">选好工具就能开始。</p>
+        <p>图片、PDF、文件对比、开发与日常计算。<br class="desktop-break">选好工具就能开始。</p>
         <a class="button primary" href="#tool-list">选择工具 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -91,9 +91,18 @@
     </section>
     <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
       <div class="catalog-heading">
-        <h2 id="catalog-title">全部工具</h2>
+        <h2 id="catalog-title">全部工具 <small>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
         <label id="tool-search-label" hidden>搜索工具 <input type="search" id="tool-search" placeholder="例如 Base64、对比、JSON"></label>
       </div>
+      <section class="personal" id="personal" aria-label="我的工具" hidden>
+        <div class="personal-head">
+          <button type="button" data-list="favorite" aria-pressed="true">我的收藏</button>
+          <button type="button" data-list="popular" aria-pressed="false">本机常用榜</button>
+          <button type="button" data-list="recent" aria-pressed="false">最近打开</button>
+          <button type="button" id="clear-history" hidden>清空记录</button>
+        </div>
+        <div id="personal-list" aria-live="polite"></div>
+      </section>
       <nav class="tool-tabs" aria-label="工具分类">
         {{ range $categories }}<a href="#category-{{ .id }}">{{ .name }}</a>{{ end }}
       </nav>
@@ -124,6 +133,7 @@
     <section class="page-heading">
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
+      {{ if .Params.category }}<button hidden type="button" id="favorite" data-slug="{{ .Params.tool }}" aria-pressed="false">☆ 收藏</button>{{ end }}
     </section>
     {{ if eq .Params.tool "feedback" }}
       {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact") "pages" $hub.RegularPages.ByWeight "categories" $categories) }}
@@ -134,7 +144,7 @@
         <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>{{ .Params.label }}</a>
         {{ end }}
       </nav>
-      {{ $partials := dict "image" "editor" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview" }}
+      {{ $partials := dict "image" "editor" "image-base64" "image-base64" "utility" "utility" "extra" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview" }}
       {{ partial (printf "toolbox/%s.html" (index $partials $engine)) . }}
       {{ with .Content }}<section class="guide" aria-label="使用说明">{{ . }}</section>{{ end }}
     {{ end }}

@@ -23,6 +23,17 @@ test("catalog search and mobile layout", async ({ page }) => {
     "image-diff",
     "excel",
     "web-preview",
+    "magic",
+    "watermark",
+    "image-info",
+    "collage",
+    "favicon",
+    "image-grid",
+    "rename",
+    "image-pdf",
+    "pdf-edit",
+    "pdf-merge",
+    "pdf-split",
   ];
   assert.deepEqual(slugs.sort(), [...Object.keys(fixtures), ...special].sort());
   await page.fill("#tool-search", "base64");
@@ -51,6 +62,19 @@ test("keyboard search and feedback selection", async ({ page }) => {
 });
 
 const fixtures = {
+  "date-calc": ["2025-12-31", /相差 2 天/],
+  fraction: ["1/3 + 1/6", /^1\/2$/],
+  rmb: ["1001.05", /^壹仟零壹元零伍分$/],
+  coin: [null, /正面 \d 次/],
+  picker: ["选我\n选我", /^选我$/],
+  paper: [null, /2480 × 3508/],
+  cron: ["0 9 * * 1-5", /09:00:00/],
+  barcode: ["BOX-2026", /BOX-2026/],
+  "http-status": ["404", /404 Not Found/],
+  ascii: ["65", /65\t41\t01000001\tA/],
+  table: ["列1\t列2\na\tb", /\| a \| b \|/],
+  subtitle: ["1\n00:00:01,000 --> 00:00:02,000\n示例", /WEBVTT\n\n00:00:01\.000/],
+  placeholder: ["示例", /1200 × 400/],
   "url-encode": ["中国 +", /%E4%B8%AD%E5%9B%BD%20%2B/],
   base64: ["你好", /^5L2g5aW9$/],
   unicode: ["😀", /\\u\{1f600\}/],
@@ -80,7 +104,7 @@ const fixtures = {
   color: ["#abc", /#aabbcc/],
   robots: ["Disallow: /private/", /User-agent: \*\nDisallow: \/private\//],
   "html-inspect": ['<title>中文</title><img src="https://example.invalid/x">', /"title": "中文"/],
-  "keyword-density": ["中文 中文 站点", /中文\t2/],
+  "keyword-density": ["中文 中文 站点", /中文\t出现 2 次/],
   "user-agent": ["Mozilla Windows Chrome/99.1", /Chrome 99.1/],
   subnet: ["192.168.1.4/24", /192\.168\.1\.0\/24/],
   password: [null, /.{20}\n.{20}/],
@@ -92,6 +116,7 @@ for (const [slug, [input, expected]] of Object.entries(fixtures)) {
   test(slug, async ({ page }) => {
     await page.goto(slug + "/");
     if (input !== null) await page.fill("#utility-input", input);
+    if (slug === "keyword-density") await page.fill("#option-term", "中文");
     if (slug === "code-format") {
       await page.click("#option-language-trigger");
       await page.getByRole("option", { name: "JavaScript" }).click();
@@ -154,7 +179,9 @@ test("image encoding, clipboard and picking colors", async ({ page }) => {
         }),
       );
       document.dispatchEvent(
-        new ClipboardEvent("paste", { clipboardData: files, bubbles: true, cancelable: true }),
+        Object.defineProperty(new Event("paste", { bubbles: true, cancelable: true }), "clipboardData", {
+          value: files,
+        }),
       );
     }, png.toString("base64"));
   }
@@ -185,13 +212,11 @@ test("image encoding, clipboard and picking colors", async ({ page }) => {
 test("compare and merge text", async ({ page }) => {
   await page.goto("diff/");
   await page.locator("#compare-left").fill("first\nold word\nlast\n");
-  await page
-    .locator("#file-right")
-    .setInputFiles({
-      name: "当前.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("first\nnew word\nlast\n"),
-    });
+  await page.locator("#file-right").setInputFiles({
+    name: "当前.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("first\nnew word\nlast\n"),
+  });
   await page.waitForFunction(() => document.getElementById("name-right").textContent.includes("当前"));
   await page.locator("#compare-run").click();
   await page.locator("#compare-result").waitFor({ state: "visible" });
@@ -248,20 +273,16 @@ test("compare folders and download merged archive", async ({ page }) => {
 });
 test("binary comparison", async ({ page }) => {
   await page.goto("binary-diff/");
-  await page
-    .locator("#side-left")
-    .setInputFiles({
-      name: "a.bin",
-      mimeType: "application/octet-stream",
-      buffer: Buffer.from([0, 1, 3]),
-    });
-  await page
-    .locator("#side-right")
-    .setInputFiles({
-      name: "b.bin",
-      mimeType: "application/octet-stream",
-      buffer: Buffer.from([0, 4, 3]),
-    });
+  await page.locator("#side-left").setInputFiles({
+    name: "a.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from([0, 1, 3]),
+  });
+  await page.locator("#side-right").setInputFiles({
+    name: "b.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from([0, 4, 3]),
+  });
   await page.locator("#files-run").click();
   await page.locator("#file-results").waitFor({ state: "visible" });
   assert.match(await page.locator("#files-status").textContent(), /1 个不同字节/);
@@ -432,4 +453,80 @@ test("resize, crop, convert, compress, drag and drop", async ({ page }) => {
     .setInputFiles({ name: "坏文件.png", mimeType: "image/png", buffer: Buffer.from("bad") });
   await page.locator("#image-status[data-error]").waitFor();
   assert.equal(await page.locator("#result").isHidden(), true);
+});
+
+test("local favorites and visit ranking", async ({ page }) => {
+  await page.goto("fraction/");
+  await page.click("#favorite");
+  await page.goto("fraction/");
+  await page.goto("./");
+  await expect(page.locator("#personal-list a")).toHaveText("分数计算器");
+  await page.click('[data-list="popular"]');
+  await expect(page.locator("#personal-list a")).toHaveText(/2 次/);
+  await page.click('[data-list="recent"]');
+  await expect(page.locator("#personal-list a")).toHaveText("分数计算器");
+  page.on("dialog", (d) => d.accept());
+  await page.click("#clear-history");
+  await expect(page.locator("#personal-list a")).toHaveCount(0);
+  await page.click('[data-list="favorite"]');
+  await expect(page.locator("#personal-list a")).toHaveCount(1);
+});
+async function runFile(page, slug, files, text) {
+  await page.goto(slug + "/");
+  await page.locator("#utility-file").setInputFiles(files);
+  if (text) await page.fill("#utility-input", text);
+  await page.click("#utility button.primary");
+  await expect(page.locator("#utility-status")).toHaveText("处理完成。");
+  return page.locator("#utility-output").inputValue();
+}
+async function downloadResult(page) {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#utility-save")]);
+  return fs.readFile(await download.path());
+}
+async function pictureFixture(page) {
+  await page.goto("./");
+  return { name: "demo.png", mimeType: "image/png", buffer: await samplePng(page) };
+}
+test("watermark, picture details, collage, file signatures and archives", async ({ page }) => {
+  const pic = await pictureFixture(page);
+  assert.match(await runFile(page, "magic", pic), /PNG/);
+  assert.match(await runFile(page, "image-info", pic), /80 × 48 px/);
+  assert.match(await runFile(page, "watermark", pic, "示例"), /80 × 48 px/);
+  const png = await downloadResult(page);
+  assert.equal(png.readUInt32BE(16), 80);
+  assert.match(await runFile(page, "collage", [pic, pic]), /80 × 96 px/);
+  await runFile(page, "favicon", pic);
+  const icons = unzipSync(await downloadResult(page));
+  assert.equal(Object.keys(icons).length, 6);
+  assert.equal(Buffer.from(icons["icon-512.png"]).readUInt32BE(16), 512);
+  await runFile(page, "image-grid", pic);
+  assert.equal(Object.keys(unzipSync(await downloadResult(page))).length, 9);
+  await runFile(page, "rename", [pic, pic]);
+  assert.deepEqual(Buffer.from(unzipSync(await downloadResult(page))["文件-002.png"]), pic.buffer);
+});
+test("images to PDF, merge, reorder, rotate and split", async ({ page }) => {
+  const pic = await pictureFixture(page);
+  assert.match(await runFile(page, "image-pdf", [pic, pic]), /2 页/);
+  const doc = { name: "test.pdf", mimeType: "application/pdf", buffer: await downloadResult(page) };
+  assert.equal(doc.buffer.subarray(0, 5).toString(), "%PDF-");
+  assert.match(await runFile(page, "pdf-merge", [doc, doc]), /4 页/);
+  const merged = { ...doc, buffer: await downloadResult(page) };
+  await page.goto("pdf-edit/");
+  await page.locator("#utility-file").setInputFiles(merged);
+  await page.fill("#option-pages", "4,1-2");
+  await page.selectOption("#option-rotation", "90");
+  await page.click("#utility button.primary");
+  await expect(page.locator("#utility-output")).toHaveValue(/3 页/);
+  const edited = { ...doc, buffer: await downloadResult(page) };
+  assert.match(await runFile(page, "pdf-split", edited), /3 个/);
+  const parts = unzipSync(await downloadResult(page));
+  assert.equal(Object.keys(parts).length, 3);
+  assert.deepEqual(
+    await page.evaluate(async (bytes) => {
+      const { PDFDocument } = await import("/tools/vendor/pdf.mjs");
+      const src = await PDFDocument.load(new Uint8Array(bytes));
+      return [src.getPageCount(), src.getPage(0).getRotation().angle];
+    }, Array.from(parts["001.pdf"])),
+    [1, 90],
+  );
 });

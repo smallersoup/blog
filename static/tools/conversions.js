@@ -611,7 +611,8 @@ export const tools = {
       const wordCount = new Map();
       let total = 0;
       for (const item of segments) {
-        if (!item.isWordLike) continue;
+        // Some ICU builds mark CJK words as non-word segments.
+        if (!item.isWordLike && !/[\p{L}\p{N}]/u.test(item.segment)) continue;
         wordCount.set(item.segment, (wordCount.get(item.segment) || 0) + 1);
         total++;
       }

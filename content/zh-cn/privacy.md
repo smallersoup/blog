@@ -6,7 +6,7 @@ noAds: true
 noTracking: true
 ---
 
-更新日期为 2026 年 12 月 18 日。
+更新日期为 2026 年 12 月 27 日。
 
 本政策适用于小碗汤维护的 kubeinfo.cn 技术博客。隐私问题可通过[联系与勘误](/contact/)页面列出的渠道反馈。
 
@@ -15,6 +15,8 @@ noTracking: true
 本站通过 GitHub Pages 托管，并使用 Cloudflare 提供网络服务。浏览器请求页面、图片、字体或脚本时，相关服务方会接收处理请求所需的信息，包括 IP 地址、请求时间、页面地址、浏览器信息和必要的网络日志。具体处理方式请参阅 [GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)和 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
 
 本站使用浏览器本地存储保存浅色或深色外观等界面偏好。浏览器设置中可以清除此类数据。
+
+在线工具箱在本浏览器保存收藏的工具标识、各工具打开次数和上次打开时间，用于展示收藏、常用榜和最近打开列表。记录不包含输入内容或文件。可在工具箱的常用榜中清空使用记录，收藏可在对应工具页取消。
 
 ## Google 广告和 Cookie
 
