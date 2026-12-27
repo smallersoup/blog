@@ -5,12 +5,21 @@
 {{- $categories := slice (dict "id" "image" "name" "图片处理") (dict "id" "compare" "name" "差异对比") (dict "id" "encoding" "name" "编码转换") (dict "id" "data" "name" "数据与代码") (dict "id" "text" "name" "文本处理") (dict "id" "graphics" "name" "图片创作") (dict "id" "document" "name" "文档与文件") (dict "id" "dev" "name" "开发辅助") (dict "id" "daily" "name" "日常计算") (dict "id" "web" "name" "站长与实用工具") -}}
 {{- $repository := "https://github.com/smallersoup/blog" -}}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-default-appearance="{{ site.Params.defaultAppearance | default "light" }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ .Description }}">
   <meta name="theme-color" content="#f4f7f4">
+  <script>
+    // Match the blog before the stylesheet paints, even on a direct tool link.
+    (() => {
+      const root = document.documentElement;
+      let theme;
+      try { theme = localStorage.getItem("appearance"); } catch {}
+      root.dataset.theme = theme === "light" || theme === "dark" ? theme : root.dataset.defaultAppearance;
+    })();
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ .Title }} · 进击云原生">
   <meta property="og:description" content="{{ .Description }}">
@@ -49,6 +58,15 @@
           <span class="search-icon" aria-hidden="true"></span><span>搜索工具</span><kbd>/</kbd>
         </button>
         <button type="button" id="show-keys" aria-label="查看快捷键" title="快捷键 (?)" hidden>?</button>
+        <button type="button" id="theme-toggle" aria-label="切换主题" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+            </g>
+            <path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+          </svg>
+        </button>
         <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
         <a class="outline" href="{{ $feedback.RelPermalink }}{{ with $engine }}?tool={{ $.Params.tool | urlquery }}{{ end }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>工具反馈 <span aria-hidden="true">↗</span></a>
       </nav>

@@ -118,6 +118,12 @@ export function mountUtility(tools) {
   }
   if (definition.input === false) input.closest("label").hidden = true;
 
+  if (definition.preview) {
+    document.addEventListener("toolbox-theme-change", () => {
+      if (!preview.hidden) preview.replaceChildren(definition.preview(output.value));
+    });
+  }
+
   function clearOutput() {
     revision++;
     resultBlob = undefined;
@@ -180,8 +186,9 @@ export function mountUtility(tools) {
       copy.disabled = data.text === undefined;
       save.disabled = copy.disabled && !resultBlob;
       outputName = data.filename || definition.filename || "结果.txt";
-      if (data.preview) {
-        preview.replaceChildren(data.preview);
+      const rendered = data.preview ?? definition.preview?.(output.value);
+      if (rendered) {
+        preview.replaceChildren(rendered);
         preview.hidden = false;
       }
       status(message, data.message || "处理完成。");

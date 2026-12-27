@@ -494,10 +494,17 @@ export const tools = {
   markdown: {
     filename: "结果.html",
     example: "# 标题\n\n- 在这里编辑 Markdown",
+    preview(html) {
+      // Sandboxed frames don't consistently inherit the parent color scheme.
+      const palette = getComputedStyle(document.documentElement);
+      const ink = palette.getPropertyValue("--ink");
+      const paper = palette.getPropertyValue("--paper");
+      const link = palette.getPropertyValue("--deep");
+      return framedHtml(`<style>body{color:${ink};background:${paper}}a{color:${link}}</style>${html}`);
+    },
     run: async (value) => {
       const { marked } = await docs();
-      const html = await marked(value);
-      return { text: html, preview: framedHtml(html) };
+      return marked(value);
     },
   },
   regex: {

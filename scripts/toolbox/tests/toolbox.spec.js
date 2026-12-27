@@ -43,8 +43,62 @@ test("catalog search and mobile layout", async ({ page }) => {
     await page.goto(slug + "/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(360);
     await expect(page.locator("#find-tool")).toBeVisible();
+    await expect(page.locator("#theme-toggle")).toBeVisible();
     expect(await page.evaluate(() => localStorage.length), slug).toBe(0);
   }
+});
+
+test("theme follows the blog preference and keeps tool input intact", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("./");
+  const toggle = page.locator("#theme-toggle");
+  const root = page.locator("html");
+  const initial = await root.getAttribute("data-default-appearance");
+  const next = initial === "dark" ? "light" : "dark";
+  await expect(root).toHaveCSS("color-scheme", initial);
+  await expect(toggle).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const background = await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
+  await toggle.press("Enter");
+  await expect(root).toHaveCSS("color-scheme", next);
+  await expect(page.locator("body")).not.toHaveCSS("background-color", background);
+  expect(await page.evaluate(() => localStorage.getItem("appearance"))).toBe(next);
+
+  await page.goto("image-base64/");
+  await expect(root).toHaveCSS("color-scheme", next);
+  await page.fill("#image-base64", "AA==");
+  await toggle.click();
+  await expect(page.locator("#image-base64")).toHaveValue("AA==");
+  await expect(root).toHaveCSS("color-scheme", initial);
+  await page.goto("feedback/");
+  await expect(root).toHaveCSS("color-scheme", initial);
+});
+
+test("Markdown preview changes theme without adding styles to the output", async ({ page }) => {
+  await page.goto("markdown/");
+  await page.fill("#utility-input", "# Hello");
+  await page.click("#utility button.primary");
+  const heading = page.frameLocator(".preview-frame").locator("h1");
+  for (let i = 0; i < 2; i++) {
+    if (i) await page.click("#theme-toggle");
+    const color = await page.locator("body").evaluate(el => getComputedStyle(el).color);
+    await expect(heading).toHaveCSS("color", color);
+    await expect(page.locator("#utility-output")).toHaveValue(/^<h1>Hello<\/h1>\s*$/);
+  }
+});
+
+test("theme still switches when browser storage is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("storage blocked"); } });
+  });
+  await page.goto("json/");
+  const toggle = page.locator("#theme-toggle");
+  await expect(toggle).toBeVisible();
+  const label = await toggle.getAttribute("aria-label");
+  await toggle.click();
+  await expect(toggle).not.toHaveAttribute("aria-label", label);
+  await page.click("#find-tool");
+  await expect(page.locator("#choice-menu")).toBeVisible();
 });
 
 test("keyboard search and feedback selection", async ({ page }) => {
