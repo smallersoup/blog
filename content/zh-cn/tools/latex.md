@@ -29,6 +29,6 @@ SVG 适合排版和放大，PNG 适合插入聊天或幻灯片。实时预览中
 
 ## 文档编译支持哪些宏包？
 
-文档编译采用 SwiftLaTeX 的 pdfLaTeX 引擎，首次使用会从本站加载约 11 MB 的引擎和宏包。支持 AMS、physics、mhchem、siunitx 和 TikZ 等，可用「示例文档」试编译。使用完整文档时请自行写入 `\usepackage`。当前支持单个源文件，不含中文字体、外部图片或任意第三方宏包。需要在公式内写中文时，可以在「公式预览」里使用 `\text{速度}`。
+文档编译采用 SwiftLaTeX 的 pdfLaTeX 引擎，首次使用会从本站加载约 12.5 MB 的引擎和宏包。支持 AMS、physics、mhchem、siunitx 和 TikZ 等，可用「示例文档」试编译。使用完整文档时请自行写入 `\usepackage`。当前支持单个源文件，不含中文字体、外部图片或任意第三方宏包。需要在公式内写中文时，可以在「公式预览」里使用 `\text{速度}`。
 
 [内置宏包清单](/tools/tex-engine/PACKAGES.txt) · [SwiftLaTeX 许可与源码](/tools/tex-engine/NOTICE.txt)

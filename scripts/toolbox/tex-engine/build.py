@@ -29,6 +29,11 @@ def fetch(name, expected):
     return data
 
 
+def pack(files):
+    directory = json.dumps([(name, len(files[name])) for name in sorted(files)]).encode()
+    return struct.pack("<I", len(directory)) + directory + b"".join(files[key] for key in sorted(files))
+
+
 def build():
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -66,8 +71,12 @@ def build():
                 files[path.name] = archive.extractfile(member).read()
     files["pdftex.map"] = b"\n".join(files[key + ".map"] for key in
         ["cm", "cmextra", "latxfont", "symbols", "euler", "cyrillic", "stmaryrd", "wasy", "esint"])
-    directory = json.dumps([(name, len(files[name])) for name in sorted(files)]).encode()
-    packed = struct.pack("<I", len(directory)) + directory + b"".join(files[key] for key in sorted(files))
+    fmt = subprocess.check_output(["node", str(HERE / "build-format.cjs")], input=pack(files))
+    if len(fmt) < 1_000_000:
+        raise ValueError("Invalid pdfLaTeX format")
+    # Group bytes by position within each 8-byte word before gzip (1.8 vs 5.8 MB).
+    files["swiftlatexpdftex.fmt"] = b"".join(fmt[i::8] for i in range(8))
+    packed = pack(files)
     (OUT / "texlive.bin").write_bytes(gzip.compress(packed, compresslevel=9, mtime=0))
     (OUT / "PACKAGES.txt").write_text("\n".join(sorted(packages)) + "\n")
     print(f"{len(files)} files, {len(packages)} packages, {(OUT / 'texlive.bin').stat().st_size:,} bytes")

@@ -130,7 +130,7 @@ function invalidate() {
   el("compile").disabled = empty;
   el("copy").disabled = el("save").disabled = empty;
   setExportState(false);
-  message(documentMode ? "首次编译需加载约 11 MB 引擎和宏包，暂不支持中文文档。" : "输入命令时按 Tab 补全，选择模板会替换源码。");
+  message(documentMode ? "首次编译需加载约 12.5 MB 引擎和宏包，暂不支持中文文档。" : "输入命令时按 Tab 补全，选择模板会替换源码。");
   if (documentMode) return prompt("点击「编译 PDF」预览文档");
   if (!output.firstChild) prompt("正在加载公式预览…");
   if (empty) return prompt("在源码区输入公式或选择学科模板");

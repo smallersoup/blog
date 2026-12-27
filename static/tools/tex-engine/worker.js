@@ -45,7 +45,17 @@ function installPackages(buffer) {
     if (!name || name.includes("/") || !Number.isSafeInteger(length) || length < 0) {
       throw new Error("宏包索引损坏。");
     }
-    FS.writeFile("/tex/" + name, new Uint8Array(buffer, offset, length));
+    let bytes = new Uint8Array(buffer, offset, length);
+    if (name === "swiftlatexpdftex.fmt") {
+      // Undo the byte grouping in build.py, also for the partial final word.
+      const format = new Uint8Array(length);
+      let index = 0;
+      for (let i = 0; i < 8; i++) {
+        for (let j = i; j < length; j += 8) format[j] = bytes[index++];
+      }
+      bytes = format;
+    }
+    FS.writeFile("/tex/" + name, bytes, { canOwn: true });
     offset += length;
   }
 }
@@ -56,11 +66,8 @@ self.onmessage = async ({ data: source }) => {
     if (!response.ok) throw new Error("无法加载 TeX 宏包。");
     const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
     installPackages(await new Response(stream).arrayBuffer());
-    postMessage({ status: "正在初始化 LaTeX 格式…" });
-    // Build the format in memory to avoid transferring a 22 MB dump.
+    // Only take a heap snapshot for a possible cross-reference pass.
     const snapshot = HEAPU8.slice();
-    if (_compileFormat() !== 0) return fail("无法初始化 LaTeX 格式。");
-    FS.rename("/work/pdflatex.fmt", "/tex/swiftlatexpdftex.fmt");
     FS.writeFile("/work/main.tex", source);
     const setMain = cwrap("setMainEntry", "number", ["string"]);
     for (let pass = 1; pass <= 2; pass++) {
@@ -68,7 +75,7 @@ self.onmessage = async ({ data: source }) => {
       for (const stream of FS.streams.slice()) {
         if (stream && stream.fd > 2) FS.close(stream);
       }
-      HEAPU8.set(snapshot);
+      if (pass > 1) HEAPU8.set(snapshot);
       FS.chdir("/work");
       log = "";
       setMain("main.tex");
