@@ -342,8 +342,12 @@ test("compare folders and download merged archive", async ({ page }) => {
     await fs.writeFile(temp + "/" + side + "/" + side + ".txt", side);
   }
   await page.goto("folder-diff/");
-  await page.locator("#side-left").setInputFiles(temp + "/left");
-  await page.locator("#side-right").setInputFiles(temp + "/right");
+  for (const side of ["left", "right"]) {
+    const input = page.locator("#side-" + side);
+    await expect(input).toBeVisible();
+    await input.setInputFiles(temp + "/" + side, { timeout: 15000 });
+    await expect.poll(() => input.evaluate(el => el.files.length)).toBe(3);
+  }
   await page.locator("#files-run").click();
   await page.locator("#file-results").waitFor({ state: "visible" });
   assert.equal(await page.locator("#folder-table tbody tr").count(), 3);
