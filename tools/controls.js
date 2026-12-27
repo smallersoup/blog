@@ -175,7 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const help = document.getElementById("show-keys");
   help.hidden = false;
   help.addEventListener("click", () => guide.showModal());
-  const run = document.querySelector("main button.primary");
+  const run = document.querySelector("main button.primary, #guest-feedback");
   if (run) {
     const hint = document.getElementById("run-key");
     hint.firstElementChild.textContent = run.textContent.trim();
