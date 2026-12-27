@@ -19,6 +19,7 @@
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
   <link rel="stylesheet" href="{{ "tools/toolbox.css" | relURL }}">
+  <script src="{{ "tools/controls.js" | relURL }}" defer></script>
   {{ if in (slice "image" "image-base64" "utility" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
   <script type="module" src="{{ printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) | relURL }}"></script>
   {{ else if .IsSection }}
@@ -33,11 +34,36 @@
     <div class="shell topbar">
       <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 在线工具箱</a>
       <nav aria-label="主导航">
+        <button type="button" id="find-tool" class="quick-find" aria-label="搜索并打开工具" aria-keyshortcuts="Control+k Meta+k /" hidden>
+          <span class="search-icon" aria-hidden="true"></span><span>搜索工具</span><kbd>/</kbd>
+        </button>
+        <button type="button" id="show-keys" aria-label="查看快捷键" title="快捷键 (?)" hidden>?</button>
         <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
         <a class="outline" href="{{ $feedback.RelPermalink }}{{ with $engine }}?tool={{ $.Params.tool | urlquery }}{{ end }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>工具反馈 <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
+  <template id="tool-destinations">
+    <select>{{ partial "toolbox/tool-options.html" (dict "pages" $hub.RegularPages.ByWeight "categories" $categories) }}</select>
+  </template>
+  <dialog id="key-guide" aria-labelledby="key-guide-title">
+    <form method="dialog"><h2 id="key-guide-title">键盘快捷键</h2><button aria-label="关闭">×</button></form>
+    <p>搜索并打开工具 <span><kbd>/</kbd> 或 <kbd data-modifier>Ctrl</kbd> <kbd>K</kbd></span></p>
+    <p id="run-key" hidden><span></span><span><kbd data-modifier>Ctrl</kbd> <kbd>Enter</kbd></span></p>
+    <p>移动选项 <span><kbd>↑</kbd> <kbd>↓</kbd></span></p>
+    <p>确认选择 <kbd>Enter</kbd></p>
+    <p>关闭菜单或说明 <kbd>Esc</kbd></p>
+    <p>查看快捷键 <kbd>?</kbd></p>
+  </dialog>
+  <div id="choice-menu" hidden>
+    <div class="choice-search">
+      <span class="search-icon" aria-hidden="true"></span>
+      <input type="search" role="combobox" aria-controls="choice-list" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div id="choice-list" role="listbox"></div>
+    <p role="status" hidden>没有匹配项，试试其他关键词</p>
+  </div>
   <main class="shell" id="main">
   {{ if .IsSection }}
     <section class="hero">
