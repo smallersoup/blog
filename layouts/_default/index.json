@@ -1,0 +1,45 @@
+{{- $index := slice -}}
+{{- $lang := .Language.Lang -}}
+{{ $pages := .Site.Pages }}
+{{ range .Site.Home.Translations }}
+{{ $pages = $pages | lang.Merge .Site.Pages }}
+{{ end }}
+{{- $groups := newScratch -}}
+{{- range $i, $page := $pages -}}
+  {{- if not .Params.excludeFromSearch -}}
+    {{- $section := .Site.GetPage "section" .Section -}}
+    {{- if .Plain -}}
+      {{- $groups.SetInMap (string (mod $i 6)) .RelPermalink .Plain -}}
+    {{- end -}}
+    {{- if .Date -}}
+      {{- $index = $index | append (dict
+      "date" (.Date | time.Format (.Site.Language.Params.dateFormat | default ":date_long"))
+      "title" (.Title | emojify | safeJS)
+      "section" ($section.Title | emojify | safeJS)
+      "summary" (.Summary | plainify | htmlUnescape | safeJS)
+      "permalink" .RelPermalink
+      "externalUrl" .Params.externalUrl
+      "type" .Type
+      ) -}}
+    {{- else -}}
+      {{- $index = $index | append (dict
+      "title" (.Title | emojify | safeJS)
+      "section" ($section.Title | emojify | safeJS)
+      "summary" (.Summary | plainify | htmlUnescape | safeJS)
+      "permalink" .RelPermalink
+      "externalUrl" .Params.externalUrl
+      "type" .Type
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $shards := slice -}}
+{{- range $key,$entries := $groups.Values -}}
+  {{- $shard := resources.FromString (printf "search/%s/%s.json" $lang $key) (jsonify $entries) | fingerprint -}}
+  {{- $shards = $shards | append $shard.RelPermalink -}}
+{{- end -}}
+{{- if $index -}}
+  {{- $first := merge (dict "shards" $shards) (index $index 0) -}}
+  {{- $index = (slice $first) | append (after 1 $index) -}}
+{{- end -}}
+{{- $index | jsonify -}}

@@ -1,1 +1,1 @@
-{{ partial "toolbox/page.html" . }}
+{{ if eq .Language.Lang "en" }}{{ partial "toolbox/english.html" . }}{{ else }}{{ partial "toolbox/page.html" . }}{{ end }}

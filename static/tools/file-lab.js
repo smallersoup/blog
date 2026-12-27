@@ -226,7 +226,7 @@ async function pdfTask(files, opts, mode) {
         requireValue(bytes <= 100000000, "拆分结果超过 100 MB，请先提取部分页面。");
         parts[String(i + 1).padStart(3, "0") + ".pdf"] = data;
       }
-      return archive(parts, total + " 个单页 PDF");
+      return { ...await archive(parts, total + " 个单页 PDF"), pages: parts };
     }
     const ids = pageNumbers(opts.pages || "", total);
     requireValue(out.getPageCount() + ids.length <= 500, "合并后最多 500 页。");

@@ -18,7 +18,7 @@
     {{- $lines := split . "\n" -}}
     {{- $question := index $lines 0 | plainify -}}
     {{- $answer := delimit (after 1 $lines) "\n" | markdownify | plainify | htmlUnescape | strings.TrimSpace -}}
-    {{- if and $answer (strings.HasSuffix $question "？") -}}
+    {{- if and $answer (or (strings.HasSuffix $question "？") (strings.HasSuffix $question "?")) -}}
       {{- $questions = $questions | append (dict "@type" "Question" "name" $question "acceptedAnswer" (dict "@type" "Answer" "text" $answer)) -}}
     {{- end -}}
   {{- end -}}

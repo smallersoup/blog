@@ -81,3 +81,15 @@ test("a failed search can retry without reloading the article", async ({ page })
   await expect(page.locator('#search-results a[href="/tools/json/"]')).toBeVisible();
   expect(attempts).toBe(2);
 });
+
+test('body shards wait for a search term',async({page})=>{
+  const requests=[];
+  page.on('request',r=>{if(new URL(r.url()).pathname.includes('/search/'))requests.push(r.url())});
+  await page.goto('/');
+  await page.click('#search-button');
+  await page.waitForTimeout(600);
+  expect(requests).toHaveLength(0);
+  await page.fill('#search-query','ifcfg-eno16777736');
+  await expect(page.locator('#search-results')).toContainText('NAT');
+  expect(requests.length).toBe(6);
+});

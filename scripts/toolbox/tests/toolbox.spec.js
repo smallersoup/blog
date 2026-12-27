@@ -10,6 +10,7 @@ test("catalog search and mobile layout", async ({ page }) => {
   await expect(page.locator("#catalog-title small")).toHaveText(String(await cards.count()));
   const slugs = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
   const special = [
+    "jwt", "chmod", "cron-builder", "json-go", "k8s-check", "compose-k8s", "nginx-format", "promql", "curl-code", "mermaid", "wechat-md", "image-kb",
     "compress",
     "convert",
     "resize",

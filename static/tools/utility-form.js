@@ -126,6 +126,7 @@ export function mountUtility(tools) {
 
   function clearOutput() {
     revision++;
+    window.offerResult?.();
     resultBlob = undefined;
     output.value = "";
     copy.disabled = save.disabled = true;
@@ -192,6 +193,7 @@ export function mountUtility(tools) {
         preview.replaceChildren(rendered);
         preview.hidden = false;
       }
+      window.offerResult?.(resultBlob || data.text, outputName, data.pages);
       status(message, data.message || "处理完成。");
       window.trackToolEvent?.("tool-convert");
     } catch (error) {

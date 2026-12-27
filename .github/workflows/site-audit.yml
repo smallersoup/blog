@@ -1,0 +1,39 @@
+name: Weekly site audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 2 * * 1'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.165.0'
+          extended: true
+      - run: hugo --minify && python3 scripts/check-adsense-pages.py public
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Measure production pages
+        run: |
+          for page in tools/ tools/latex/ posts/pod-pending/; do
+            npx --yes lighthouse@12 "https://kubeinfo.cn/$page" --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lh-${page//\//-}.json"
+          done
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --root-dir "$GITHUB_WORKSPACE/public" --exclude-all-private --max-concurrency 4 --timeout 15 --no-progress 'public/posts/**/index.html'
+          output: links.md
+          fail: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weekly-audit
+          path: |
+            lh-*.json
+            links.md

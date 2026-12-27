@@ -1,0 +1,15 @@
+{{ partialCached "toolbox/imports.html" "workbench" "workbench" }}
+<script type="module" src="{{ partialCached "toolbox/bundle.html" "workbench" "workbench" }}"></script>
+{{ if in (slice "cron-builder" "chmod") .Params.tool }}
+<style>
+  #bench #fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); }
+  #bench #fields label { min-width:0; }
+  #bench #fields .check { min-height:2.75rem; }
+  [data-tool="chmod"] #bench #fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  @media(max-width:600px) {
+    [data-tool="cron-builder"] #fields label:last-child { grid-column:1/-1; }
+    [data-tool="chmod"] #fields { column-gap:.3rem; }
+    [data-tool="chmod"] #fields .check { flex-direction:column-reverse; justify-content:center; text-align:center; }
+  }
+</style>
+{{ end }}

@@ -3,10 +3,26 @@
 {{/* change */}}
 {{ $altText := .Text | default (printf "图片描述: %s" (path.Base $url)) }}
 {{ $caption := .Title }}
+{{ $priority := eq .Ordinal 0 }}
 {{ if findRE "^https?" $url.Scheme }}
   {{ $metadata := index hugo.Data.articleImages $url.String }}
+  {{ $variants := slice }}
+  {{ with $metadata.src }}
+    {{ with resources.Get (strings.TrimPrefix "/" .) }}
+      {{ if in (slice "jpg" "jpeg" "webp" "png") .MediaType.SubType }}
+        {{ $original := . }}
+        {{ range slice 400 800 1280 }}
+          {{ if lt . $original.Width }}
+            {{ $img := $original.Resize (printf "%dx webp q82" .) }}
+            {{ $variants = $variants | append (printf "%s %dw" $img.RelPermalink $img.Width) }}
+          {{ end }}
+        {{ end }}
+        {{ $variants = $variants | append (printf "%s %dw" $original.RelPermalink $original.Width) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
   <figure>
-    <img class="my-0 rounded-md" loading="lazy" decoding="async" src="{{ with $metadata.src }}{{ . | relURL }}{{ else }}{{ $url.String }}{{ end }}"{{ with $metadata }} width="{{ .width }}" height="{{ .height }}"{{ end }} alt="{{ $altText }}" />
+    <img class="my-0 rounded-md" {{ if $priority }}loading="eager" fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async" {{ if gt (len $variants) 1 }}srcset="{{ delimit $variants ", " | safeHTMLAttr }}" sizes="(max-width: 800px) 94vw, 760px"{{ end }} src="{{ with $metadata.src }}{{ . | relURL }}{{ else }}{{ $url.String }}{{ end }}"{{ with $metadata }} width="{{ .width }}" height="{{ .height }}"{{ end }} alt="{{ $altText }}" />
     {{ with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
   </figure>
 {{ else }}
@@ -18,7 +34,7 @@
   {{ end }}
   {{ with $resource }}
     <figure>
-      {{ if $disableImageOptimization }}
+      {{ if or $disableImageOptimization (eq .MediaType.SubType "gif") }}
       <img
         class="my-0 rounded-md"
         loading="lazy"

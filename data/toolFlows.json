@@ -1,0 +1,334 @@
+{
+  "compress": [
+    "resize",
+    "convert",
+    "image-info"
+  ],
+  "resize": [
+    "convert",
+    "watermark",
+    "compress",
+    "image-diff"
+  ],
+  "convert": [
+    "watermark",
+    "image-pdf",
+    "image-base64"
+  ],
+  "watermark": [
+    "image-pdf",
+    "compress"
+  ],
+  "image-pdf": [
+    "pdf-merge",
+    "pdf-edit"
+  ],
+  "crop": [
+    "resize",
+    "watermark",
+    "convert",
+    "image-base64"
+  ],
+  "image-info": [
+    "crop",
+    "convert",
+    "compress"
+  ],
+  "image-base64": [
+    "compress",
+    "image-info"
+  ],
+  "image-color": [
+    "color",
+    "placeholder"
+  ],
+  "color": [
+    "placeholder",
+    "image-grid"
+  ],
+  "placeholder": [
+    "image-grid",
+    "collage"
+  ],
+  "image-grid": [
+    "collage",
+    "compress"
+  ],
+  "collage": [
+    "compress"
+  ],
+  "favicon": [
+    "image-info",
+    "compress"
+  ],
+  "image-diff": [
+    "resize"
+  ],
+  "qr-read": [
+    "url-encode",
+    "qrcode"
+  ],
+  "url-encode": [
+    "qrcode",
+    "compress",
+    "json-query",
+    "json"
+  ],
+  "qrcode": [
+    "compress"
+  ],
+  "diff": [
+    "merge"
+  ],
+  "merge": [
+    "diff"
+  ],
+  "folder-diff": [
+    "binary-diff",
+    "magic"
+  ],
+  "binary-diff": [
+    "magic",
+    "hash"
+  ],
+  "magic": [
+    "hash"
+  ],
+  "hash": [
+    "diff"
+  ],
+  "json-query": [
+    "json",
+    "yaml"
+  ],
+  "json": [
+    "yaml",
+    "json-types",
+    "csv",
+    "excel"
+  ],
+  "yaml": [
+    "json-types",
+    "diff"
+  ],
+  "json-types": [
+    "diff"
+  ],
+  "base64": [
+    "hex",
+    "unicode",
+    "text-count"
+  ],
+  "hex": [
+    "unicode",
+    "html-entities",
+    "base64",
+    "text-count"
+  ],
+  "unicode": [
+    "html-entities",
+    "html-bbcode"
+  ],
+  "html-entities": [
+    "html-bbcode",
+    "markdown"
+  ],
+  "html-bbcode": [
+    "markdown",
+    "text-count"
+  ],
+  "markdown": [
+    "text-count",
+    "diff"
+  ],
+  "text-count": [
+    "text-clean",
+    "keyword-density"
+  ],
+  "morse": [
+    "text-clean",
+    "case"
+  ],
+  "text-clean": [
+    "case",
+    "chinese",
+    "diff"
+  ],
+  "case": [
+    "chinese",
+    "text-count"
+  ],
+  "chinese": [
+    "text-count"
+  ],
+  "punycode": [
+    "robots",
+    "html-inspect"
+  ],
+  "robots": [
+    "html-inspect",
+    "keyword-density"
+  ],
+  "html-inspect": [
+    "keyword-density",
+    "text-count"
+  ],
+  "keyword-density": [
+    "text-count"
+  ],
+  "radix": [
+    "hex",
+    "base64"
+  ],
+  "xml": [
+    "json",
+    "csv"
+  ],
+  "csv": [
+    "excel",
+    "json"
+  ],
+  "excel": [
+    "json"
+  ],
+  "code-format": [
+    "diff",
+    "html-inspect"
+  ],
+  "sql": [
+    "diff"
+  ],
+  "web-preview": [
+    "code-format",
+    "html-inspect"
+  ],
+  "regex": [
+    "text-clean",
+    "diff"
+  ],
+  "latex": [
+    "markdown",
+    "diff"
+  ],
+  "pdf-merge": [
+    "pdf-split",
+    "pdf-edit"
+  ],
+  "pdf-split": [
+    "pdf-edit",
+    "pdf-merge"
+  ],
+  "pdf-edit": [
+    "pdf-merge"
+  ],
+  "rename": [
+    "folder-diff"
+  ],
+  "cron": [
+    "timestamp",
+    "date-calc"
+  ],
+  "timestamp": [
+    "date-calc",
+    "cron"
+  ],
+  "date-calc": [
+    "cron"
+  ],
+  "barcode": [
+    "image-info"
+  ],
+  "http-status": [
+    "user-agent",
+    "html-inspect"
+  ],
+  "user-agent": [
+    "html-inspect"
+  ],
+  "ascii": [
+    "unicode"
+  ],
+  "table": [
+    "markdown"
+  ],
+  "subtitle": [
+    "text-clean"
+  ],
+  "fraction": [
+    "calculator",
+    "rmb"
+  ],
+  "calculator": [
+    "rmb"
+  ],
+  "rmb": [
+    "calculator"
+  ],
+  "coin": [
+    "picker",
+    "text-count"
+  ],
+  "picker": [
+    "text-count"
+  ],
+  "paper": [
+    "resize"
+  ],
+  "subnet": [
+    "radix"
+  ],
+  "password": [
+    "hash"
+  ],
+  "uuid": [
+    "regex"
+  ],
+  "jwt": [
+    "timestamp",
+    "json"
+  ],
+  "chmod": [
+    "radix",
+    "ascii"
+  ],
+  "cron-builder": [
+    "cron",
+    "timestamp"
+  ],
+  "json-go": [
+    "json",
+    "json-types"
+  ],
+  "k8s-check": [
+    "yaml",
+    "diff"
+  ],
+  "compose-k8s": [
+    "k8s-check",
+    "yaml"
+  ],
+  "nginx-format": [
+    "diff",
+    "regex"
+  ],
+  "promql": [
+    "diff",
+    "regex"
+  ],
+  "curl-code": [
+    "url-encode",
+    "json"
+  ],
+  "mermaid": [
+    "markdown",
+    "web-preview"
+  ],
+  "wechat-md": [
+    "markdown",
+    "text-count"
+  ],
+  "image-kb": [
+    "compress",
+    "resize"
+  ]
+}

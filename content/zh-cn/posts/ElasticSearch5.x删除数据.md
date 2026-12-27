@@ -1,5 +1,6 @@
 ---
-title: ElasticSearch5.x 删除数据
+title: "Elasticsearch 5.6.10 删除文档、批量清理与删除索引的区别"
+description: "回顾 Elasticsearch 5.6.10 删除 type 的报错，区分删除索引和按条件删除文档的范围。"
 date: '2019-10-18 13:06:55'
 featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-13e76338.jpg"
 updated: '2019-10-18 13:06:55'
@@ -7,7 +8,7 @@ tags: [elasticsearch]
 permalink: /201910181306elasticsearch
 summary: "用 Elasticsearch 5.x 示例说明如何删除文档、按条件批量删除和删除索引。"
 ---
-以下测试在elasticsearch5.6.10版本。
+> 本文记录的是 2019 年在 Elasticsearch 5.6.10 上的实验。请先在隔离的测试索引中核对删除范围。其他版本请查阅对应版本文档。
 
 首先要说明的是ElasticSearch从2.x开始就已经不支持删除一个type了，所以使用delete命令想要尝试删除一个type的时候会出现如下错误：
 
@@ -15,7 +16,7 @@ summary: "用 Elasticsearch 5.x 示例说明如何删除文档、按条件批量
 No handler found for uri [/app_logs/event/] and method [DELETE]
 ```
 
-## 测试
+## 为什么删除 type 会报错？
 
 假如存在一个名为app_logs的index和event的type：
 
@@ -40,7 +41,7 @@ curl -XDELETE http://192.168.1.102:9200/app_logs/event
 > **Delete Mapping**
 It is no longer possible to delete the mapping for a type. Instead you should delete the index and recreate it with the new mappings.
 
-## 删除index
+## 删除整个索引
 
 如下，删除名为app_logs的index：
 
@@ -57,7 +58,7 @@ curl -XDELETE http://192.168.1.102:9200/app_logs/
  "acknowledged": true
 }
 ```
-## 删除type下的所有数据
+## 清理 type 下的文档
 
 想要一次性删除type为event所有数据内容的话，可以参考官方文档：
 

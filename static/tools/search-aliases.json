@@ -72,5 +72,17 @@
   "watermark": "加水印 image watermark",
   "web-preview": "网页预览 live html preview",
   "xml": "xml格式化 xml formatter",
-  "yaml": "yml yaml json converter"
+  "yaml": "yml yaml json converter",
+  "jwt": "令牌解析 token jwt decoder",
+  "chmod": "权限计算 rwx linux permissions calculator",
+  "cron-builder": "定时任务生成 crontab cron expression builder",
+  "json-go": "golang 结构体 json to go struct",
+  "k8s-check": "k8s 资源校验 kubernetes yaml checks",
+  "compose-k8s": "docker 编排转换 compose to kubernetes yaml",
+  "nginx-format": "反向代理 nginx.conf nginx config formatter",
+  "promql": "监控查询 prometheus promql formatter",
+  "curl-code": "请求代码生成 requests curl to python, go or java",
+  "mermaid": "流程图 时序图 mermaid diagram editor",
+  "wechat-md": "微信排版 公众号编辑 markdown for wechat",
+  "image-kb": "指定大小 证件照压缩 compress image to target kb"
 }

@@ -13,7 +13,27 @@
     shortcutHint.textContent = "Ctrl K";
   }
 
-  let fuse;
+  let fuse, entries, options, bodyTimer;
+  let full = false, fetching = false;
+  async function loadBodies() {
+    if (full || fetching || !visible || !input.value.trim()) return;
+    fetching = true;
+    try {
+      const parts = await Promise.all((entries[0]?.shards || []).map(async url => {
+        const response = await fetch(url);
+        if (!response.ok) throw Error();
+        return response.json();
+      }));
+      const bodies = Object.assign({}, ...parts);
+      fuse = new Fuse(entries.map(item => ({...item,content:bodies[item.permalink] || item.content})), options);
+      full = true;
+      if (visible) renderResults();
+    } catch {
+      if (visible && input.value.trim()) output.append(Object.assign(document.createElement("li"), {
+        textContent:isChinese ? "正文加载失败，当前仅搜索标题和摘要。" : "Only titles and summaries available."
+      }));
+    } finally { fetching = false; }
+  }
   let loading = false;
   let visible = false;
   let previouslyFocused;
@@ -39,7 +59,8 @@
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error("Invalid search index");
-      fuse = new Fuse(data, {
+      entries = data;
+      options = {
         shouldSort: true,
         ignoreLocation: true,
         threshold: 0,
@@ -49,7 +70,8 @@
           { name: "summary", weight: 0.6 },
           { name: "content", weight: 0.4 },
         ],
-      });
+      };
+      fuse = new Fuse(data, options);
     } catch {
       if (visible) {
         showStatus(isChinese ? "索引加载失败，请按回车重试。" : "Search failed to load. Press Enter to retry.");
@@ -68,6 +90,8 @@
     output.replaceChildren();
     if (!term) return;
 
+    clearTimeout(bodyTimer);
+    if (!full) bodyTimer = setTimeout(loadBodies, 450);
     const results = fuse.search(term);
     if (!results.length) {
       showStatus(isChinese ? "没有匹配的结果" : "No results found");

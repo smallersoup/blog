@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>工具箱访问分析 · kubeinfo.cn</title>
+<title>全站访问分析 · kubeinfo.cn</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f2;color:#173c32;font:15px/1.6 system-ui,sans-serif}
@@ -72,364 +72,36 @@ button:focus-visible,.picker input:focus-visible { outline:2px solid var(--focus
   #tool + .picker { grid-column:1/-1; width:100%; }
   .picker { width:100%; }
 }
+html{color-scheme:light dark}
+nav{display:flex;gap:6px;margin:16px 0}nav button{flex:1;padding:10px 2px;background:var(--surface);color:inherit;border-color:var(--line)}
+[aria-pressed=true]{background:#185640;color:white}
+#range input{font:inherit;max-width:47%}
+.grid section>div:not(#trend){max-height:320px;overflow:auto}
+.row span{flex:1;min-width:0}
+.bar{padding:0;border:none;touch-action:pan-y}
+.bar:hover,.bar:focus{background:#d59530}
+#trend{gap:1px}
+#totals{grid-template-columns:repeat(auto-fit,minmax(min(135px,45%),1fr))}
+strong{font-size:clamp(18px,4vw,26px);overflow-wrap:anywhere}
+.trigger span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:600px){header,form{max-width:100%}form{grid-template-columns:minmax(0,1fr) auto}}
 </style>
 <main>
-<header><div><small>KUBEINFO.CN · UMAMI</small><h1>工具箱访问分析</h1></div>
-<form><select id="tool" aria-label="工具"><option value="">全部工具箱页面</option></select>
-<select id="period" aria-label="日期"><option value="today">今天</option><option value="yesterday">昨天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option></select>
-<button>刷新</button></form></header>
+<header><div><small>KUBEINFO.CN · UMAMI</small><h1>全站访问分析</h1></div>
+</header><nav aria-label="分析范围"><button data-tab="all">全站概览</button><button data-tab="posts">文章分析</button><button data-tab="tools">工具分析</button></nav><form><select id="tool" aria-label="工具"><option value="">全部工具箱页面</option></select>
+<select id="period" aria-label="日期"><option value="today">今天</option><option value="yesterday">昨天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="custom">自定义</option></select>
+<button>刷新</button></form><div id="range" hidden><input type="date" id="from" aria-label="开始日期"> 至 <input type="date" id="to" aria-label="结束日期"></div>
 <p id="status" role="status"></p>
 <div id="report" hidden>
 <div id="totals"></div>
 <div class="grid">
-<section id="chart"><h2>浏览量趋势</h2><div id="trend"></div><div class="row" id="dates"></div></section>
-<section><h2>页面排行 · 访客数</h2><div id="paths"></div></section>
+<section id="chart"><h2>访问趋势 · <select id="series" aria-label="趋势指标"><option value="pageviews">PV</option><option value="sessions">访客 UV</option></select></h2><output id="point"></output><div id="trend"></div><div class="row" id="dates"></div></section>
+<section><h2>全站 PV 占比 · 含栏目页</h2><div id="share"></div></section><section><h2>热门文章 · UV</h2><div id="posts"></div></section><section><h2>热门工具 · UV</h2><div id="tools"></div></section><section><h2>UV 涨幅 · 相邻等长时段</h2><div id="growth"></div></section><section><h2>零访问文章 · 当前目录</h2><div id="zero"></div></section><section><h2>搜索引擎来源 · UV</h2><div id="engines"></div></section><section><h2>国家与地区 · UV</h2><div id="country"></div></section><section><h2>浏览器 · UV</h2><div id="browser"></div></section>
 <section><h2>操作次数</h2><div id="events"></div></section>
 <section><h2>设备 · 访客数</h2><div id="devices"></div></section>
 <section><h2>外部来源 · 访客数</h2><div id="sources"></div></section>
 </div>
-<footer><small>时间按北京时间统计。操作按发生页面归属，重复操作会累计。收藏统计从埋点上线后开始，首页操作计入首页。</small></footer>
+<footer><small>北京时间，环比为前一等长时段。栏目按路径包含匹配。排行仅列当前目录，搜索引擎按常见来源域名识别。趋势空档按 0 显示。操作按发生页面归属，重复操作会累计。收藏统计从埋点上线后开始，首页操作计入首页。</small></footer>
 </div>
 </main>
-<script>
-const el = id => document.getElementById(id);
-const tools = el('tool');
-const api = 'https://gateway-us.umami.is/api/';
-async function readJson(path, signal, headers = {}) {
-  const response = await fetch(api + path, { signal, headers, credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!response.ok) throw new Error('Umami ' + response.status);
-  return response.json();
-}
-async function overview(path, period, signal) {
-  const now = Date.now();
-  const day = 86400000;
-  const shanghaiOffset = 8 * 3600000;
-  const midnight = Math.floor((now + shanghaiOffset) / day) * day - shanghaiOffset;
-  const start = midnight - {today:0,yesterday:1,7:6,30:29}[period] * day;
-  const end = period === 'yesterday' ? midnight - 1 : now;
-  const share = await readJson('share/h5GReomkOf4fsBGd', signal);
-  const headers = {'x-umami-share-context': String(share.shareType), 'x-umami-share-token': share.token};
-  const site = 'websites/' + encodeURIComponent(share.websiteId) + '/';
-  const result = {start:new Date(start).toISOString(),end:new Date(end).toISOString()};
-  await Promise.all(['stats','pageviews','path','event','device','referrer'].map(async metric => {
-    const query = new URLSearchParams({startAt:start, endAt:end, path:path || 'c./tools/'});
-    let endpoint = metric;
-    if (metric === 'pageviews') {
-      query.set('unit', ['today','yesterday'].includes(period) ? 'hour' : 'day');
-      query.set('timezone','Asia/Shanghai');
-    } else if (metric !== 'stats') {
-      endpoint = 'metrics';
-      query.set('type',metric);
-      query.set('limit','100');
-    }
-    result[metric] = await readJson(site + endpoint + '?' + query, signal, headers);
-  }));
-  return result;
-}
-const labels = {
-  "/tools/": "工具箱首页",
-  "/tools/feedback/": "工具反馈",
-  "/tools/compress/": "图片压缩",
-  "/tools/resize/": "修改尺寸",
-  "/tools/convert/": "格式转换",
-  "/tools/crop/": "图片裁剪",
-  "/tools/image-base64/": "图片与 Base64 互转",
-  "/tools/image-color/": "图片取色",
-  "/tools/qr-read/": "二维码识别",
-  "/tools/diff/": "文本与文件差异对比",
-  "/tools/merge/": "三方文本合并",
-  "/tools/folder-diff/": "文件夹对比",
-  "/tools/binary-diff/": "二进制与十六进制对比",
-  "/tools/image-diff/": "图片差异对比",
-  "/tools/url-encode/": "URL 编码与解码",
-  "/tools/base64/": "文本 Base64 编码与解码",
-  "/tools/unicode/": "Unicode 与 ASCII 转义",
-  "/tools/hex/": "Hex 与 UTF-8 转换",
-  "/tools/html-entities/": "HTML 实体编码与解码",
-  "/tools/morse/": "摩斯电码转换",
-  "/tools/punycode/": "中文域名转码",
-  "/tools/radix/": "进制转换",
-  "/tools/html-bbcode/": "HTML 与 BBCode 互转",
-  "/tools/json/": "JSON 格式化与校验",
-  "/tools/json-query/": "JSON 与 URL 参数互转",
-  "/tools/xml/": "XML 格式化与 JSON 互转",
-  "/tools/yaml/": "YAML 与 JSON 互转",
-  "/tools/csv/": "CSV、TSV 与 JSON 互转",
-  "/tools/excel/": "Excel 与 JSON 互转",
-  "/tools/json-types/": "JSON 生成 TypeScript 类型",
-  "/tools/code-format/": "HTML、CSS、JS 格式化与压缩",
-  "/tools/sql/": "SQL 格式化",
-  "/tools/markdown/": "Markdown 编辑与预览",
-  "/tools/web-preview/": "HTML、CSS、JavaScript 本地预览",
-  "/tools/regex/": "正则表达式测试",
-  "/tools/text-count/": "字数与字符统计",
-  "/tools/text-clean/": "文本去重与排版",
-  "/tools/case/": "文本大小写转换",
-  "/tools/chinese/": "简繁体与拼音转换",
-  "/tools/placeholder/": "占位图片生成",
-  "/tools/watermark/": "图片加文字水印",
-  "/tools/image-info/": "图片信息查看",
-  "/tools/image-grid/": "九宫格切图",
-  "/tools/favicon/": "网站图标生成",
-  "/tools/collage/": "图片拼接",
-  "/tools/latex/": "LaTeX 公式编辑器",
-  "/tools/image-pdf/": "图片合并为 PDF",
-  "/tools/pdf-merge/": "PDF 合并",
-  "/tools/pdf-edit/": "PDF 提取、重排与旋转",
-  "/tools/pdf-split/": "PDF 逐页拆分",
-  "/tools/rename/": "文件批量重命名",
-  "/tools/cron/": "Crontab 执行时间计算",
-  "/tools/barcode/": "条形码生成器",
-  "/tools/magic/": "文件头与真实格式查看",
-  "/tools/http-status/": "HTTP 状态码速查",
-  "/tools/ascii/": "ASCII 码对照表",
-  "/tools/table/": "表格转 Markdown 与 HTML",
-  "/tools/subtitle/": "SRT 与 WebVTT 字幕转换",
-  "/tools/date-calc/": "日期时间计算器",
-  "/tools/fraction/": "分数计算器",
-  "/tools/rmb/": "金额数字转大写",
-  "/tools/coin/": "抛硬币",
-  "/tools/picker/": "随机抽签与今天吃什么",
-  "/tools/paper/": "纸张尺寸与打印像素",
-  "/tools/timestamp/": "Unix 时间戳转换",
-  "/tools/qrcode/": "二维码生成",
-  "/tools/color/": "颜色代码转换",
-  "/tools/robots/": "robots.txt 生成",
-  "/tools/html-inspect/": "HTML 标签与 SEO 信息检查",
-  "/tools/keyword-density/": "关键词密度分析",
-  "/tools/user-agent/": "浏览器 User-Agent 分析",
-  "/tools/subnet/": "IPv4 子网掩码计算",
-  "/tools/password/": "随机密码生成器",
-  "/tools/hash/": "文本与文件校验值",
-  "/tools/calculator/": "计算器与单位换算",
-  "/tools/uuid/": "UUID 生成器"
-};
-let pending;
-function node(tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  return element;
-}
-function rows(id, items, links = false) {
-  el(id).replaceChildren();
-  if (!items.length) el(id).append(node('p', '此时段暂无记录'));
-  for (const {x,y} of items) {
-    const row = document.createElement('div');
-    row.className = 'row';
-    const label = node('span',x);
-    if (links && labels[x]) {
-      const link = node('a', labels[x]);
-      link.href = '?path='+encodeURIComponent(x)+'&period='+el('period').value;
-      label.replaceChildren(link);
-    }
-    row.append(label, node('b',y));
-    el(id).append(row);
-  }
-}
-function chart(data) {
-  const hourly = ['today','yesterday'].includes(el('period').value);
-  const step = hourly ? 3600000 : 86400000;
-  const local = date => new Date(date + 28800000).toISOString().slice(0, hourly ? 13 : 10);
-  const points = new Map(data.pageviews.pageviews.map(p=>[p.x.slice(0,hourly?13:10),p.y]));
-  const peak = Math.max(1,...points.values());
-  el('trend').replaceChildren();
-  const start = Date.parse(data.start), end = Date.parse(data.end);
-  for(let t=start;t<=end;t+=step) {
-    const key = local(t), value = points.get(key) || 0;
-    const bar = document.createElement('div');
-    bar.className = 'bar';
-    bar.style.height = Math.max(1,120*value/peak)+'px';
-    bar.title = key.replace('T',' ') + ' · ' + value;
-    if (value) bar.append(node('span',value));
-    el('trend').append(bar);
-  }
-  el('dates').replaceChildren(node('small',local(start).replace('T',' ')),node('small',local(end).replace('T',' ')));
-}
-async function refresh() {
-  pending?.abort();
-  pending = new AbortController();
-  el('report').hidden = true;
-  el('status').textContent = '正在读取 Umami…';
-  try {
-    const {signal} = pending;
-    const query = new URLSearchParams({path:tools.value,period:el('period').value});
-    if (location.protocol !== 'file:') history.replaceState(null,'','?'+query);
-    const data = await overview(tools.value, el('period').value, signal);
-    if (signal.aborted) return;
-    const {pageviews,visitors,visits,bounces} = data.stats;
-    el('totals').replaceChildren();
-    for (const [name,value] of Object.entries({浏览量:pageviews,访客:visitors,访问次数:visits,跳出率:visits?(100*bounces/visits).toFixed(1)+'%':'—'})) {
-      const card = node('section',name);
-      card.append(node('strong',value));
-      el('totals').append(card);
-    }
-    chart(data);
-    rows('paths',data.path,true);
-    rows('devices',data.device);
-    rows('sources',data.referrer);
-    const names = {'tool-search':'搜索','tool-convert':'转换成功','tool-copy':'复制','tool-download':'发起下载','tool-favorite':'新增收藏'};
-    rows('events',Object.entries(names).map(([event,x])=>({x,y:data.event.find(r=>r.x===event)?.y??(event==="tool-favorite"?"—":0)})));
-    el('status').textContent = '统计截止 '+new Date(data.end).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'});
-    el('report').hidden = false;
-  } catch(error) {
-    if(error.name !== 'AbortError') el('status').textContent='读取失败，请检查网络和 Umami 分享链接后刷新。';
-  }
-}
-for (const [path,label] of Object.entries(labels)) tools.add(new Option(label,path));
-const initial = new URLSearchParams(location.search);
-if (Object.hasOwn(labels, initial.get('path'))) tools.value = initial.get('path');
-if (['today','yesterday','7','30'].includes(initial.get('period'))) el('period').value = initial.get('period');
-function attachPicker(select, searchable) {
-  const name = select.getAttribute('aria-label');
-  const wrapper = document.createElement('div');
-  wrapper.className = 'picker';
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'trigger';
-  trigger.id = select.id + '-trigger';
-  trigger.setAttribute('aria-haspopup', 'listbox');
-  trigger.setAttribute('aria-expanded', 'false');
-  const caption = document.createElement('span');
-  trigger.append(caption);
-  const panel = document.createElement('div');
-  panel.className = 'popover';
-  panel.hidden = true;
-  const list = document.createElement('div');
-  list.id = select.id + '-options';
-  list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', name);
-  trigger.setAttribute('aria-controls', list.id);
-  const input = document.createElement('input');
-  if (searchable) {
-    input.type = 'search';
-    input.placeholder = '搜索工具、拼音或英文名';
-    input.setAttribute('aria-label', '搜索工具');
-    input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-expanded', 'true');
-    input.setAttribute('aria-controls', list.id);
-    input.autocomplete = 'off';
-    panel.append(input);
-  } else {
-    list.tabIndex = -1;
-  }
-  const focusTarget = searchable ? input : list;
-  if (searchable) input.setAttribute('enterkeyhint','search');
-  const empty = node('p', '没有匹配的工具，试试其他关键词');
-  empty.setAttribute('role', 'status');
-  panel.append(list, empty);
-  wrapper.append(trigger, panel);
-  select.hidden = true;
-  select.after(wrapper);
-  const options = Array.from(select.options);
-  let keywords = {};
-  let active;
-  function sync() {
-    caption.textContent = select.selectedOptions[0].label;
-    trigger.setAttribute('aria-label', name + '，' + caption.textContent);
-  }
-  function highlight(item) {
-    active?.classList.remove('active');
-    active = item;
-    if (!active) return focusTarget.removeAttribute('aria-activedescendant');
-    active.classList.add('active');
-    focusTarget.setAttribute('aria-activedescendant', active.id);
-    active.scrollIntoView({block:'nearest'});
-  }
-  function score(option, query) {
-    if (!query) return 1;
-    const key = option.value.split('/')[2] || '';
-    const label = option.label.toLowerCase();
-    if (query === key || query === label) return 5;
-    if (label.startsWith(query) || key.startsWith(query)) return 4;
-    if (label.includes(query) || option.value.includes(query)) return 3;
-    const text = [label, key, keywords[key]].join(' ').toLowerCase();
-    return query.split(/\s+/).every(term => text.includes(term)) ? 2 : 0;
-  }
-  function render() {
-    const query = input.value.normalize('NFKC').trim().toLowerCase();
-    const matches = options.map(option => ({option, rank:score(option,query)}))
-      .filter(item => item.rank).sort((a,b) => b.rank-a.rank);
-    list.replaceChildren(...matches.map(({option}) => {
-      const row = node('div', option.label);
-      row.id = list.id + '-' + option.index;
-      row.dataset.index = option.index;
-      row.setAttribute('role','option');
-      row.setAttribute('aria-selected',String(option.selected));
-      return row;
-    }));
-    empty.hidden = matches.length > 0;
-    highlight(query ? list.firstElementChild : list.querySelector('[aria-selected=true]'));
-  }
-  function fitList() {
-    if (panel.hidden) return;
-    const viewport = window.visualViewport;
-    const bottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
-    const available = bottom - list.getBoundingClientRect().top - 18;
-    list.style.maxHeight = Math.min(320, Math.max(86, available)) + 'px';
-  }
-  window.visualViewport?.addEventListener('resize', fitList);
-  window.visualViewport?.addEventListener('scroll', fitList);
-  function close(restore) {
-    panel.hidden = true;
-    trigger.setAttribute('aria-expanded','false');
-    if (restore) trigger.focus({preventScroll:true});
-  }
-  function open() {
-    input.value = '';
-    panel.hidden = false;
-    trigger.setAttribute('aria-expanded','true');
-    fitList();
-    render();
-    focusTarget.focus();
-  }
-  function choose(row) {
-    if (!row) return;
-    close(true);
-    const index = Number(row.dataset.index);
-    if (select.selectedIndex === index) return;
-    select.selectedIndex = index;
-    select.dispatchEvent(new Event('change',{bubbles:true}));
-  }
-  trigger.onclick = () => panel.hidden ? open() : close(true);
-  input.oninput = render;
-  list.onclick = event => choose(event.target.closest('[role=option]'));
-  wrapper.onkeydown = event => {
-    if (event.isComposing) return;
-    const key = event.key;
-    if (panel.hidden) {
-      if (key === 'ArrowDown' || key === 'ArrowUp') {
-        event.preventDefault();
-        open();
-      }
-      return;
-    }
-    if (!['Escape','Enter','ArrowDown','ArrowUp'].includes(key)) return;
-    event.preventDefault();
-    if (key === 'Escape') return close(true);
-    if (key === 'Enter') return choose(active);
-    highlight(key === 'ArrowDown' ? active?.nextElementSibling || list.firstElementChild
-      : active?.previousElementSibling || list.lastElementChild);
-  };
-  function dismiss(event) {
-    if (!panel.hidden && !wrapper.contains(event.target)) close(false);
-  }
-  document.addEventListener('pointerdown',dismiss);
-  document.addEventListener('focusin',dismiss);
-  select.addEventListener('change',sync);
-  sync();
-  if (searchable && location.protocol !== 'file:') {
-    for (const file of ['search-pinyin','search-aliases']) {
-      fetch('/tools/' + file + '.json').then(response => response.json()).then(data => {
-        for (const [key,value] of Object.entries(data)) keywords[key] = [keywords[key],value].join(' ');
-        if (!panel.hidden && input.value) render();
-      }).catch(() => { input.placeholder = '搜索工具或英文名'; });
-    }
-  } else if (searchable) input.placeholder = '搜索工具或英文名';
-}
-attachPicker(tools,true);
-attachPicker(el('period'),false);
-document.querySelector('form').onsubmit = event => { event.preventDefault(); refresh(); };
-tools.onchange = el('period').onchange = refresh;
-refresh();
-</script>
-</html>
+<script src="./dashboard.js"></script></html>

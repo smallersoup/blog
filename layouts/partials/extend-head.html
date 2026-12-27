@@ -1,14 +1,18 @@
+<style>img{max-width:100%;height:auto}.article-content figure{margin-inline:0}.article-content pre{overflow-x:auto}</style>
 {{ if eq .Language.Lang "zh-cn" }}
 <!-- <script defer type="text/javascript" src="{{ "js/jsdelivr-auto-fallback.js" | absURL }}"></script> -->
 
 <!-- LXGW WenKai Screen version -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+  const deferFont = window.requestIdleCallback || (fn => setTimeout(fn, 300));
+  deferFont(function () {
   var link = document.createElement('link');
   link.href = 'https://jsd.onmicrosoft.cn/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css';
   link.rel = 'stylesheet';
 
   document.head.appendChild(link);
+  }, {timeout:2000});
 });
 </script>
 

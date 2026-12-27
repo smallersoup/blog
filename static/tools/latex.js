@@ -24,6 +24,7 @@ let pdfView;
 let pageIndex = 1;
 let compileJob;
 let errorOffset;
+import starterPreview from "./starter.json";
 const starter = subjects[0].items[0][1];
 const completions = commands.map(name => ({ label: "\\" + name, type: "function" }));
 
@@ -149,7 +150,7 @@ async function preview() {
   rendering = true;
   el("stage").setAttribute("aria-busy", "true");
   try {
-    const result = await renderer(body, { display, reset: true });
+    const result = display && body === starterPreview.source ? starterPreview : await renderer(body, { display, reset: true });
     if (request !== revision) return;
     prompt("");
     const svg = new DOMParser().parseFromString(result.svg, "image/svg+xml").documentElement;

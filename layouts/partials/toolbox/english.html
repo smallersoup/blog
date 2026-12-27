@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} · Kubeinfo Tools</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "toolbox/alternate.html" . }}
+{{ partial "toolbox/schema.html" . }}
+{{ if and hugo.IsProduction (not .Params.noTracking) site.Params.umamiAnalytics.websiteid }}{{ partial "analytics/umami.html" . }}{{ end }}
+<link rel="stylesheet" href="{{ (resources.Get "tools/toolbox.css" | minify | fingerprint "sha256").RelPermalink }}">
+<script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'</script>
+{{ partial "toolbox/workbench-head.html" . }}
+</head>
+<body data-tool="{{ .Params.tool | default "catalog" }}">
+<header class="site-header"><div class="shell topbar"><a class="brand" href="{{ "/en/tools/" | relURL }}"><span class="brand-mark"></span>Kubeinfo Tools</a>{{ range .Translations }}<a href="{{ .RelPermalink }}">中文</a>{{ end }}</div></header>
+<main class="shell">
+<section class="page-heading"><h1>{{ .Title }}</h1><p>{{ .Description }}</p></section>
+{{ if .IsSection }}
+<label>Find a tool <input type="search" id="english-search"></label>
+<section class="catalog"><div class="tool-grid">
+{{ range .RegularPages.ByWeight }}<div class="card-wrap"><a class="tool-card" href="{{ .RelPermalink }}"><h2>{{ .Title }}</h2><p>{{ .Description }}</p></a></div>{{ end }}
+</div><p id="empty" hidden>No matching tools.</p></section>
+{{ else }}
+{{ partial "toolbox/workbench.html" . }}
+<section class="guide">{{ .Content }}</section>
+{{ end }}
+</main>
+</body></html>

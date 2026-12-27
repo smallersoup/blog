@@ -66,3 +66,7 @@ for (const name of [...upstreamPackages].sort()) {
   notices.push(`${name} ${metadata.version}\n\n${text.map((value) => value.replace(/\r\n/g, "\n").trim()).join("\n\n")}`);
 }
 await writeFile(resolve(outdir, "LICENSES.txt"), notices.join("\n\n" + "-".repeat(72) + "\n\n") + "\n");
+
+for (const [source, target] of [["dist/mermaid.min.js", "mermaid.min.js"], ["LICENSE", "mermaid.LICENSE.txt"]]) {
+  await copyFile(resolve(buildRoot, "node_modules/mermaid", source), resolve(outdir, target));
+}
