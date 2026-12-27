@@ -1,4 +1,29 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(theme) {
+    root.dataset.theme = theme === "dark" || theme === "light" ? theme : root.dataset.defaultAppearance;
+    themeToggle.title = root.dataset.theme === "dark" ? "切换到浅色主题" : "切换到深色主题";
+    themeToggle.setAttribute("aria-label", themeToggle.title);
+    themeColor.content = getComputedStyle(root).getPropertyValue("--page").trim();
+    document.dispatchEvent(new Event("toolbox-theme-change"));
+  }
+  applyTheme(root.dataset.theme);
+  themeToggle.hidden = false;
+  themeToggle.addEventListener("click", () => {
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    try { localStorage.setItem("appearance", root.dataset.theme); } catch {}
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === "appearance" || event.key === null) applyTheme(event.newValue);
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      try { applyTheme(localStorage.getItem("appearance")); } catch {}
+    }
+  });
+
   const menu = document.getElementById("choice-menu");
   const search = menu.querySelector("input");
   const list = document.getElementById("choice-list");
