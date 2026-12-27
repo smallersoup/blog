@@ -178,6 +178,7 @@ export function mountUtility(tools) {
         input.value,
         values,
         definition.file === "batch" ? selectedFiles.slice() : loadedFile,
+        () => revision === current,
       );
       if (revision !== current) return;
       const data = typeof result === "string" ? { text: result } : result;

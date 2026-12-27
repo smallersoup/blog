@@ -181,6 +181,7 @@ https://kubeinfo.cn/tools/json-query/
 https://kubeinfo.cn/tools/json-types/
 https://kubeinfo.cn/tools/json/
 https://kubeinfo.cn/tools/keyword-density/
+https://kubeinfo.cn/tools/latex/
 https://kubeinfo.cn/tools/magic/
 https://kubeinfo.cn/tools/markdown/
 https://kubeinfo.cn/tools/merge/

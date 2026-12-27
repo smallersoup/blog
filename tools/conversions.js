@@ -493,7 +493,7 @@ export const tools = {
   },
   markdown: {
     filename: "结果.html",
-    example: "# 标题\n\n- 在这里编辑 Markdown",
+    example: "# 公式笔记\n\n行内公式 $E=mc^2$\n\n$$\\int_0^1 x^2\\,dx = \\frac{1}{3}$$",
     preview(html) {
       // Sandboxed frames don't consistently inherit the parent color scheme.
       const palette = getComputedStyle(document.documentElement);
@@ -502,9 +502,11 @@ export const tools = {
       const link = palette.getPropertyValue("--deep");
       return framedHtml(`<style>body{color:${ink};background:${paper}}a{color:${link}}</style>${html}`);
     },
-    run: async (value) => {
-      const { marked } = await docs();
-      return marked(value);
+    run: async (value, options, files, isCurrent) => {
+      const { marked, Marked } = await docs();
+      if (!/\$|\\[([]/.test(value)) return marked(value);
+      const { markdownWithMath } = await import("./markdown-math.js");
+      return markdownWithMath(value, Marked, isCurrent);
     },
   },
   regex: {
