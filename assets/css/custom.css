@@ -1071,3 +1071,68 @@ section img.medium-zoom-image, section video { box-shadow: none; }
   color: rgb(var(--color-neutral-400));
 }
 .simple-entry { overflow-wrap: anywhere; }
+
+/* Keep the artwork outside the original WeChat code. */
+.article-wechat {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem clamp(1.25rem, 5vw, 3rem);
+  border-radius: 1.25rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 54% 27%, #fff7cd 0 15px, transparent 16px),
+    radial-gradient(circle at 54% 27%, #f4de9f40, transparent 24%),
+    radial-gradient(circle at 16px 14px, #ffffff85 0 1px, transparent 1.3px) 0 0 / 107px 79px,
+    radial-gradient(circle at 54px 32px, #bcf8ff99 0 1px, transparent 1.4px) 0 0 / 137px 103px,
+    linear-gradient(160deg, #102045, #19567a 60%, #54b5bf);
+}
+.article-wechat::before, .article-wechat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 24% 32% at 2% 111%, #77cfdc, transparent 101%),
+    radial-gradient(ellipse 30% 38% at 37% 120%, #77cfdc 99%, transparent),
+    radial-gradient(ellipse 22% 49% at 65% 110%, #77cfdc 99%, transparent),
+    radial-gradient(ellipse 26% 45% at 99% 90%, #77cfdc 99%, transparent);
+  opacity: .42;
+}
+.article-wechat::after {
+  transform: translateY(17%) scaleX(-1);
+  opacity: .8;
+}
+.article-wechat strong {
+  display: block;
+  color: inherit;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  letter-spacing: .04em;
+}
+.article-wechat span {
+  display: block;
+  margin-top: .35rem;
+  font-size: .9rem;
+  color: #e0f6ff;
+}
+.article-wechat img {
+  width: 172px;
+  height: auto;
+  margin: 0;
+  padding: 6px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px #08204238;
+}
+@media (max-width: 520px) {
+  .article-wechat {
+    flex-direction: column;
+    text-align: center;
+    background-position: 76px -42px, 76px -42px, 0 0, 0 0, 0 0;
+  }
+}
