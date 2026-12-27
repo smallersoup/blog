@@ -23,6 +23,19 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
   const download = element("download");
   const status = element("image-status");
 
+  // Some browsers decode WebP but silently encode a PNG when WebP is requested.
+  const probe = document.createElement("canvas");
+  probe.width = probe.height = 1;
+  const canExportWebP = probe.toDataURL("image/webp").startsWith("data:image/webp;");
+  function chooseFormat(value) {
+    format.value = value;
+    format.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  if (!canExportWebP) {
+    format.querySelector('[value="image/webp"]').disabled = true;
+    if (format.value === "image/webp") chooseFormat(mode === "compress" ? "image/jpeg" : "image/png");
+  }
+
   const maxPixels = 24_000_000;
   const maxSide = 8192;
   let source;
@@ -138,9 +151,15 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
         cropX.value = 50;
         cropY.value = 50;
       }
+      const originalFormat = format.querySelector('[value="original"]');
+      if (originalFormat) {
+        originalFormat.disabled = type === "image/webp" && !canExportWebP;
+        if (originalFormat.disabled && originalFormat.selected) chooseFormat("image/png");
+      }
       fields.disabled = false;
       syncPreview();
-      announce("图片已就绪，可以调整输出设置。");
+      announce(canExportWebP ? "图片已就绪，可以调整输出设置。" :
+        "此浏览器无法导出 WebP，请确认输出格式。JPG 会将透明区域填为白色。");
     } catch (error) {
       if (current === fileVersion) announce(error.message, true);
     } finally {
