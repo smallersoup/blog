@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,12 +38,22 @@ jobs:
       - name: Check SEO, internal links and AdSense pages
         run: python3 scripts/check-adsense-pages.py public
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install test dependencies
+        working-directory: scripts/toolbox/tests
+        run: npm ci --no-audit --no-fund
+
+      - name: Install browsers
+        working-directory: scripts/toolbox/tests
+        run: ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
+
       - name: Test toolbox in Chromium, Firefox and WebKit
         working-directory: scripts/toolbox/tests
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium firefox webkit
-          npm test
+        run: npm test -- --reporter=github,list
 
       - uses: actions/checkout@v4
         with:
