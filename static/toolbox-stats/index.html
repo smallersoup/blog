@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>工具箱访问分析 · kubeinfo.cn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f2;color:#173c32;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 18px}
+header,form,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px;margin-bottom:14px}
+small,p{color:#526e66}button,select{font:inherit;border:1px solid #cadbd2;border-radius:8px;background:white;padding:9px;color:inherit;max-width:100%}
+button{background:#185640;color:white;cursor:pointer;padding-inline:16px}
+#status{margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+section{border:1px solid #dae5dd;background:white;border-radius:15px;padding:20px}
+#totals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+.row{border-top:1px solid #edf2ee;padding:8px 0;overflow-wrap:anywhere}
+.row a{color:#116748}#trend{display:flex;height:145px;align-items:end;gap:4px}
+.bar{flex:1;min-width:0;background:#248465;border-radius:4px 4px 0 0;position:relative}
+.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px}
+#chart{grid-column:1/-1}footer{margin-top:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}#totals{grid-template-columns:1fr 1fr}section{padding:14px}form{min-width:0}select{width:100%}#period{width:auto}}
+@media(prefers-color-scheme:dark){body{background:#11201c;color:#edfaf5}section,select{background:#192e26;border-color:#36594d}small,p,.row a{color:#accec2}.row{border-color:#36594d}.bar{background:#5fcfa5}}
+</style>
+<main>
+<header><div><small>KUBEINFO.CN · UMAMI</small><h1>工具箱访问分析</h1></div>
+<form><select id="tool" aria-label="工具"><option value="">全部工具箱页面</option></select>
+<select id="period" aria-label="日期"><option value="today">今天</option><option value="yesterday">昨天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option></select>
+<button>刷新</button></form></header>
+<p id="status" role="status"></p>
+<div id="report" hidden>
+<div id="totals"></div>
+<div class="grid">
+<section id="chart"><h2>浏览量趋势</h2><div id="trend"></div><div class="row" id="dates"></div></section>
+<section><h2>页面排行 · 访客数</h2><div id="paths"></div></section>
+<section><h2>操作次数</h2><div id="events"></div></section>
+<section><h2>设备 · 访客数</h2><div id="devices"></div></section>
+<section><h2>外部来源 · 访客数</h2><div id="sources"></div></section>
+</div>
+<footer><small>时间按北京时间统计。操作按发生页面归属，重复操作会累计。收藏统计从埋点上线后开始，首页操作计入首页。</small></footer>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const tools = el('tool');
+const api = 'https://gateway-us.umami.is/api/';
+async function readJson(path, signal, headers = {}) {
+  const response = await fetch(api + path, { signal, headers, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!response.ok) throw new Error('Umami ' + response.status);
+  return response.json();
+}
+async function overview(path, period, signal) {
+  const now = Date.now();
+  const day = 86400000;
+  const shanghaiOffset = 8 * 3600000;
+  const midnight = Math.floor((now + shanghaiOffset) / day) * day - shanghaiOffset;
+  const start = midnight - {today:0,yesterday:1,7:6,30:29}[period] * day;
+  const end = period === 'yesterday' ? midnight - 1 : now;
+  const share = await readJson('share/h5GReomkOf4fsBGd', signal);
+  const headers = {'x-umami-share-context': String(share.shareType), 'x-umami-share-token': share.token};
+  const site = 'websites/' + encodeURIComponent(share.websiteId) + '/';
+  const result = {start:new Date(start).toISOString(),end:new Date(end).toISOString()};
+  await Promise.all(['stats','pageviews','path','event','device','referrer'].map(async metric => {
+    const query = new URLSearchParams({startAt:start, endAt:end, path:path || 'c./tools/'});
+    let endpoint = metric;
+    if (metric === 'pageviews') {
+      query.set('unit', ['today','yesterday'].includes(period) ? 'hour' : 'day');
+      query.set('timezone','Asia/Shanghai');
+    } else if (metric !== 'stats') {
+      endpoint = 'metrics';
+      query.set('type',metric);
+      query.set('limit','100');
+    }
+    result[metric] = await readJson(site + endpoint + '?' + query, signal, headers);
+  }));
+  return result;
+}
+const labels = {
+  "/tools/": "工具箱首页",
+  "/tools/feedback/": "工具反馈",
+  "/tools/compress/": "图片压缩",
+  "/tools/resize/": "修改尺寸",
+  "/tools/convert/": "格式转换",
+  "/tools/crop/": "图片裁剪",
+  "/tools/image-base64/": "图片与 Base64 互转",
+  "/tools/image-color/": "图片取色",
+  "/tools/qr-read/": "二维码识别",
+  "/tools/diff/": "文本与文件差异对比",
+  "/tools/merge/": "三方文本合并",
+  "/tools/folder-diff/": "文件夹对比",
+  "/tools/binary-diff/": "二进制与十六进制对比",
+  "/tools/image-diff/": "图片差异对比",
+  "/tools/url-encode/": "URL 编码与解码",
+  "/tools/base64/": "文本 Base64 编码与解码",
+  "/tools/unicode/": "Unicode 与 ASCII 转义",
+  "/tools/hex/": "Hex 与 UTF-8 转换",
+  "/tools/html-entities/": "HTML 实体编码与解码",
+  "/tools/morse/": "摩斯电码转换",
+  "/tools/punycode/": "中文域名转码",
+  "/tools/radix/": "进制转换",
+  "/tools/html-bbcode/": "HTML 与 BBCode 互转",
+  "/tools/json/": "JSON 格式化与校验",
+  "/tools/json-query/": "JSON 与 URL 参数互转",
+  "/tools/xml/": "XML 格式化与 JSON 互转",
+  "/tools/yaml/": "YAML 与 JSON 互转",
+  "/tools/csv/": "CSV、TSV 与 JSON 互转",
+  "/tools/excel/": "Excel 与 JSON 互转",
+  "/tools/json-types/": "JSON 生成 TypeScript 类型",
+  "/tools/code-format/": "HTML、CSS、JS 格式化与压缩",
+  "/tools/sql/": "SQL 格式化",
+  "/tools/markdown/": "Markdown 编辑与预览",
+  "/tools/web-preview/": "HTML、CSS、JavaScript 本地预览",
+  "/tools/regex/": "正则表达式测试",
+  "/tools/text-count/": "字数与字符统计",
+  "/tools/text-clean/": "文本去重与排版",
+  "/tools/case/": "文本大小写转换",
+  "/tools/chinese/": "简繁体与拼音转换",
+  "/tools/placeholder/": "占位图片生成",
+  "/tools/watermark/": "图片加文字水印",
+  "/tools/image-info/": "图片信息查看",
+  "/tools/image-grid/": "九宫格切图",
+  "/tools/favicon/": "网站图标生成",
+  "/tools/collage/": "图片拼接",
+  "/tools/latex/": "LaTeX 公式编辑器",
+  "/tools/image-pdf/": "图片合并为 PDF",
+  "/tools/pdf-merge/": "PDF 合并",
+  "/tools/pdf-edit/": "PDF 提取、重排与旋转",
+  "/tools/pdf-split/": "PDF 逐页拆分",
+  "/tools/rename/": "文件批量重命名",
+  "/tools/cron/": "Crontab 执行时间计算",
+  "/tools/barcode/": "条形码生成器",
+  "/tools/magic/": "文件头与真实格式查看",
+  "/tools/http-status/": "HTTP 状态码速查",
+  "/tools/ascii/": "ASCII 码对照表",
+  "/tools/table/": "表格转 Markdown 与 HTML",
+  "/tools/subtitle/": "SRT 与 WebVTT 字幕转换",
+  "/tools/date-calc/": "日期时间计算器",
+  "/tools/fraction/": "分数计算器",
+  "/tools/rmb/": "金额数字转大写",
+  "/tools/coin/": "抛硬币",
+  "/tools/picker/": "随机抽签与今天吃什么",
+  "/tools/paper/": "纸张尺寸与打印像素",
+  "/tools/timestamp/": "Unix 时间戳转换",
+  "/tools/qrcode/": "二维码生成",
+  "/tools/color/": "颜色代码转换",
+  "/tools/robots/": "robots.txt 生成",
+  "/tools/html-inspect/": "HTML 标签与 SEO 信息检查",
+  "/tools/keyword-density/": "关键词密度分析",
+  "/tools/user-agent/": "浏览器 User-Agent 分析",
+  "/tools/subnet/": "IPv4 子网掩码计算",
+  "/tools/password/": "随机密码生成器",
+  "/tools/hash/": "文本与文件校验值",
+  "/tools/calculator/": "计算器与单位换算",
+  "/tools/uuid/": "UUID 生成器"
+};
+let pending;
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function rows(id, items, links = false) {
+  el(id).replaceChildren();
+  if (!items.length) el(id).append(node('p', '此时段暂无记录'));
+  for (const {x,y} of items) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const label = node('span',x);
+    if (links && labels[x]) {
+      const link = node('a', labels[x]);
+      link.href = '?path='+encodeURIComponent(x)+'&period='+el('period').value;
+      label.replaceChildren(link);
+    }
+    row.append(label, node('b',y));
+    el(id).append(row);
+  }
+}
+function chart(data) {
+  const hourly = ['today','yesterday'].includes(el('period').value);
+  const step = hourly ? 3600000 : 86400000;
+  const local = date => new Date(date + 28800000).toISOString().slice(0, hourly ? 13 : 10);
+  const points = new Map(data.pageviews.pageviews.map(p=>[p.x.slice(0,hourly?13:10),p.y]));
+  const peak = Math.max(1,...points.values());
+  el('trend').replaceChildren();
+  const start = Date.parse(data.start), end = Date.parse(data.end);
+  for(let t=start;t<=end;t+=step) {
+    const key = local(t), value = points.get(key) || 0;
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = Math.max(1,120*value/peak)+'px';
+    bar.title = key.replace('T',' ') + ' · ' + value;
+    if (value) bar.append(node('span',value));
+    el('trend').append(bar);
+  }
+  el('dates').replaceChildren(node('small',local(start).replace('T',' ')),node('small',local(end).replace('T',' ')));
+}
+async function refresh() {
+  pending?.abort();
+  pending = new AbortController();
+  el('report').hidden = true;
+  el('status').textContent = '正在读取 Umami…';
+  try {
+    const {signal} = pending;
+    const query = new URLSearchParams({path:tools.value,period:el('period').value});
+    if (location.protocol !== 'file:') history.replaceState(null,'','?'+query);
+    const data = await overview(tools.value, el('period').value, signal);
+    if (signal.aborted) return;
+    const {pageviews,visitors,visits,bounces} = data.stats;
+    el('totals').replaceChildren();
+    for (const [name,value] of Object.entries({浏览量:pageviews,访客:visitors,访问次数:visits,跳出率:visits?(100*bounces/visits).toFixed(1)+'%':'—'})) {
+      const card = node('section',name);
+      card.append(node('strong',value));
+      el('totals').append(card);
+    }
+    chart(data);
+    rows('paths',data.path,true);
+    rows('devices',data.device);
+    rows('sources',data.referrer);
+    const names = {'tool-search':'搜索','tool-convert':'转换成功','tool-copy':'复制','tool-download':'发起下载','tool-favorite':'新增收藏'};
+    rows('events',Object.entries(names).map(([event,x])=>({x,y:data.event.find(r=>r.x===event)?.y??(event==="tool-favorite"?"—":0)})));
+    el('status').textContent = '统计截止 '+new Date(data.end).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'});
+    el('report').hidden = false;
+  } catch(error) {
+    if(error.name !== 'AbortError') el('status').textContent='读取失败，请检查网络和 Umami 分享链接后刷新。';
+  }
+}
+for (const [path,label] of Object.entries(labels)) tools.add(new Option(label,path));
+const initial = new URLSearchParams(location.search);
+if (Object.hasOwn(labels, initial.get('path'))) tools.value = initial.get('path');
+if (['today','yesterday','7','30'].includes(initial.get('period'))) el('period').value = initial.get('period');
+document.querySelector('form').onsubmit = event => { event.preventDefault(); refresh(); };
+tools.onchange = el('period').onchange = refresh;
+refresh();
+</script>
+</html>
