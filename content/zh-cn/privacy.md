@@ -14,7 +14,7 @@ noTracking: true
 
 本站通过 GitHub Pages 托管，并使用 Cloudflare 提供网络服务。浏览器请求页面、图片、字体或脚本时，相关服务方会接收处理请求所需的信息，包括 IP 地址、请求时间、页面地址、浏览器信息和必要的网络日志。具体处理方式请参阅 [GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)和 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
 
-本站使用浏览器本地存储保存浅色或深色外观等界面偏好。浏览器设置中可以清除此类数据。
+本站使用浏览器本地存储保存外观偏好、收藏的工具和最近使用的 12 个工具。浏览器设置中可以清除此类数据。
 
 ## Google 广告和 Cookie
 

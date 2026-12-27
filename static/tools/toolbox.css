@@ -495,3 +495,7 @@ button.choice-trigger { margin-top: 0; }
 .batch-drop { display: grid; width: 100%; justify-items: center; gap: .25rem; padding: 1rem; margin-bottom: .9rem; border: 1.5px dashed #79a48e; background: var(--drop-bg); color: var(--deep); }
 .batch-drop span { pointer-events: none; color: var(--muted); font-size: .82rem; font-weight: 400; }
 .batch-drop:hover, .batch-drop.dragging { background: var(--mint); border-color: var(--deep); }
+
+.saved-tools { margin: 2rem 0; }
+.saved-tools .tool-tabs { flex-wrap: wrap; }
+#favorite-tool[aria-pressed="true"] { background: var(--mint); color: var(--ink); }

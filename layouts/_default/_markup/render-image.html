@@ -4,8 +4,9 @@
 {{ $altText := .Text | default (printf "图片描述: %s" (path.Base $url)) }}
 {{ $caption := .Title }}
 {{ if findRE "^https?" $url.Scheme }}
+  {{ $metadata := index hugo.Data.articleImages $url.String }}
   <figure>
-    <img class="my-0 rounded-md" loading="lazy" src="{{ $url.String }}" alt="{{ $altText }}" />
+    <img class="my-0 rounded-md" loading="lazy" decoding="async" src="{{ with $metadata.src }}{{ . | relURL }}{{ else }}{{ $url.String }}{{ end }}"{{ with $metadata }} width="{{ .width }}" height="{{ .height }}"{{ end }} alt="{{ $altText }}" />
     {{ with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
   </figure>
 {{ else }}

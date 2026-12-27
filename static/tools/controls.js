@@ -1,3 +1,5 @@
+import { mountPreferences } from "./catalog-preferences.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
@@ -30,10 +32,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const empty = menu.querySelector("[role=status]");
   const findTool = document.getElementById("find-tool");
   const destinations = document.getElementById("tool-destinations").content.querySelector("select");
+  mountPreferences(destinations);
   let trigger;
   let source;
   let active;
   let searchTracked;
+  let rankOptions;
+  let loadingSearch;
+  function loadSearch() {
+    loadingSearch ||= import(findTool.dataset.searchModule).then(module => {
+      rankOptions = module.rankOptions;
+      if (trigger === findTool && search.value) filterOptions();
+    }).catch(() => { loadingSearch = undefined; });
+    return loadingSearch;
+  }
 
   function closeMenu(restoreFocus = true) {
     if (!trigger) return;
@@ -79,12 +91,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const results = document.createDocumentFragment();
     let exactMatch;
     let previousGroup;
-    for (const option of source.options) {
+    const ranked = rankOptions && source === destinations && query;
+    for (const option of ranked ? rankOptions(source.options, query) : source.options) {
       if (option.matches(":disabled") || option.hidden) continue;
       const group = option.closest("optgroup")?.label;
       const keywords = [option.label, option.value, group].join(" ").toLowerCase();
-      if (!terms.every(term => keywords.includes(term))) continue;
-      if (group && group !== previousGroup) {
+      if (!ranked && !terms.every(term => keywords.includes(term))) continue;
+      if (!ranked && group && group !== previousGroup) {
         const heading = document.createElement("div");
         heading.className = "choice-group";
         heading.textContent = group;
@@ -116,6 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger = button;
     source = select;
     searchTracked = false;
+    if (button === findTool) loadSearch();
     button.setAttribute("aria-expanded", "true");
     search.value = "";
     search.placeholder = "搜索" + name;
@@ -187,13 +201,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   list.addEventListener("mousedown", event => event.preventDefault());
   list.addEventListener("click", event => choose(event.target.closest("[role=option]")));
-  search.addEventListener("keydown", event => {
+  search.addEventListener("keydown", async event => {
     if (event.isComposing) return;
     if (event.key === "Tab") return closeMenu();
     if (!["ArrowUp", "ArrowDown", "Enter", "Escape"].includes(event.key)) return;
     event.preventDefault();
     if (event.key === "Escape") return closeMenu();
-    if (event.key === "Enter") return choose(active);
+    if (event.key === "Enter") {
+      if (trigger === findTool && search.value && !rankOptions) {
+        const query = search.value;
+        await loadingSearch;
+        if (trigger !== findTool || search.value !== query) return;
+      }
+      return choose(active);
+    }
     const rows = [...list.querySelectorAll("[role=option]")];
     const step = event.key === "ArrowDown" ? 1 : -1;
     if (rows.length) highlight(rows[(rows.indexOf(active) + step + rows.length) % rows.length]);

@@ -87,11 +87,12 @@ test("all subject templates and symbol snippets render as standalone safe graphi
   expect(result.errors).toEqual([]);
 });
 
-test("LaTeX exports PNG, SVG, MathML, PDF and source without uploading", async ({ page }) => {
+test("LaTeX exports PNG, SVG, MathML, PDF and source without uploading", async ({ page, baseURL }) => {
   const remote = [];
+  const siteOrigin = new URL(baseURL).origin;
   page.on("request", req => {
-    if (req.url().startsWith("http") && new URL(req.url()).origin !== new URL(page.url()).origin &&
-        req.resourceType() !== "document") remote.push(req.url());
+    const url = new URL(req.url());
+    if (["http:", "https:"].includes(url.protocol) && url.origin !== siteOrigin) remote.push(req.url());
   });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.lastCopy = text; } } });

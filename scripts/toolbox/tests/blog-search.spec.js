@@ -1,0 +1,83 @@
+const { test, expect } = require("@playwright/test");
+
+test.beforeEach(async ({ page, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  await page.route("**/*", route =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
+  );
+});
+
+test("first search uses the latest input when the index arrives, with one request", async ({ page }) => {
+  const requests = [];
+  await page.route("**/index.json", route => { requests.push(route); });
+  await page.goto("/");
+  await page.locator("#search-button").click();
+  const input = page.locator("#search-query");
+  await input.pressSequentially("json");
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  // Hold the response until all the keystrokes have already happened.
+  await requests[0].continue();
+  const result = page.locator('#search-results a[href="/tools/json/"]');
+  await expect(result).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(input).not.toBeFocused();
+  await page.keyboard.press("/");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await expect(page.locator("#search-results a")).toHaveCount(0);
+  await input.fill("Pending");
+  await expect(page.locator('#search-results a[href="/posts/pod-pending/"]')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test("closing during an index request discards the previous search", async ({ page }) => {
+  let pending;
+  await page.route("**/index.json", route => { pending = route; });
+  await page.goto("/posts/pod-pending/");
+  await page.keyboard.press("/");
+  await page.locator("#search-query").fill("json");
+  await expect.poll(() => !!pending).toBe(true);
+  await page.keyboard.press("Escape");
+  await pending.continue();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#search-wrapper")).toBeHidden();
+  await page.keyboard.press("/");
+  await expect(page.locator("#search-results a")).toHaveCount(0);
+});
+
+test("mobile search uses the edited query and clears results when emptied", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/index.json", async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.locator("#search-button-mobile").click();
+  const input = page.locator("#search-query");
+  await input.fill("json");
+  await input.fill("一直 Pending");
+  await expect(page.locator("#search-results")).toContainText("加载");
+  release();
+  await expect(page.locator('#search-results a[href="/posts/pod-pending/"]')).toBeVisible();
+  await expect(page.locator('#search-results a[href="/tools/json/"]')).toHaveCount(0);
+  await input.clear();
+  await expect(page.locator("#search-results")).toBeEmpty();
+});
+
+test("a failed search can retry without reloading the article", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/index.json", route =>
+    ++attempts === 1 ? route.fulfill({ status: 503 }) : route.continue()
+  );
+  await page.goto("/posts/pod-pending/");
+  await page.keyboard.press("/");
+  const input = page.locator("#search-query");
+  await expect(page.locator("#search-results")).toContainText("重试");
+  await input.press("Enter");
+  await expect(page.locator("#search-results")).not.toContainText("重试");
+  await input.fill("json");
+  await expect(page.locator('#search-results a[href="/tools/json/"]')).toBeVisible();
+  expect(attempts).toBe(2);
+});

@@ -3,3 +3,11 @@
 [hugoVersion]
   extended = false
   min = "0.144.0"
+
+[[mounts]]
+  source = "assets"
+  target = "assets"
+
+[[mounts]]
+  source = "static/tools"
+  target = "assets/tools"

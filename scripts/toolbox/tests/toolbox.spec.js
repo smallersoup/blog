@@ -50,7 +50,7 @@ test("catalog search and mobile layout", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(360);
     await expect(page.locator("#find-tool")).toBeVisible();
     await expect(page.locator("#theme-toggle")).toBeVisible();
-    expect(await page.evaluate(() => localStorage.length), slug).toBe(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("toolbox.recent"))[0]), slug).toBe(slug);
   }
 });
 

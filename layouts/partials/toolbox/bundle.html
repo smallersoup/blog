@@ -1,0 +1,9 @@
+{{- $external := slice "./markdown-math.js" "./latex-compile.js" -}}
+{{- range readDir "static/tools/vendor" -}}
+  {{- if and (strings.HasSuffix .Name ".mjs") (not (in (slice "latex-editor.mjs" "compare.mjs") .Name)) -}}
+    {{- $external = $external | append (printf "./vendor/%s" .Name) -}}
+  {{- end -}}
+{{- end -}}
+{{- $options := dict "targetPath" (printf "tools/%s.bundle.js" .) "format" "esm" "target" "es2020" "minify" true "externals" $external -}}
+{{- $asset := resources.Get (printf "tools/%s.js" .) | js.Build $options | fingerprint "sha256" -}}
+{{- return $asset.RelPermalink -}}

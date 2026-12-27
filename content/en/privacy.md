@@ -12,7 +12,7 @@ Updated on December 18, 2026. This policy applies to kubeinfo.cn, maintained by 
 
 The site is hosted on GitHub Pages and uses Cloudflare network services. Requests for pages and resources expose information needed to deliver them, such as IP address, request time, URL and browser information. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
 
-The site uses browser local storage for interface preferences such as light or dark appearance. You can clear this data in your browser settings.
+The site uses browser local storage for the appearance preference, favorite tools and up to 12 recently used tools. You can clear this data in your browser settings.
 
 ## Google advertising
 

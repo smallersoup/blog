@@ -35,31 +35,17 @@
     {{ partial "analytics/umami.html" . }}
   {{ end }}
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
-  <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/toolbox.css" "tools/toolbox.css" }}">
-  <script src="{{ partialCached "toolbox/asset-url.html" "tools/controls.js" "tools/controls.js" }}" defer></script>
+  <link rel="stylesheet" href="{{ (resources.Get "tools/toolbox.css" | minify | fingerprint "sha256").RelPermalink }}">
+  <script src="{{ partialCached "toolbox/bundle.html" "controls" "controls" }}" defer></script>
   {{ if eq $engine "latex" }}
-  <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/latex.css" "tools/latex.css" }}">
+  <link rel="stylesheet" href="{{ (resources.Get "tools/latex.css" | minify | fingerprint "sha256").RelPermalink }}">
   {{ end }}
   {{ if in (slice "latex" "image" "image-base64" "utility" "extra" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
-  {{ $modules := index (dict "utility" (slice "conversions" "utility-form") "preview" (slice "conversions") "extra" (slice "utility-form" "file-lab")) $engine }}
-  {{ if eq $engine "latex" }}{{ $modules = slice "latex-library" "math-render" "latex-export" "latex-compile" }}{{ end }}
-  {{ if eq .Params.tool "markdown" }}{{ $modules = $modules | append "math-render" "markdown-math" }}{{ end }}
-  {{ with $modules }}
-  {{ $imports := dict }}
-  {{ range . }}
-  {{ $module := printf "tools/%s.js" . }}
-  {{ $imports = merge $imports (dict ($module | relURL) (partialCached "toolbox/asset-url.html" $module $module | string)) }}
-  {{ end }}
-  {{ if eq $.Params.tool "markdown" }}
-  {{ $documents := "tools/vendor/documents.mjs" }}
-  {{ $imports = merge $imports (dict ($documents | relURL) (partialCached "toolbox/asset-url.html" $documents $documents | string)) }}
-  {{ end }}
-  {{ printf "<script type=\"importmap\">%s</script>" (dict "imports" $imports | jsonify) | safeHTML }}
-  {{ end }}
-  {{ $entry := printf "tools/%s.js" (index (dict "latex" "latex" "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
-  <script type="module" src="{{ partialCached "toolbox/asset-url.html" $entry $entry }}"></script>
+  {{ partialCached "toolbox/imports.html" $engine $engine }}
+  {{ $entry := index (dict "latex" "latex" "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine }}
+  <script type="module" src="{{ partialCached "toolbox/bundle.html" $entry $entry }}"></script>
   {{ else if eq .Params.tool "feedback" }}
-  <script src="{{ partialCached "toolbox/asset-url.html" "tools/feedback.js" "tools/feedback.js" }}" defer></script>
+  <script src="{{ partialCached "toolbox/bundle.html" "feedback" "feedback" }}" defer></script>
   {{ end }}
 </head>
 <body data-tool="{{ .Params.tool | default "catalog" }}">
@@ -68,7 +54,7 @@
     <div class="shell topbar">
       <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 在线工具箱</a>
       <nav aria-label="主导航">
-        <button type="button" id="find-tool" class="quick-find" aria-label="搜索并打开工具" aria-keyshortcuts="Control+k Meta+k /" hidden>
+        <button type="button" id="find-tool" data-search-module="{{ partialCached "toolbox/bundle.html" "catalog-search" "catalog-search" }}" class="quick-find" aria-label="搜索并打开工具" aria-keyshortcuts="Control+k Meta+k /" hidden>
           <span class="search-icon" aria-hidden="true"></span><span>搜索工具</span><kbd>/</kbd>
         </button>
         <button type="button" id="show-keys" aria-label="查看快捷键" title="快捷键 (?)" hidden>?</button>
@@ -125,6 +111,9 @@
         <span class="art-format">WEBP</span>
       </div>
     </section>
+    {{ range slice (dict "id" "favorites" "title" "我的收藏") (dict "id" "recent" "title" "最近使用") }}
+    <section class="saved-tools" id="tools-{{ .id }}" hidden><h2>{{ .title }}</h2><div class="tool-tabs"></div></section>
+    {{ end }}
     <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
       <h2 id="catalog-title">全部工具 <small>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
       <nav class="tool-tabs" aria-label="工具分类">
@@ -156,6 +145,7 @@
     <section class="page-heading">
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
+      {{ with $engine }}<button class="button outline" id="favorite-tool" type="button" aria-pressed="false" hidden>收藏工具</button>{{ end }}
     </section>
     {{ if eq .Params.tool "feedback" }}
       {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact") "pages" $hub.RegularPages.ByWeight "categories" $categories) }}

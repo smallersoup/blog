@@ -1,0 +1,29 @@
+name: Check published article images
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.165.0'
+          extended: true
+      - run: hugo --minify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install lxml pillow requests
+      - run: python scripts/check-article-images.py public --report article-image-check.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: article-image-check
+          path: article-image-check.md
