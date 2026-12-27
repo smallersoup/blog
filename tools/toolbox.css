@@ -227,9 +227,6 @@ input:disabled { cursor: default; }
   .drop-zone { min-height: 155px; }
 }
 
-.catalog-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; margin-bottom: .8rem; }
-.catalog-heading h2 { margin: 0; }
-.catalog-heading label { min-width: min(100%, 260px); display: grid; gap: .2rem; font-size: .86rem; color: var(--muted); }
 input[type="search"] { width: 100%; padding: .5rem .7rem; border: 1px solid var(--field-line); border-radius: 7px; background: var(--paper); color: var(--ink); }
 .tool-category { margin-top: 1.4rem; scroll-margin-top: 1rem; }
 .tool-category h3 { font-size: 1.06rem; margin-bottom: .65rem; }
@@ -263,7 +260,6 @@ input[type="search"] { width: 100%; padding: .5rem .7rem; border: 1px solid var(
 #web-preview-result .preview-frame { color-scheme: light; background: white; }
 @media (max-width: 620px) {
   .utility-grid { grid-template-columns: minmax(0, 1fr); }
-  .catalog-heading { align-items: stretch; flex-direction: column; gap: .6rem; }
 }
 .preview-editors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
 @media (max-width: 720px) { .preview-editors { grid-template-columns: 1fr; } }
