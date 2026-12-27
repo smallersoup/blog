@@ -1,6 +1,6 @@
 ---
-title: "工具需求反馈"
-description: "提交想要的在线工具、功能建议或使用问题，在 GitHub Issues 中跟踪反馈。"
+title: "工具箱需求与反馈"
+description: "在线工具箱的所有工具都可以在这里反馈。你可以提议新工具、建议改进现有功能，或报告使用问题。"
 type: toolbox
 weight: 5
 tool: feedback

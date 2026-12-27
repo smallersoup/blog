@@ -23,6 +23,8 @@
   <script type="module" src="{{ printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) | relURL }}"></script>
   {{ else if .IsSection }}
   <script src="{{ "tools/catalog.js" | relURL }}" defer></script>
+  {{ else if eq .Params.tool "feedback" }}
+  <script src="{{ "tools/feedback.js" | relURL }}" defer></script>
   {{ end }}
 </head>
 <body>
@@ -32,7 +34,7 @@
       <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 在线工具箱</a>
       <nav aria-label="主导航">
         <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
-        <a class="outline" href="{{ $feedback.RelPermalink }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>需求反馈 <span aria-hidden="true">↗</span></a>
+        <a class="outline" href="{{ $feedback.RelPermalink }}{{ with $engine }}?tool={{ $.Params.tool | urlquery }}{{ end }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>工具反馈 <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
@@ -81,8 +83,8 @@
       <p id="tool-empty" class="notice" role="status" hidden>没有找到工具，试试其他关键词。</p>
     </section>
     <section class="callout">
-      <div><h2>还缺一个工具？</h2><p>告诉我你想处理什么，或反馈使用中遇到的问题。</p></div>
-      <a class="button outline" href="{{ $feedback.RelPermalink }}">提交需求 <span aria-hidden="true">↗</span></a>
+      <div><h2>工具箱需求与反馈</h2><p>提议新工具、改进现有功能，或报告使用问题。</p></div>
+      <a class="button outline" href="{{ $feedback.RelPermalink }}">提交反馈 <span aria-hidden="true">↗</span></a>
     </section>
   {{ else }}
     <nav class="breadcrumbs" aria-label="当前位置"><a href="{{ $hub.RelPermalink }}">在线工具箱</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
@@ -91,7 +93,7 @@
       <p>{{ .Description }}</p>
     </section>
     {{ if eq .Params.tool "feedback" }}
-      {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact")) }}
+      {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact") "pages" $hub.RegularPages.ByWeight "categories" $categories) }}
     {{ else }}
       <nav class="tool-tabs" aria-label="同类工具">
         {{ $current := .RelPermalink }}
