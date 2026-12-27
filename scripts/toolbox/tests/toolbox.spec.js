@@ -180,6 +180,26 @@ async function samplePng(page) {
     "base64",
   );
 }
+test("image Base64 prefix option fits on one line on mobile and desktop", async ({ page }) => {
+  await page.goto("image-base64/");
+  const checkbox = page.locator("#bare-base64");
+  await expect(checkbox).toBeVisible();
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layout = await checkbox.evaluate((input) => {
+      const label = input.closest("label");
+      return {
+        checkboxWidth: input.offsetWidth,
+        checkboxHeight: input.offsetHeight,
+        labelHeight: label.offsetHeight,
+        lineHeight: parseFloat(getComputedStyle(label).lineHeight),
+      };
+    });
+    expect(layout.checkboxWidth).toBeLessThanOrEqual(layout.checkboxHeight + 2);
+    expect(layout.labelHeight).toBeLessThanOrEqual(Math.ceil(layout.lineHeight));
+  }
+});
+
 test("image encoding, clipboard and picking colors", async ({ page }) => {
   await page.goto("./");
   const png = await samplePng(page);
