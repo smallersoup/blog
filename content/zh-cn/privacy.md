@@ -34,7 +34,7 @@ noTracking: true
 
 相关政策见 [Google 隐私政策](https://policies.google.com/privacy)、[Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement)、[百度隐私政策](https://privacy.baidu.com/policy)和 [Umami 隐私政策](https://umami.is/privacy)。
 
-在线工具箱使用 Umami 统计页面访问和工具操作。搜索、转换、复制和下载事件只附带工具标识，不发送搜索词、输入内容、文件名、文件内容或处理结果。工具箱的统计地址排除查询参数和片段标识。
+在线工具箱使用 Umami 统计页面访问和工具操作。搜索、收藏、转换、复制和下载事件只附带工具标识，不发送搜索词、输入内容、文件名、文件内容或处理结果。工具箱的统计地址排除查询参数和片段标识。
 
 本隐私政策、关于本站和联系页面不加载本站配置的广告及统计跟踪脚本。
 

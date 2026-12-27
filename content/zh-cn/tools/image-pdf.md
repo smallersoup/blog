@@ -1,5 +1,6 @@
 ---
 title: "图片合并为 PDF"
+seoTitle: "多张图片合并为 PDF｜在线调整图片顺序并导出"
 description: "把多张 JPG、PNG、WebP 按指定顺序合成一个 PDF 文件。"
 type: "toolbox"
 weight: 119

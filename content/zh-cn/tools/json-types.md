@@ -1,5 +1,6 @@
 ---
 title: "JSON 生成 TypeScript 类型"
+seoTitle: "在线 JSON 转 TypeScript 类型｜从示例数据生成类型声明"
 description: "根据 JSON 示例生成 TypeScript 类型声明。"
 type: "toolbox"
 weight: 47

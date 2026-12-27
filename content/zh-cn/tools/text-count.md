@@ -1,5 +1,6 @@
 ---
 title: "字数与字符统计"
+seoTitle: "在线字数统计｜统计文本字符、单词与行数"
 description: "统计字符、汉字、英文词、行数和 UTF-8 字节数。"
 type: "toolbox"
 weight: 51

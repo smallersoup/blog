@@ -1,5 +1,6 @@
 ---
 title: "摩斯电码转换"
+seoTitle: "摩斯电码在线编码与解码｜字母、数字转点划符号"
 description: "在英文、数字和摩斯电码之间转换。"
 type: "toolbox"
 weight: 36

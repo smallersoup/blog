@@ -1,5 +1,6 @@
 ---
 title: "文本与文件校验值"
+seoTitle: "在线文件与文本哈希校验｜SHA-256、SHA-384、SHA-512"
 description: "计算 SHA-256、SHA-384 或 SHA-512，用于校验文件完整性。"
 type: "toolbox"
 weight: 70

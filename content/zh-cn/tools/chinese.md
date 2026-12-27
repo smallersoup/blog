@@ -1,5 +1,6 @@
 ---
 title: "简繁体与拼音转换"
+seoTitle: "在线繁简转换与汉字转拼音"
 description: "转换简体中文、繁体中文及标注声调的汉语拼音。"
 type: "toolbox"
 weight: 54

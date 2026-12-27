@@ -1,5 +1,6 @@
 ---
 title: "条形码生成器"
+seoTitle: "在线条形码生成器｜输入内容生成条码图片"
 description: "生成 CODE128、EAN-13 或 CODE39 条码并下载 PNG。"
 type: "toolbox"
 weight: 107

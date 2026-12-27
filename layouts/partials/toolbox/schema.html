@@ -13,6 +13,19 @@
   {{- $page = merge $page (dict "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $items) "itemListElement" $items)) -}}
 {{- end -}}
 {{- if eq $type "WebApplication" -}}
+  {{- $questions := slice -}}
+  {{- range after 1 (split .RawContent "\n## ") -}}
+    {{- $lines := split . "\n" -}}
+    {{- $question := index $lines 0 | plainify -}}
+    {{- $answer := delimit (after 1 $lines) "\n" | markdownify | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- if and $answer (strings.HasSuffix $question "？") -}}
+      {{- $questions = $questions | append (dict "@type" "Question" "name" $question "acceptedAnswer" (dict "@type" "Answer" "text" $answer)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $questions -}}
+    <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "FAQPage" "mainEntity" . }}</script>
+  {{- end -}}
+  {{- $page = merge $page (dict "featureList" (.Params.card | default .Description) "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "CNY")) -}}
   {{- $page = merge $page (dict "applicationCategory" "UtilitiesApplication" "operatingSystem" "Any" "isAccessibleForFree" true) -}}
 {{- end -}}
 <script type="application/ld+json">{{ $page }}</script>

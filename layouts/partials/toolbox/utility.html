@@ -1,6 +1,7 @@
 <noscript><p class="notice">请启用 JavaScript 来处理内容。</p></noscript>
 <form class="panel utility" id="utility" data-tool="{{ .Params.tool }}" hidden>
   <div class="utility-options" id="utility-options"></div>
+  <button type="button" id="expand-input" hidden>全屏编辑</button>
   <div class="utility-grid">
     <label>输入<textarea id="utility-input" rows="10" spellcheck="false"></textarea></label>
     <label>结果<textarea id="utility-output" rows="10" spellcheck="false" readonly></textarea></label>
@@ -14,3 +15,11 @@
   <p class="notice" id="utility-status" role="status" hidden></p>
   <div id="utility-preview" hidden></div>
 </form>
+
+<dialog id="input-editor" aria-label="全屏编辑">
+  <textarea aria-label="编辑输入内容" spellcheck="false"></textarea>
+  <div class="actions">
+    <button type="button" class="button outline" data-cancel>取消</button>
+    <button type="button" class="button primary" data-apply>完成</button>
+  </div>
+</dialog>

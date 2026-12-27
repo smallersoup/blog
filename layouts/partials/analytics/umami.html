@@ -16,9 +16,9 @@
     tracker.referrerPolicy = "origin";
     document.head.appendChild(tracker);
     // Umami already sends the pageview. Never pass form values or filenames here.
-    window.trackToolEvent = async (name) => {
+    window.trackToolEvent = async (name, tool = document.body.dataset.tool) => {
       try {
-        await window.umami?.track(name, { tool: document.body.dataset.tool });
+        await window.umami?.track(name, { tool });
       } catch {
         // Tracking must not affect local processing or navigation.
       }

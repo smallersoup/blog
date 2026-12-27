@@ -1,5 +1,6 @@
 ---
 title: "UUID 生成器"
+seoTitle: "在线 UUID v4 生成器｜批量生成 1 至 500 个随机标识符"
 description: "在浏览器生成一个或一批 UUID v4 标识符。"
 type: toolbox
 weight: 73

@@ -1,5 +1,6 @@
 ---
 title: "ASCII 码对照表"
+seoTitle: "ASCII 码对照表｜查询十进制、十六进制与控制字符"
 description: "查询字符的十进制、十六进制、二进制和控制符名称。"
 type: "toolbox"
 weight: 110

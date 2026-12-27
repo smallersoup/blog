@@ -17,7 +17,7 @@
 
 ## 工具箱统计与文章互链
 
-工具箱仅在生产域名加载 Umami。按 `/tools/` 路径查看页面访问。自定义事件的参数只有工具标识 `tool`，目录页记为 `catalog`。工具搜索每次打开菜单并输入非空内容时记一次 `tool-search`。通用表单、图片和表格转换成功时记 `tool-convert`，复制成功记 `tool-copy`，发起下载记 `tool-download`。下载事件不能确认文件已保存。请勿把输入、文件名或输出内容传给统计服务。
+工具箱仅在生产域名加载 Umami。按 `/tools/` 路径查看页面访问。自定义事件的参数只有工具标识 `tool`，目录页记为 `catalog`。工具搜索每次打开菜单并输入非空内容时记一次 `tool-search`。通用表单、图片和表格转换成功时记 `tool-convert`，复制成功记 `tool-copy`，发起下载记 `tool-download`。新增收藏记为 `tool-favorite`，以被收藏工具为标识。下载事件不能确认文件已保存。请勿把输入、文件名或输出内容传给统计服务。
 
 工具页可用 `seoTitle` 单独设置搜索和分享标题，`title` 仍用于页面主标题，`card` 用于目录短介绍。在已发布的中文文章正文中使用 `[JSON 格式化](/tools/json/)` 这样的站内链接，构建时会自动在对应工具页列出相关文章。请使用带末尾斜线的路径。
 
@@ -46,3 +46,9 @@ npm test
 Cloudflare 将主站 `kubeinfo.cn/robots.txt` 内部改写为 `/robots-search.txt`。线上规则来自 `static/robots-search.txt`。调整爬虫策略时需同步检查此文件，避免改变其他爬虫的限制。
 
 每次发布从 Hugo 的站点地图索引生成 [百度文本 Sitemap](https://kubeinfo.cn/baidu-sitemap.txt)。同一地址随站点更新，生成文件不代表百度已接收或收录。可在[百度搜索资源平台](https://ziyuan.baidu.com/linksubmit/index)的普通收录页面提交该地址并查看处理结果。
+
+## 工具箱访问分析
+
+用浏览器打开 https://kubeinfo.cn/toolbox-stats/ 或本地文件 `static/toolbox-stats/index.html`，联网读取站点菜单中公开的 Umami 统计数据。分享概览接口由 Umami Cloud 提供，接口或权限变更会影响读取。
+
+全部范围包括工具箱首页和反馈页。排行按 Umami 路径访客数统计。同一人访问多个页面会出现在多行。操作次数按发生页面归属，首页收藏计在首页。转换事件只覆盖已接入成功回调的功能，未接入的工具不能据此判断使用量。操作次数可重复累计，不能用它除以访客数推断转化率。

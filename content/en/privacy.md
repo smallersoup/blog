@@ -28,7 +28,7 @@ The site configures Google Analytics, Microsoft Clarity, Baidu Analytics, Umami 
 
 Collection and retention depend on each service and its configuration. See [Google's privacy policy](https://policies.google.com/privacy), [Microsoft's privacy statement](https://privacy.microsoft.com/privacystatement), [Baidu's privacy policy](https://privacy.baidu.com/policy) and [Umami's privacy policy](https://umami.is/privacy).
 
-The toolbox uses Umami to count page views, searches, conversions, copies and download requests. Custom events include only the tool identifier. They exclude search terms, inputs, filenames, file contents and results. Toolbox analytics omit URL queries and fragments.
+The toolbox uses Umami to count page views, searches, favorites, conversions, copies and download requests. Custom events include only the tool identifier. They exclude search terms, inputs, filenames, file contents and results. Toolbox analytics omit URL queries and fragments.
 
 The privacy, about and contact pages do not load the site's configured advertising or analytics tracking scripts.
 

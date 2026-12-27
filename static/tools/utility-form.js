@@ -208,5 +208,25 @@ export function mountUtility(tools) {
     }
   });
   save.addEventListener("click", () => downloadFile(resultBlob || output.value, outputName));
+  if (definition.input !== false) {
+    const expand = byId("expand-input");
+    const editor = byId("input-editor");
+    const draft = editor.querySelector("textarea");
+    expand.hidden = false;
+    expand.addEventListener("click", () => {
+      draft.value = input.value;
+      editor.showModal();
+      draft.focus();
+    });
+    editor.querySelector("[data-cancel]").addEventListener("click", () => editor.close());
+    editor.querySelector("[data-apply]").addEventListener("click", () => {
+      if (input.value !== draft.value) {
+        input.value = draft.value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      editor.close();
+    });
+    editor.addEventListener("close", () => { draft.value = ""; });
+  }
   form.hidden = false;
 }

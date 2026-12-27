@@ -1,5 +1,6 @@
 ---
 title: "图片取色"
+seoTitle: "在线图片取色器｜读取图片像素颜色"
 description: "在本地图片上点击取色，获取 HEX、RGB 和透明度。"
 type: "toolbox"
 weight: 12

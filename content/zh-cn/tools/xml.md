@@ -1,5 +1,6 @@
 ---
 title: "XML 格式化与 JSON 互转"
+seoTitle: "在线 XML 转 JSON 与 JSON 转 XML"
 description: "校验和整理 XML，或在 XML 树结构与 JSON 之间互转。"
 type: "toolbox"
 weight: 43

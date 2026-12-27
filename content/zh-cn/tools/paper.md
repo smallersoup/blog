@@ -1,5 +1,6 @@
 ---
 title: "纸张尺寸与打印像素"
+seoTitle: "纸张尺寸与打印像素换算｜按 DPI 计算分辨率"
 description: "查询 A0 至 A10 纸张的毫米尺寸，按 DPI 换算打印像素。"
 type: "toolbox"
 weight: 105

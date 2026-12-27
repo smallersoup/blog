@@ -1,5 +1,6 @@
 ---
 title: "二维码识别"
+seoTitle: "在线识别图片二维码｜读取截图中的二维码内容"
 description: "粘贴截图、拖入或选择本地图片，读取二维码中的网址或文字。"
 type: toolbox
 weight: 17
