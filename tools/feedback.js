@@ -9,10 +9,15 @@ if (requested && Array.from(tool.options).some((option) => option.value === requ
 }
 
 form.addEventListener("formdata", ({ formData }) => {
+  const tag = form.dataset.feedbackTag;
+  const prefix = `[${tag}]`;
+  const title = formData.get("title").trim();
+  if (title && !title.startsWith(prefix)) formData.set("title", `${prefix} ${title}`);
+
   const details = formData.get("body");
   const selected = tool.selectedOptions[0];
   const context = [
-    "工具箱反馈",
+    tag,
     "反馈类型：" + kind.selectedOptions[0].textContent,
     "相关工具：" + selected.textContent,
   ];
