@@ -1,0 +1,57 @@
+{{ $mode := .Params.tool }}
+<noscript><p class="notice">请启用 JavaScript 来对比文件。</p></noscript>
+<section id="file-compare" data-mode="{{ $mode }}" hidden>
+  <div class="panel">
+    <div class="compare-inputs">
+      {{ range slice "left" "right" }}
+      <label class="field">
+        {{ if eq . "left" }}左侧{{ else }}右侧{{ end }}{{ if eq $mode "folder-diff" }}文件夹{{ else }}文件{{ end }}
+        <input type="file" id="side-{{ . }}" {{ if eq $mode "folder-diff" }}webkitdirectory multiple{{ else if eq $mode "image-diff" }}accept="image/png,image/jpeg,image/webp"{{ end }}>
+      </label>
+      {{ end }}
+    </div>
+    <div class="actions">
+      <button class="button primary" id="files-run" type="button">开始对比</button>
+      {{ if eq $mode "folder-diff" }}
+      <label>比较依据 <select id="folder-method"><option value="bytes">文件内容</option><option value="metadata">大小与修改时间</option></select></label>
+      <label class="field">路径筛选 <input type="search" id="folder-filter" placeholder="例如 src/ 或 .json"></label>
+      {{ end }}
+    </div>
+    <p class="notice" id="files-status" role="status" hidden></p>
+  </div>
+  <section class="panel compare-result" id="file-results" aria-label="对比结果" hidden>
+    {{ if eq $mode "folder-diff" }}
+    <div class="actions">
+      <label>显示 <select id="folder-state"><option value="changed">仅差异</option><option value="all">全部</option><option value="left">仅左侧</option><option value="right">仅右侧</option><option value="different">内容不同</option><option value="same">相同</option></select></label>
+      <button class="button outline" id="folder-download" type="button">下载对比报告</button>
+      <label>同路径文件 <select id="folder-prefer"><option value="left">保留左侧</option><option value="right">保留右侧</option><option value="newest">保留较新文件</option></select></label>
+      <button class="button outline" id="folder-zip" type="button">下载合并目录 ZIP</button>
+    </div>
+    <div class="table-scroll" id="folder-table"></div>
+    <div class="actions"><button class="button outline" id="folder-more" type="button" hidden>显示更多</button></div>
+    <div id="folder-detail" hidden></div>
+    {{ else if eq $mode "binary-diff" }}
+    <div class="actions">
+      <button class="button outline" id="binary-prev" type="button">上一页</button>
+      <button class="button outline" id="binary-next" type="button">下一页</button>
+      <button class="button outline" id="binary-next-diff" type="button">下一处差异</button>
+      <label for="binary-offset">十六进制偏移</label><input id="binary-offset" type="text" value="0" size="9" inputmode="text">
+      <button class="button outline" id="binary-jump" type="button">跳转</button>
+      <button class="button outline" id="binary-save" type="button">下载对比报告</button>
+    </div>
+    <div class="table-scroll" id="binary-table"></div>
+    {{ else }}
+    <div class="actions">
+      <label for="image-view">视图</label>
+      <select id="image-view"><option value="split">并排</option><option value="overlay">叠加</option><option value="difference">像素差异</option></select>
+      <label class="field" id="image-blend-label" hidden>右图不透明度 <input id="image-blend" type="range" min="0" max="100" value="50"></label>
+      <button class="button outline" id="image-diff-save" type="button">下载差异图</button>
+    </div>
+    <div class="compare-inputs" id="image-pair">
+      <figure><div class="image-stage"><img id="image-left" alt="左侧图片"></div><figcaption id="image-left-meta"></figcaption></figure>
+      <figure><div class="image-stage"><img id="image-right" alt="右侧图片"></div><figcaption id="image-right-meta"></figcaption></figure>
+    </div>
+    <div class="image-stage" id="image-pixels" hidden><canvas id="image-comparison" role="img" aria-label="图片对比预览"></canvas></div>
+    {{ end }}
+  </section>
+</section>

@@ -2,6 +2,8 @@
 title: "在线修改图片尺寸"
 description: "按像素修改图片的宽度和高度，可锁定原图比例，适合调整头像、博客配图和网页图片。"
 type: toolbox
+category: image
+engine: image
 weight: 2
 tool: resize
 label: "修改尺寸"

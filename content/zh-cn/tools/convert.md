@@ -2,6 +2,8 @@
 title: "在线图片格式转换"
 description: "在浏览器中将 JPG、PNG 和 WebP 图片互相转换，支持 PNG 透明背景，无需上传文件。"
 type: toolbox
+category: image
+engine: image
 weight: 3
 tool: convert
 label: "格式转换"

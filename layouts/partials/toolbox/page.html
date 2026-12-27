@@ -1,6 +1,8 @@
 {{- $hub := . -}}
 {{- if not .IsSection }}{{ $hub = .Parent }}{{ end -}}
 {{- $feedback := $hub.GetPage "feedback" -}}
+{{- $engine := .Params.engine -}}
+{{- $categories := slice (dict "id" "image" "name" "图片处理") (dict "id" "compare" "name" "差异对比") (dict "id" "encoding" "name" "编码转换") (dict "id" "data" "name" "数据与代码") (dict "id" "text" "name" "文本处理") (dict "id" "web" "name" "站长与实用工具") -}}
 {{- $repository := "https://github.com/smallersoup/blog" -}}
 <!doctype html>
 <html lang="zh-CN">
@@ -17,15 +19,17 @@
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
   <link rel="stylesheet" href="{{ "tools/toolbox.css" | relURL }}">
-  {{ if and .Params.tool (ne .Params.tool "feedback") -}}
-  <script src="{{ "tools/image-tools.js" | relURL }}" defer></script>
-  {{- end }}
+  {{ if in (slice "image" "image-base64" "utility" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
+  <script type="module" src="{{ printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) | relURL }}"></script>
+  {{ else if .IsSection }}
+  <script src="{{ "tools/catalog.js" | relURL }}" defer></script>
+  {{ end }}
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
   <header class="site-header">
     <div class="shell topbar">
-      <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 图片工具箱</a>
+      <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 在线工具箱</a>
       <nav aria-label="主导航">
         <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
         <a class="outline" href="{{ $feedback.RelPermalink }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>需求反馈 <span aria-hidden="true">↗</span></a>
@@ -36,9 +40,9 @@
   {{ if .IsSection }}
     <section class="hero">
       <div class="hero-copy">
-        <p class="kicker"><span></span> 图片始终留在你的设备</p>
-        <h1>在线图片工具箱</h1>
-        <p>压缩、缩放、转换格式、裁剪。<br class="desktop-break">打开浏览器，选一张图就能开始。</p>
+        <p class="kicker"><span></span> 文件在浏览器本地处理</p>
+        <h1>在线工具箱</h1>
+        <p>图片处理、文件对比、编码转换和开发工具。<br class="desktop-break">选好工具就能开始。</p>
         <a class="button primary" href="#tool-list">选择工具 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -51,24 +55,37 @@
       </div>
     </section>
     <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
-      <h2 id="catalog-title">全部图片工具</h2>
-      <div class="tool-grid">
-        {{ range where .RegularPages.ByWeight "Params.tool" "ne" "feedback" }}
-        <a class="tool-card" href="{{ .RelPermalink }}">
-          <div class="card-top"><span class="tool-icon icon-{{ .Params.tool }}" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true">↗</span></div>
-          <h3>{{ .Params.label }}</h3>
-          <p>{{ .Params.card }}</p>
-          <small>{{ .Params.tag }}</small>
-        </a>
-        {{ end }}
+      <div class="catalog-heading">
+        <h2 id="catalog-title">全部工具</h2>
+        <label id="tool-search-label" hidden>搜索工具 <input type="search" id="tool-search" placeholder="例如 Base64、对比、JSON"></label>
       </div>
+      <nav class="tool-tabs" aria-label="工具分类">
+        {{ range $categories }}<a href="#category-{{ .id }}">{{ .name }}</a>{{ end }}
+      </nav>
+      {{ $pages := .RegularPages.ByWeight }}
+      {{ range $categories }}
+      <section class="tool-category" id="category-{{ .id }}">
+        <h3>{{ .name }}</h3>
+        <div class="tool-grid">
+          {{ range where $pages "Params.category" .id }}
+          <a class="tool-card" href="{{ .RelPermalink }}" data-key="{{ .Params.tool }}">
+            <div class="card-top"><span class="tool-icon icon-{{ .Params.category }} icon-{{ .Params.tool }}" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true">↗</span></div>
+            <h4>{{ .Params.label }}</h4>
+            <p>{{ .Params.card | default .Description }}</p>
+            {{ with .Params.tag }}<small>{{ . }}</small>{{ end }}
+          </a>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+      <p id="tool-empty" class="notice" role="status" hidden>没有找到工具，试试其他关键词。</p>
     </section>
     <section class="callout">
       <div><h2>还缺一个工具？</h2><p>告诉我你想处理什么，或反馈使用中遇到的问题。</p></div>
       <a class="button outline" href="{{ $feedback.RelPermalink }}">提交需求 <span aria-hidden="true">↗</span></a>
     </section>
   {{ else }}
-    <nav class="breadcrumbs" aria-label="当前位置"><a href="{{ $hub.RelPermalink }}">图片工具箱</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
+    <nav class="breadcrumbs" aria-label="当前位置"><a href="{{ $hub.RelPermalink }}">在线工具箱</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
     <section class="page-heading">
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
@@ -76,20 +93,21 @@
     {{ if eq .Params.tool "feedback" }}
       {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact")) }}
     {{ else }}
-      <nav class="tool-tabs" aria-label="图片工具">
+      <nav class="tool-tabs" aria-label="同类工具">
         {{ $current := .RelPermalink }}
-        {{ range where $hub.RegularPages.ByWeight "Params.tool" "ne" "feedback" }}
+        {{ range where $hub.RegularPages.ByWeight "Params.category" .Params.category }}
         <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>{{ .Params.label }}</a>
         {{ end }}
       </nav>
-      {{ partial "toolbox/editor.html" . }}
-      <section class="guide" aria-label="使用说明">{{ .Content }}</section>
+      {{ $partials := dict "image" "editor" "image-base64" "image-base64" "utility" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview" }}
+      {{ partial (printf "toolbox/%s.html" (index $partials $engine)) . }}
+      {{ with .Content }}<section class="guide" aria-label="使用说明">{{ . }}</section>{{ end }}
     {{ end }}
   {{ end }}
   </main>
   <footer class="shell site-footer">
     <a href="{{ .Site.Home.RelPermalink }}">进击云原生</a>
-    <div><a href="{{ $hub.RelPermalink }}">图片工具箱</a><a href="{{ $repository }}">GitHub</a></div>
+    <div><a href="{{ $hub.RelPermalink }}">在线工具箱</a><a href="{{ $repository }}">GitHub</a></div>
   </footer>
 </body>
 </html>

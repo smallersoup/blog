@@ -1,0 +1,16 @@
+<noscript><p class="notice">请启用 JavaScript 来处理内容。</p></noscript>
+<form class="panel utility" id="utility" data-tool="{{ .Params.tool }}" hidden>
+  <div class="utility-options" id="utility-options"></div>
+  <div class="utility-grid">
+    <label>输入<textarea id="utility-input" rows="10" spellcheck="false"></textarea></label>
+    <label>结果<textarea id="utility-output" rows="10" spellcheck="false" readonly></textarea></label>
+  </div>
+  <div class="actions">
+    <button class="button primary" type="submit">运行</button>
+    <label class="button outline file-label" id="utility-file-label">读取文件<input class="visually-hidden" type="file" id="utility-file"></label>
+    <button class="button outline" type="button" id="utility-copy" disabled>复制结果</button>
+    <button class="button outline" type="button" id="utility-save" disabled>下载结果</button>
+  </div>
+  <p class="notice" id="utility-status" role="status" hidden></p>
+  <div id="utility-preview" hidden></div>
+</form>

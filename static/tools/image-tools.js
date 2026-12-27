@@ -1,8 +1,8 @@
+import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
 (() => {
   const element = (id) => document.getElementById(id);
   const editor = element("editor");
   const mode = editor.dataset.mode;
-  const fileInput = element("image-file");
   const dropZone = element("drop-zone");
   const form = element("image-settings");
   const fields = element("settings-fields");
@@ -23,8 +23,6 @@
   const download = element("download");
   const status = element("image-status");
 
-  const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-  const maxFileBytes = 30_000_000;
   const maxPixels = 24_000_000;
   const maxSide = 8192;
   let source;
@@ -66,17 +64,6 @@
     if (width > maxSide || height > maxSide || width * height > maxPixels) {
       throw new Error("图片单边最多 8192 像素，总面积最多 2400 万像素。");
     }
-  }
-
-  async function readImageType(file) {
-    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
-    if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte)) {
-      return "image/png";
-    }
-    const signature = String.fromCharCode(...bytes);
-    if (signature.startsWith("RIFF") && signature.endsWith("WEBP")) return "image/webp";
-    throw new Error("请选择有效的 JPG、PNG 或 WebP 图片。");
   }
 
   function outputType() {
@@ -123,22 +110,13 @@
     original.hidden = true;
     originalImage.removeAttribute("src");
     dropZone.classList.remove("has-image");
-    element("file-label").textContent = "选择或拖入图片";
+    element("file-label").textContent = "选择、拖入或粘贴图片";
     announce("正在读取图片…");
 
     let candidateUrl;
     try {
-      if (file.size > maxFileBytes) throw new Error("这张图片超过 30 MB，请选择更小的文件。");
-      const type = await readImageType(file);
-      if (current !== fileVersion) return;
-      candidateUrl = URL.createObjectURL(file.slice(0, file.size, type));
-      const image = new Image();
-      image.src = candidateUrl;
-      try {
-        await image.decode();
-      } catch {
-        throw new Error("无法读取这张图片，请检查文件是否损坏。");
-      }
+      const { image, type, url } = await decodeImageFile(file);
+      candidateUrl = url;
       if (current !== fileVersion) return;
 
       const { naturalWidth: width, naturalHeight: height } = image;
@@ -235,27 +213,7 @@
     announce("处理完成，可以下载图片。");
   }
 
-  fileInput.addEventListener("change", () => {
-    if (fileInput.files[0]) loadFile(fileInput.files[0]);
-    fileInput.value = "";
-  });
-
-  for (const eventName of ["dragenter", "dragover"]) {
-    dropZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      dropZone.classList.add("dragging");
-    });
-  }
-  dropZone.addEventListener("dragleave", (event) => {
-    if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("dragging");
-  });
-  dropZone.addEventListener("drop", (event) => {
-    event.preventDefault();
-    dropZone.classList.remove("dragging");
-    const { files } = event.dataTransfer;
-    if (files.length > 1) announce("请每次拖入一张图片。", true);
-    else if (files[0]) loadFile(files[0]);
-  });
+  bindImageInput(loadFile, (message) => announce(message, true));
 
   form.addEventListener("input", (event) => {
     clearResult();

@@ -1,0 +1,12 @@
+<noscript><p class="notice">请启用 JavaScript 来转换表格。</p></noscript>
+<section class="panel" id="spreadsheet" hidden>
+  <div class="actions">
+    <label class="button outline file-label">读取 XLSX<input class="visually-hidden" type="file" id="spreadsheet-file" accept=".xlsx"></label>
+    <button class="button primary" type="button" id="spreadsheet-export">将 JSON 下载为 XLSX</button>
+    <button class="button outline" type="button" id="spreadsheet-copy">复制 JSON</button>
+    <button class="button outline" type="button" id="spreadsheet-save">下载 JSON</button>
+  </div>
+  <label class="field">JSON 数据<textarea id="spreadsheet-data" rows="12" spellcheck="false" placeholder='[["姓名", "数量"], ["小林", 2]]'></textarea></label>
+  <p class="hint">导入 XLSX 的第一个工作表。JSON 支持二维数组或对象数组。</p>
+  <p class="notice" id="spreadsheet-status" role="status" hidden></p>
+</section>

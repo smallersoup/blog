@@ -1,0 +1,28 @@
+{
+  "name": "kubeinfo-toolbox-vendor",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "clean-css": "5.3.3",
+    "diff": "8.0.4",
+    "esbuild": "0.27.7",
+    "fflate": "0.8.4",
+    "he": "1.2.0",
+    "html-minifier-terser": "7.2.0",
+    "js-beautify": "1.15.4",
+    "js-yaml": "4.3.3",
+    "jsqr": "1.4.0",
+    "marked": "16.4.2",
+    "opencc-js": "1.4.2",
+    "papaparse": "5.7.2",
+    "pinyin-pro": "3.29.5",
+    "punycode": "2.3.1",
+    "qrcode-generator": "2.0.4",
+    "read-excel-file": "9.3.32",
+    "sql-formatter": "15.10.1",
+    "terser": "5.51.4",
+    "write-excel-file": "4.1.23"
+  }
+}

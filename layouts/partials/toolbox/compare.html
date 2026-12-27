@@ -1,0 +1,50 @@
+{{ $merge := eq .Params.tool "merge" }}
+<noscript><p class="notice">请启用 JavaScript 来对比文件。</p></noscript>
+<section class="compare-workspace" id="compare-workspace" data-mode="{{ .Params.tool }}" hidden>
+  <div class="panel">
+    <div class="compare-inputs{{ if $merge }} three{{ end }}">
+      {{ $sides := slice (dict "id" "left" "title" "左侧版本") (dict "id" "right" "title" "右侧版本") }}
+      {{ if $merge }}{{ $sides = slice (index $sides 0) (dict "id" "base" "title" "共同原稿") (index $sides 1) }}{{ end }}
+      {{ range $sides }}
+      <div class="compare-input" data-side="{{ .id }}">
+        <label class="field" for="compare-{{ .id }}">{{ .title }}</label>
+        <textarea id="compare-{{ .id }}" rows="7" spellcheck="false" placeholder="粘贴文本，或拖入一个文件"></textarea>
+        <label class="button outline file-label">选择文件<input class="visually-hidden" type="file" id="file-{{ .id }}"></label>
+        <span class="hint" id="name-{{ .id }}"></span>
+      </div>
+      {{ end }}
+    </div>
+    <div class="utility-options">
+      <label>文件编码<select id="compare-charset"><option value="auto">UTF-8 / UTF-16 BOM</option><option value="gb18030">GB18030 / GBK</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option><option value="windows-1252">Windows-1252</option></select></label>
+      {{ if not $merge }}
+      <label>对比方式<select id="compare-kind"><option value="text">逐行文本</option><option value="json">JSON（忽略对象键顺序）</option><option value="csv">CSV / TSV（按字段对比）</option></select></label>
+      <label class="check"><input id="compare-case" type="checkbox">忽略大小写</label>
+      <label class="check"><input id="compare-space" type="checkbox">忽略空白</label>
+      <label class="check"><input id="compare-empty" type="checkbox">忽略空行</label>
+      {{ end }}
+    </div>
+    <div class="actions">
+      <button class="button primary" type="button" id="compare-run">{{ if $merge }}合并三个版本{{ else }}对比差异{{ end }}</button>
+      <button class="button outline" type="button" id="compare-swap">交换左右</button>
+    </div>
+    <p class="notice" id="compare-status" role="status" hidden></p>
+  </div>
+  <section class="panel compare-result" id="compare-result" aria-label="对比结果" hidden>
+    <div class="actions">
+      <button class="button outline" type="button" id="compare-prev">上一处</button>
+      <button class="button outline" type="button" id="compare-next">下一处</button>
+      <output id="compare-counter" aria-live="polite"></output>
+      {{ if not $merge }}
+      <label>视图 <select id="compare-view"><option value="split">并排</option><option value="unified">统一</option></select></label>
+      <label class="check"><input type="checkbox" id="compare-only" checked>只看差异</label>
+      <button class="button outline" id="compare-patch" type="button">下载原文补丁</button>
+      {{ end }}
+    </div>
+    <div id="compare-diffs"></div>
+    <label class="field">合并结果（可编辑）<textarea id="merged-content" rows="8" spellcheck="false"></textarea></label>
+    <div class="actions">
+      <button class="button outline" type="button" id="compare-copy">复制合并结果</button>
+      <button class="button primary" type="button" id="compare-save">下载合并结果</button>
+    </div>
+  </section>
+</section>

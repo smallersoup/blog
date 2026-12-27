@@ -2,6 +2,8 @@
 title: "在线图片裁剪"
 description: "在浏览器中按 1:1、4:3、16:9 或 9:16 比例裁剪图片，可移动裁剪区域，适合头像、封面和竖版配图。"
 type: toolbox
+category: image
+engine: image
 weight: 4
 tool: crop
 label: "图片裁剪"

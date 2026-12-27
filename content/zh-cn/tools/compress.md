@@ -2,6 +2,8 @@
 title: "在线图片压缩"
 description: "在线压缩 JPG、PNG 和 WebP 图片，调节输出画质并对比压缩前后的大小。图片在浏览器本地处理。"
 type: toolbox
+category: image
+engine: image
 weight: 1
 tool: compress
 label: "图片压缩"

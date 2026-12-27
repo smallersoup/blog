@@ -1,0 +1,14 @@
+<noscript><p class="notice">请启用 JavaScript 来使用预览。</p></noscript>
+<form class="panel utility" id="web-preview" hidden>
+  <div class="preview-editors">
+    <label class="field">HTML<textarea id="preview-html" rows="8" spellcheck="false" placeholder="&lt;h1&gt;你好&lt;/h1&gt;"></textarea></label>
+    <label class="field">CSS<textarea id="preview-css" rows="8" spellcheck="false"></textarea></label>
+    <label class="field">JavaScript<textarea id="preview-script" rows="8" spellcheck="false"></textarea></label>
+  </div>
+  <div class="actions">
+    <button type="submit" class="button primary">运行预览</button>
+    <button type="button" class="button outline" id="preview-download">下载 HTML</button>
+  </div>
+  <p class="hint">预览在受限的沙箱中运行。只运行你信任的代码。页面脚本无法访问工具箱的存储或剪贴板。</p>
+  <div id="web-preview-result"></div>
+</form>
