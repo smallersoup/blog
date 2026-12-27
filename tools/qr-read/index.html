@@ -1,0 +1,13 @@
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="粘贴截图、拖入或选择本地图片，读取二维码中的网址或文字。"><meta name=theme-color content="#f4f7f4"><meta property="og:type" content="website"><meta property="og:title" content="二维码识别 · 进击云原生"><meta property="og:description" content="粘贴截图、拖入或选择本地图片，读取二维码中的网址或文字。"><meta property="og:url" content="https://kubeinfo.cn/tools/qr-read/"><title>二维码识别 · 进击云原生</title><link rel=canonical href=https://kubeinfo.cn/tools/qr-read/><link rel=icon href=/favicon-32x32.png type=image/png><link rel=stylesheet href=/tools/toolbox.css><script type=module src=/tools/image-base64.js></script></head><body><a class=skip href=#main>跳到主要内容</a><header class=site-header><div class="shell topbar"><a class=brand href=/tools/><span class=brand-mark aria-hidden=true></span> 在线工具箱</a><nav aria-label=主导航><a href=/>技术博客</a>
+<a class=outline href=/tools/feedback/>需求反馈 <span aria-hidden=true>↗</span></a></nav></div></header><main class=shell id=main><nav class=breadcrumbs aria-label=当前位置><a href=/tools/>在线工具箱</a><span aria-hidden=true>/</span><span aria-current=page>二维码识别</span></nav><section class=page-heading><h1>二维码识别</h1><p>粘贴截图、拖入或选择本地图片，读取二维码中的网址或文字。</p></section><nav class=tool-tabs aria-label=同类工具><a href=/tools/compress/>图片压缩</a>
+<a href=/tools/resize/>修改尺寸</a>
+<a href=/tools/convert/>格式转换</a>
+<a href=/tools/crop/>图片裁剪</a>
+<a href=/tools/image-base64/>图片与 Base64 互转</a>
+<a href=/tools/image-color/>图片取色</a>
+<a href=/tools/qr-read/ aria-current=page>二维码识别</a></nav><noscript><p class=notice>请启用 JavaScript 来处理图片。</p></noscript><section class=panel id=image-codec data-tool=qr-read hidden><label class=drop-zone id=drop-zone for=image-file><input class=visually-hidden id=image-file type=file accept=image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp>
+<span class=upload-icon aria-hidden=true>↑</span>
+<strong id=file-label>选择、拖入或粘贴图片</strong>
+<span class=hint>JPG、PNG、WebP · 单张最多 30 MB</span>
+</label><button class="button outline paste-button" id=paste-image type=button>从剪贴板粘贴</button>
+<label class=field>识别结果<textarea id=qr-text rows=4 readonly></textarea></label><div class=actions><button type=button class="button outline" id=qr-copy>复制结果</button></div><p class=notice id=image-codec-status role=status hidden></p><div class="image-stage codec-stage" id=codec-stage hidden><img id=codec-preview alt=图片预览></div></section></main><footer class="shell site-footer"><a href=/>进击云原生</a><div><a href=/tools/>在线工具箱</a><a href=https://github.com/smallersoup/blog>GitHub</a></div></footer></body></html>

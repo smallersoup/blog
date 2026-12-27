@@ -1,0 +1,2 @@
+# Preserve whitespace inside generated third-party JavaScript strings.
+*.mjs whitespace=-blank-at-eol
