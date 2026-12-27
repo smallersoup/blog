@@ -30,17 +30,26 @@
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
   <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/toolbox.css" "tools/toolbox.css" }}">
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/controls.js" "tools/controls.js" }}" defer></script>
-  {{ if in (slice "image" "image-base64" "utility" "extra" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
+  {{ if eq $engine "latex" }}
+  <link rel="stylesheet" href="{{ partialCached "toolbox/asset-url.html" "tools/latex.css" "tools/latex.css" }}">
+  {{ end }}
+  {{ if in (slice "latex" "image" "image-base64" "utility" "extra" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
   {{ $modules := index (dict "utility" (slice "conversions" "utility-form") "preview" (slice "conversions") "extra" (slice "utility-form" "file-lab")) $engine }}
+  {{ if eq $engine "latex" }}{{ $modules = slice "latex-library" "math-render" "latex-export" "latex-compile" }}{{ end }}
+  {{ if eq .Params.tool "markdown" }}{{ $modules = $modules | append "math-render" "markdown-math" }}{{ end }}
   {{ with $modules }}
   {{ $imports := dict }}
   {{ range . }}
   {{ $module := printf "tools/%s.js" . }}
   {{ $imports = merge $imports (dict ($module | relURL) (partialCached "toolbox/asset-url.html" $module $module | string)) }}
   {{ end }}
+  {{ if eq $.Params.tool "markdown" }}
+  {{ $documents := "tools/vendor/documents.mjs" }}
+  {{ $imports = merge $imports (dict ($documents | relURL) (partialCached "toolbox/asset-url.html" $documents $documents | string)) }}
+  {{ end }}
   {{ printf "<script type=\"importmap\">%s</script>" (dict "imports" $imports | jsonify) | safeHTML }}
   {{ end }}
-  {{ $entry := printf "tools/%s.js" (index (dict "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
+  {{ $entry := printf "tools/%s.js" (index (dict "latex" "latex" "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine) }}
   <script type="module" src="{{ partialCached "toolbox/asset-url.html" $entry $entry }}"></script>
   {{ else if eq .Params.tool "feedback" }}
   <script src="{{ partialCached "toolbox/asset-url.html" "tools/feedback.js" "tools/feedback.js" }}" defer></script>
@@ -144,14 +153,19 @@
     {{ if eq .Params.tool "feedback" }}
       {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact") "pages" $hub.RegularPages.ByWeight "categories" $categories) }}
     {{ else }}
+      {{ if eq $engine "latex" }}
+      {{ partial "toolbox/latex.html" . }}
+      {{ end }}
       <nav class="tool-tabs" aria-label="同类工具">
         {{ $current := .RelPermalink }}
         {{ range where $hub.RegularPages.ByWeight "Params.category" .Params.category }}
         <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>{{ .Params.label }}</a>
         {{ end }}
       </nav>
+      {{ if ne $engine "latex" }}
       {{ $partials := dict "image" "editor" "image-base64" "image-base64" "utility" "utility" "extra" "utility" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview" }}
       {{ partial (printf "toolbox/%s.html" (index $partials $engine)) . }}
+      {{ end }}
       {{ with .Content }}<section class="guide" aria-label="使用说明">{{ . }}</section>{{ end }}
     {{ end }}
   {{ end }}

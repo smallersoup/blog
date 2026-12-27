@@ -1,0 +1,47 @@
+高级编译器和宏包的许可与源码
+========================
+
+本页的独立 PDF 编译器运行在浏览器的专用 Web Worker 中。公式和临时文件
+留在该 Worker 的内存里。编译器只使用本站托管的固定宏包集合，不会把缺少的
+文件名发送给外部宏包服务。初次编译时需下载引擎和宏包。
+
+SwiftLaTeX PDFTeX 0.3.0
+-----------------------
+Copyright SwiftLaTeX contributors. GNU Affero General Public License v3.0.
+The compiler is distributed without warranty. See AGPL-3.0.txt.
+
+Free access to source code, including build instructions and local modifications:
+https://github.com/SwiftLaTeX/SwiftLaTeX/tree/87dfb950eb9c8e9dcd4ee2a3ac97fbbbacfc618a/pdftex.wasm
+https://github.com/SwiftLaTeX/SwiftLaTeX/tree/87dfb950eb9c8e9dcd4ee2a3ac97fbbbacfc618a
+https://github.com/smallersoup/blog/tree/main/static/tools/tex-engine
+https://github.com/smallersoup/blog/tree/main/scripts/toolbox/tex-engine
+
+Upstream binaries from https://www.swiftlatex.com/ (SHA-256 recorded in
+scripts/toolbox/tex-engine/inputs.sha256). The WebAssembly binary is unmodified.
+Local adaptation on 2026-12-28: runtime.js contains only the generated runtime
+section of swiftlatexpdftex.js. worker.js replaces the original worker prefix,
+uses a local read-only package lookup, builds the format at startup and runs
+pdfLaTeX in an isolated in-memory workspace. Both files are provided under
+the same AGPL-3.0 license. Download the JavaScript directly from this directory.
+The code for the UI and the independently distributed TeX packages have their
+own terms.
+
+TeX Live 2023
+-------------
+texlive.bin contains unmodified runtime files from a subset of TeX Live 2023
+tlnet-final. It is a gzip-compressed flat file archive plus a generated
+pdftex.map index. PACKAGES.txt lists the packages and the license identifiers
+from their TeX Live metadata. Individual files retain their own terms,
+copyright notices and authorship. To obtain the matching TeX Live package
+archives, sources and documentation, substitute a package name for NAME in
+the following archive directory and fetch NAME.tar.xz as well as
+NAME.source.tar.xz and NAME.doc.tar.xz where available:
+https://mirrors.tuna.tsinghua.edu.cn/tex-historic-archive/systems/texlive/2023/tlnet-final/archive/
+https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/tlnet-final/archive/
+
+The static archive can be rebuilt with Python 3 and curl. From the site repo:
+python3 scripts/toolbox/tex-engine/build.py
+
+AMS fonts copyright American Mathematical Society. See OFL.txt.
+Unicode data copyright Unicode, Inc. See Unicode.txt.
+See also LPPL-1.3c.txt, GPL-2.0.txt, GPL-3.0.txt and LGPL-2.1.txt.

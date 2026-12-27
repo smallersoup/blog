@@ -1,0 +1,359 @@
+import { byId, copyText, downloadFile, readText } from "./common.js";
+import { subjects, symbols, commands } from "./latex-library.js";
+import { createRenderer } from "./math-render.js";
+import { exportFormula, openPDF } from "./latex-export.js";
+import {
+  EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, defaultKeymap, history,
+  historyKeymap, autocompletion, completionKeymap, acceptCompletion, StreamLanguage,
+  HighlightStyle, syntaxHighlighting, bracketMatching, stexMath, tags,
+} from "./vendor/latex-editor.mjs";
+
+const el = id => byId("tex-" + id);
+const workspace = el("workspace");
+const output = el("output");
+const renderer = createRenderer();
+let revision = 0;
+let timer;
+let rendering = false;
+let documentMode = false;
+let display = true;
+let zoom = 100;
+let mathml = "";
+let currentPDF;
+let pdfView;
+let pageIndex = 1;
+let compileJob;
+let errorOffset;
+const starter = subjects[0].items[0][1];
+const completions = commands.map(name => ({ label: "\\" + name, type: "function" }));
+
+const editor = new EditorView({
+  doc: starter,
+  parent: el("editor"),
+  extensions: [
+    EditorView.contentAttributes.of({
+      "aria-labelledby": "tex-label", "aria-multiline": "true", spellcheck: "false",
+      autocorrect: "off", autocapitalize: "off",
+    }),
+    StreamLanguage.define(stexMath),
+    syntaxHighlighting(HighlightStyle.define([
+      { tag: [tags.tagName, tags.keyword, tags.atom], color: "var(--tex-command)" },
+      { tag: tags.number, color: "var(--tex-number)" },
+      { tag: tags.bracket, color: "var(--tex-brace)" },
+      { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
+    ])),
+    history(), drawSelection(), lineNumbers(), highlightActiveLine(), bracketMatching(), EditorView.lineWrapping,
+    autocompletion({
+      defaultKeymap: false,
+      interactionDelay: 0,
+      override: [context => {
+        const word = context.matchBefore(/\\[a-zA-Z]*/);
+        if (!word) return null;
+        return { from: word.from, options: completions, validFor: /^\\[a-zA-Z]*$/ };
+      }],
+    }),
+    keymap.of([...completionKeymap, { key: "Tab", run: acceptCompletion }, ...historyKeymap, ...defaultKeymap]),
+    EditorView.updateListener.of(update => {
+      if (update.docChanged) invalidate();
+      if (update.docChanged || update.selectionSet) position();
+    }),
+  ],
+});
+function source() { return editor.state.doc.toString(); }
+function position() {
+  const head = editor.state.selection.main.head;
+  const line = editor.state.doc.lineAt(head);
+  el("position").textContent = `行 ${line.number} · 列 ${head - line.from + 1}`;
+}
+function insert(text, replace = false) {
+  const range = editor.state.selection.main;
+  const from = replace ? 0 : range.from;
+  const to = replace ? editor.state.doc.length : range.to;
+  editor.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length }, scrollIntoView: true });
+  editor.focus();
+}
+function message(text = "", error = false) {
+  el("message").textContent = text;
+  el("bottom").toggleAttribute("data-error", error);
+  el("locate").hidden = true;
+}
+function fail(error, offset) {
+  let reason = error.message || String(error);
+  if (reason.includes("Undefined control sequence")) reason = reason.replace("Undefined control sequence", "无法识别命令");
+  if (reason === "Missing close brace") reason = "缺少右花括号 }";
+  if (Number.isFinite(offset)) {
+    errorOffset = Math.max(0, Math.min(editor.state.doc.length, offset));
+    const line = editor.state.doc.lineAt(errorOffset);
+    message(`第 ${line.number} 行，第 ${errorOffset - line.from + 1} 列附近 · ${reason}`, true);
+    el("locate").hidden = false;
+  } else message(reason, true);
+}
+el("locate").onclick = () => {
+  editor.dispatch({ selection: { anchor: errorOffset }, scrollIntoView: true });
+  editor.focus();
+};
+function prompt(text) {
+  output.replaceChildren();
+  el("prompt").textContent = text;
+  el("prompt").hidden = !text;
+}
+function pressed(id, value) { el(id).setAttribute("aria-pressed", String(value)); }
+function setExportState(ready) {
+  for (const id of ["svg", "png", "mathml", "pdf"]) el(id).disabled = !ready;
+}
+
+function unwrap(text) {
+  const trimmed = text.trim();
+  for (const [start, end, block] of [["$$", "$$", true], ["\\[", "\\]", true], ["\\(", "\\)", false], ["$", "$", false]]) {
+    if (trimmed.startsWith(start) && trimmed.endsWith(end) && trimmed.length >= start.length + end.length) {
+      return { body: trimmed.slice(start.length, -end.length), block, offset: text.indexOf(trimmed) + start.length };
+    }
+  }
+  return { body: text, offset: 0 };
+}
+
+function invalidate() {
+  revision++;
+  clearTimeout(timer);
+  compileJob?.abort();
+  compileJob = null;
+  if (rendering) renderer.dispose();
+  el("stage").removeAttribute("aria-busy");
+  rendering = false;
+  currentPDF = null;
+  pdfView?.close();
+  pdfView = null;
+  mathml = "";
+  el("pages").hidden = true;
+  el("compile").textContent = "编译 PDF";
+  const empty = !source().trim();
+  el("compile").disabled = empty;
+  el("copy").disabled = el("save").disabled = empty;
+  setExportState(false);
+  message(documentMode ? "首次编译需加载约 11 MB 引擎和宏包，暂不支持中文文档。" : "输入命令时按 Tab 补全，选择模板会替换源码。");
+  if (documentMode) return prompt("点击「编译 PDF」预览文档");
+  if (!output.firstChild) prompt("正在加载公式预览…");
+  if (empty) return prompt("在源码区输入公式或选择学科模板");
+  if (/\\(?:documentclass|begin\s*\{document\})/.test(source())) {
+    return prompt("这是完整文档，请切换到「文档编译」");
+  }
+  timer = setTimeout(preview, 220);
+}
+
+async function preview() {
+  clearTimeout(timer);
+  if (documentMode || rendering || !source().trim()) return;
+  const request = revision;
+  const { body, block, offset } = unwrap(source());
+  if (block !== undefined) setDisplay(block);
+  rendering = true;
+  el("stage").setAttribute("aria-busy", "true");
+  try {
+    const result = await renderer(body, { display, reset: true });
+    if (request !== revision) return;
+    prompt("");
+    const svg = new DOMParser().parseFromString(result.svg, "image/svg+xml").documentElement;
+    svg.setAttribute("aria-label", body);
+    output.append(svg);
+    mathml = result.mathml;
+    setExportState(true);
+  } catch (error) {
+    if (request !== revision) return;
+    prompt("公式暂时无法显示，请检查源码");
+    fail(error, error.position + offset);
+  } finally {
+    if (request === revision) {
+      rendering = false;
+      el("stage").removeAttribute("aria-busy");
+    }
+  }
+}
+
+function setDisplay(value) {
+  display = value;
+  pressed("display", value);
+  pressed("inline", !value);
+}
+function changeDisplay(value) {
+  const { body, block } = unwrap(source());
+  setDisplay(value);
+  if (block !== undefined && block !== value) {
+    insert(value ? "\\[" + body + "\\]" : "\\(" + body + "\\)", true);
+  } else invalidate();
+}
+el("display").onclick = () => changeDisplay(true);
+el("inline").onclick = () => changeDisplay(false);
+function resize(value) {
+  zoom = Math.max(50, Math.min(value, 300));
+  el("scale").textContent = zoom + "%";
+  output.style.fontSize = zoom * 0.24 + "px";
+  el("smaller").disabled = zoom === 50;
+  el("larger").disabled = zoom === 300;
+}
+el("smaller").onclick = () => resize(zoom - 25);
+el("larger").onclick = () => resize(zoom + 25);
+el("scale").onclick = () => resize(100);
+
+const templates = [];
+for (const subject of subjects) {
+  const group = document.createElement("optgroup");
+  group.label = subject.name;
+  for (const [name, text] of subject.items) {
+    group.append(new Option(name, String(templates.length)));
+    templates.push(text);
+  }
+  el("templates").append(group);
+}
+el("templates").options[0].textContent = `学科模板 · ${templates.length}`;
+el("templates").addEventListener("change", event => {
+  const sample = templates[event.target.value];
+  if (sample === undefined) return;
+  event.target.value = "";
+  insert(sample, true);
+  if (documentMode) mode(false);
+  setDisplay(true);
+});
+for (const group of symbols) el("group").add(new Option(group.name, String(el("group").length)));
+function symbolStrip() {
+  el("insert").replaceChildren(...symbols[el("group").selectedIndex].items.map(([name, text]) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.title = text;
+    button.classList.toggle("word", /[\u4e00-\u9fff]/.test(name));
+    button.onclick = () => insert(text);
+    return button;
+  }));
+  el("insert").scrollLeft = 0;
+}
+el("group").onchange = symbolStrip;
+symbolStrip();
+
+el("file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const text = await readText(file, "auto");
+    insert(text.replace(/\r\n?/g, "\n"), true);
+    if (/\\documentclass/.test(text)) mode(true);
+  } catch (error) { fail(error); }
+};
+el("clear").onclick = () => insert("", true);
+el("save").onclick = () => downloadFile(source(), "公式.tex", "application/x-tex;charset=utf-8");
+async function copy(text, label) {
+  try { await copyText(text); message(label + "已复制。"); }
+  catch (error) { fail(error); }
+}
+el("copy").onclick = () => copy(source(), "源码");
+el("mathml").onclick = () => copy(mathml, "MathML");
+for (const format of ["png", "svg", "pdf"]) {
+  el(format).onclick = async () => {
+    if (documentMode) return downloadFile(currentPDF, "文档.pdf", "application/pdf");
+    try {
+      const blob = await exportFormula(output.querySelector("svg"), format);
+      downloadFile(blob, "公式." + format);
+    } catch (error) { fail(error); }
+  };
+}
+
+function mode(doc) {
+  documentMode = doc;
+  workspace.toggleAttribute("data-document", doc);
+  pressed("live", !doc);
+  pressed("document", doc);
+  el("preview-label").textContent = doc ? "PDF 预览" : "实时预览";
+  el("engine").textContent = doc ? "pdfLaTeX" : "MathJax 4";
+  el("compile").hidden = !doc;
+  el("example").hidden = !doc;
+  for (const id of ["mathml", "svg", "png", "zoom", "view"]) el(id).hidden = doc;
+  el("pdf").textContent = doc ? "下载 PDF" : "PDF";
+  invalidate();
+}
+el("example").onclick = () => insert(String.raw`\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Gaussian integral}
+\begin{equation}
+  \int_{-\infty}^{\infty}e^{-x^2}\,dx
+  = \sqrt{\pi}
+\end{equation}
+\end{document}`, true);
+el("live").onclick = () => { if (documentMode) mode(false); };
+el("document").onclick = () => { if (!documentMode) mode(true); };
+
+async function drawPage(index) {
+  const active = pdfView;
+  if (!active || index < 1 || index > active.count) return;
+  pageIndex = index;
+  el("prev").disabled = index === 1;
+  el("next").disabled = index === active.count;
+  el("page").textContent = `${index} / ${active.count}`;
+  try {
+    const image = await active.draw(index);
+    if (pdfView !== active || pageIndex !== index) return;
+    prompt("");
+    output.append(image);
+    el("stage").scrollTop = 0;
+    el("pages").hidden = false;
+  } catch (error) {
+    if (pdfView === active) fail(error);
+  }
+}
+el("prev").onclick = () => drawPage(pageIndex - 1);
+el("next").onclick = () => drawPage(pageIndex + 1);
+async function compile() {
+  if (compileJob) return invalidate();
+  if (!source().trim()) return;
+  invalidate();
+  const job = new AbortController();
+  compileJob = job;
+  el("compile").textContent = "取消编译";
+  prompt("正在加载编译器…");
+  try {
+    const { compileLatex } = await import("./latex-compile.js");
+    if (job.signal.aborted) return;
+    const bytes = await compileLatex(source(), {
+      signal: job.signal,
+      onStatus(text) { if (!job.signal.aborted) prompt(text); },
+    });
+    if (job.signal.aborted) return;
+    currentPDF = bytes;
+    el("pdf").disabled = false;
+    message("编译成功，可下载 PDF。");
+    const view = await openPDF(bytes);
+    if (job.signal.aborted) return view.close();
+    pdfView = view;
+    await drawPage(1);
+  } catch (error) {
+    if (job.signal.aborted) return;
+    prompt(currentPDF ? "请下载 PDF 查看结果" : "未能生成 PDF，请查看下方提示");
+    const line = /\\documentclass\b/.test(source()) && Number(/(?:l\.|第\s*)(\d+)/.exec(error.message)?.[1]);
+    fail(error, line > 0 && line <= editor.state.doc.lines ? editor.state.doc.line(line).from : undefined);
+  } finally {
+    if (compileJob === job) {
+      compileJob = null;
+      el("compile").textContent = "编译 PDF";
+    }
+  }
+}
+el("compile").onclick = compile;
+
+function expand(on) {
+  workspace.classList.toggle("expanded", on);
+  pressed("focus", on);
+  el("focus").querySelector("span").textContent = on ? "退出全屏" : "全屏";
+  editor.requestMeasure();
+}
+el("focus").onclick = () => expand(!workspace.classList.contains("expanded"));
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || e.isComposing || !byId("choice-menu").hidden || byId("key-guide").open) return;
+  if (e.key === "Escape" && workspace.classList.contains("expanded")) expand(false);
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !documentMode) {
+    e.preventDefault();
+    preview();
+  }
+});
+workspace.hidden = false;
+resize(100);
+position();
+invalidate();

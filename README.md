@@ -8,6 +8,7 @@
 
 - 顶栏的太阳和月亮按钮可切换浅色和深色主题。工具箱与博客共用浏览器本地的 `appearance` 偏好，未选择时采用博客的默认主题。
 - 图片工具接收选取、拖放或粘贴的 JPG、PNG、WebP 文件。普通图片操作最多支持 30 MB 和 2400 万像素。系统剪贴板的按钮依赖浏览器授权，可用 `Ctrl+V` 或 `⌘V` 直接粘贴截图。
+- [LaTeX 公式编辑器](https://kubeinfo.cn/tools/latex/) 使用 CodeMirror 与本地 MathJax 4 Worker 实时预览，Markdown 也可渲染行内和独立公式。公式与文档均在浏览器内处理。文档模式点击编译后才会加载 SwiftLaTeX、[TeX Live 宏包](static/tools/tex-engine/PACKAGES.txt)及 PDF.js。编译使用单个 .tex 文件，不含中文字体。重新生成编译器资源可运行 `python3 scripts/toolbox/tex-engine/build.py`，具体来源与许可见 [NOTICE](static/tools/tex-engine/NOTICE.txt)。
 - 文本对比支持直接输入、拖入文件和切换字符编码。支持并排和统一视图、忽略规则、差异定位、逐块合并及补丁导出。三方合并使用同一共同原稿，重叠修改可以逐项处理。
 - 文件夹对比可递归读取浏览器返回的本地文件，按路径匹配，导出 JSON 报告或重新打包为 ZIP。二进制对比按偏移比较字节，图片对比按左上角对齐像素。
 - 反馈入口使用飞书匿名表单。工具名称、工具地址和反馈类型通过预填参数传递，标题、详情和可选联系方式直接在飞书填写。GitHub Issues 仅用于公开讨论。更换表单时请更新 `config/_default/params.toml` 的 `toolboxFeedbackURL`，使用公开填写链接并核对匿名权限，勿填写多维表格管理地址。

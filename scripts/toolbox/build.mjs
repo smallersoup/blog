@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,7 +23,28 @@ const { metafile } = await build({
   metafile: true,
 });
 
-const upstreamPackages = new Set(["clean-css", "commander", "entities", "relateurl"]);
+// Keep uncommon MathJax glyphs in lazy chunks. The worker has no CDN dependency.
+const math = await build({
+  absWorkingDir: buildRoot,
+  entryPoints: ["math/worker.mjs"],
+  outdir: resolve(outdir, "math"),
+  outExtension: { ".js": ".mjs" },
+  bundle: true,
+  splitting: true,
+  chunkNames: "[name]-[hash]",
+  format: "esm",
+  platform: "browser",
+  target: "es2022",
+  minify: true,
+  legalComments: "linked",
+  metafile: true,
+});
+Object.assign(metafile.inputs, math.metafile.inputs);
+
+for (const file of ["pdf.min.mjs", "pdf.worker.min.mjs"]) {
+  await copyFile(resolve(buildRoot, "node_modules/pdfjs-dist/build", file), resolve(outdir, file));
+}
+const upstreamPackages = new Set(["pdfjs-dist", "clean-css", "commander", "entities", "relateurl"]);
 for (const path of Object.keys(metafile.inputs)) {
   const match = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path);
   if (match) upstreamPackages.add(match[1]);
@@ -38,6 +59,8 @@ for (const name of [...upstreamPackages].sort()) {
     .map((entry) => resolve(packagePath, entry.name));
   if (name === "qrcode-generator") licenses.push(resolve(buildRoot, "upstream/qrcode-generator.txt"));
   if (name === "opencc-js") licenses.push(resolve(packagePath, "LICENSES/Apache-2.0.txt"));
+  // The font package declares Apache-2.0 but omits its text from the npm tarball.
+  if (name.startsWith("@mathjax/mathjax-") && metadata.license === "Apache-2.0") licenses.push(resolve(packagePath, "../src/LICENSE"));
   if (!licenses.length) throw new Error(`Author license file missing for ${name}`);
   const text = await Promise.all(licenses.map((path) => readFile(path, "utf8")));
   notices.push(`${name} ${metadata.version}\n\n${text.map((value) => value.replace(/\r\n/g, "\n").trim()).join("\n\n")}`);

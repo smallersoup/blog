@@ -24,6 +24,7 @@ test("catalog search and mobile layout", async ({ page }) => {
     "image-diff",
     "excel",
     "web-preview",
+    "latex",
     "magic",
     "watermark",
     "image-info",
