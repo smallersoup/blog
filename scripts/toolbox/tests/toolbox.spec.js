@@ -7,6 +7,7 @@ test("catalog search and mobile layout", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("./");
   const cards = page.locator(".tool-card");
+  await expect(page.locator("#catalog-title small")).toHaveText(String(await cards.count()));
   const slugs = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
   const special = [
     "compress",
@@ -42,6 +43,7 @@ test("catalog search and mobile layout", async ({ page }) => {
     await page.goto(slug + "/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(360);
     await expect(page.locator("#find-tool")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.length), slug).toBe(0);
   }
 });
 
@@ -455,22 +457,6 @@ test("resize, crop, convert, compress, drag and drop", async ({ page }) => {
   assert.equal(await page.locator("#result").isHidden(), true);
 });
 
-test("local favorites and visit ranking", async ({ page }) => {
-  await page.goto("fraction/");
-  await page.click("#favorite");
-  await page.goto("fraction/");
-  await page.goto("./");
-  await expect(page.locator("#personal-list a")).toHaveText("分数计算器");
-  await page.click('[data-list="popular"]');
-  await expect(page.locator("#personal-list a")).toHaveText(/2 次/);
-  await page.click('[data-list="recent"]');
-  await expect(page.locator("#personal-list a")).toHaveText("分数计算器");
-  page.on("dialog", (d) => d.accept());
-  await page.click("#clear-history");
-  await expect(page.locator("#personal-list a")).toHaveCount(0);
-  await page.click('[data-list="favorite"]');
-  await expect(page.locator("#personal-list a")).toHaveCount(1);
-});
 async function runFile(page, slug, files, text) {
   await page.goto(slug + "/");
   await page.locator("#utility-file").setInputFiles(files);

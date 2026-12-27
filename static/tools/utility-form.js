@@ -17,7 +17,7 @@ export function mountUtility(tools) {
   const selectedFiles = [];
   const queue = document.createElement("ol");
   queue.className = "file-queue";
-  form.querySelector(".actions").before(queue);
+
   if (definition.accept) file.accept = definition.accept;
   file.multiple = !!definition.multiple;
   function showFiles() {
@@ -49,9 +49,11 @@ export function mountUtility(tools) {
     });
   }
   function addFiles(files) {
+    if (!files.length) return;
     clearOutput();
+    if (!definition.multiple && files.length > 1) return status(message, "此工具一次处理一个文件。", true);
+    if (definition.multiple && files.length + selectedFiles.length > 100) return status(message, "最多选择 100 份文件。", true);
     if (!definition.multiple) selectedFiles.length = 0;
-    if (files.length + selectedFiles.length > 100) return status(message, "最多选择 100 份文件。", true);
     selectedFiles.push(...(definition.multiple ? files : files.slice(0, 1)));
     showFiles();
   }
@@ -97,8 +99,22 @@ export function mountUtility(tools) {
   byId("utility-file-label").hidden = definition.file === false;
   if (definition.file === "batch") {
     const label = byId("utility-file-label");
-    label.firstChild.textContent = definition.multiple ? "添加文件" : "选择文件";
-    label.parentElement.prepend(label);
+    label.classList.add("batch-drop");
+    label.firstChild.textContent = definition.multiple ? "点击添加或拖入多个文件" : "点击选择或拖入文件";
+    const note = document.createElement("span");
+    const image = definition.accept?.includes("image/");
+    note.textContent = image ? "JPG、PNG、WebP · 支持粘贴图片" :
+      definition.accept ? "未加密 PDF · 文件合计最多 100 MB" :
+      definition.multiple ? "文件合计最多 100 MB" : "仅读取前 32 字节";
+    label.append(note);
+    form.prepend(label, queue);
+    for (const eventName of ["dragover", "dragleave", "drop"]) {
+      label.addEventListener(eventName, event => {
+        event.preventDefault();
+        label.classList.toggle("dragging", eventName === "dragover");
+        if (eventName === "drop") addFiles(Array.from(event.dataTransfer.files));
+      });
+    }
   }
   if (definition.input === false) input.closest("label").hidden = true;
 

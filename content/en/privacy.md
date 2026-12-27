@@ -6,15 +6,13 @@ noAds: true
 noTracking: true
 ---
 
-Updated on December 27, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
+Updated on December 18, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
 
 ## Website delivery and local storage
 
 The site is hosted on GitHub Pages and uses Cloudflare network services. Requests for pages and resources expose information needed to deliver them, such as IP address, request time, URL and browser information. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
 
 The site uses browser local storage for interface preferences such as light or dark appearance. You can clear this data in your browser settings.
-
-The toolbox stores favorite tool IDs, visit counts and the most recent visit time per tool in your browser. These records exclude files and input text. You can clear visit history from the local ranking and remove favorites on each tool page.
 
 ## Google advertising
 
