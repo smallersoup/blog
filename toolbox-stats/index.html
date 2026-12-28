@@ -23,6 +23,55 @@ strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}
 #chart{grid-column:1/-1}footer{margin-top:16px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}#totals{grid-template-columns:1fr 1fr}section{padding:14px}form{min-width:0}select{width:100%}#period{width:auto}}
 @media(prefers-color-scheme:dark){body{background:#11201c;color:#edfaf5}section,select{background:#192e26;border-color:#36594d}small,p,.row a{color:#accec2}.row{border-color:#36594d}.bar{background:#5fcfa5}}
+:root { --surface:#fff; --line:#c9dcd2; --hover:#ecf6ef; --accent:#126044; --focus:#26815c; }
+@media(prefers-color-scheme:dark) {
+  :root { --surface:#192e26; --line:#3b5c50; --hover:#284c3e; --accent:#9debc7; --focus:#71c99f; }
+}
+form { flex-wrap:nowrap; min-width:0; }
+form > button { min-height:46px; border:0; border-radius:11px; }
+.picker { position:relative; min-width:0; width:138px; }
+#tool + .picker { width:300px; }
+.trigger {
+  display:flex; align-items:center; width:100%; gap:10px; min-height:46px;
+  padding:9px 14px; border:1px solid var(--line); border-radius:11px;
+  color:inherit; background:var(--surface); text-align:left;
+}
+.trigger span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.trigger::after {
+  content:""; flex:none; width:7px; height:7px; margin:-4px 2px 0 auto;
+  border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:rotate(45deg);
+}
+.trigger[aria-expanded=true]::after { transform:rotate(225deg); margin-top:4px; }
+.trigger:hover, .trigger[aria-expanded=true] { border-color:var(--focus); }
+button:focus-visible,.picker input:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.popover {
+  position:absolute; top:calc(100% + 7px); z-index:5; width:100%;
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:6px; box-shadow:0 12px 36px #062b2126;
+}
+.picker input {
+  margin:5px 5px 8px; padding:9px 12px; width:calc(100% - 10px);
+  font:inherit; font-size:16px; border:1px solid var(--line); border-radius:8px;
+  background:var(--surface); color:inherit;
+}
+[role=listbox] { max-height:min(320px,42dvh); overflow:auto; overscroll-behavior:contain; }
+[role=option] {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  min-height:42px; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:14px;
+}
+[role=option].active, [role=option]:hover { background:var(--hover); }
+[role=option][aria-selected=true] { color:var(--accent); font-weight:650; }
+[role=option][aria-selected=true]::after { content:"✓"; }
+.popover p { padding:16px 10px; text-align:center; font-size:14px; }
+@media(max-width:820px) {
+  form { width:100%; }
+  #tool + .picker { flex:1; }
+}
+@media(max-width:600px) {
+  form { display:grid; grid-template-columns:1fr auto; }
+  #tool + .picker { grid-column:1/-1; width:100%; }
+  .picker { width:100%; }
+}
 </style>
 <main>
 <header><div><small>KUBEINFO.CN · UMAMI</small><h1>工具箱访问分析</h1></div>
@@ -230,6 +279,155 @@ for (const [path,label] of Object.entries(labels)) tools.add(new Option(label,pa
 const initial = new URLSearchParams(location.search);
 if (Object.hasOwn(labels, initial.get('path'))) tools.value = initial.get('path');
 if (['today','yesterday','7','30'].includes(initial.get('period'))) el('period').value = initial.get('period');
+function attachPicker(select, searchable) {
+  const name = select.getAttribute('aria-label');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'picker';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'trigger';
+  trigger.id = select.id + '-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  const caption = document.createElement('span');
+  trigger.append(caption);
+  const panel = document.createElement('div');
+  panel.className = 'popover';
+  panel.hidden = true;
+  const list = document.createElement('div');
+  list.id = select.id + '-options';
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', name);
+  trigger.setAttribute('aria-controls', list.id);
+  const input = document.createElement('input');
+  if (searchable) {
+    input.type = 'search';
+    input.placeholder = '搜索工具、拼音或英文名';
+    input.setAttribute('aria-label', '搜索工具');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'true');
+    input.setAttribute('aria-controls', list.id);
+    input.autocomplete = 'off';
+    panel.append(input);
+  } else {
+    list.tabIndex = -1;
+  }
+  const focusTarget = searchable ? input : list;
+  if (searchable) input.setAttribute('enterkeyhint','search');
+  const empty = node('p', '没有匹配的工具，试试其他关键词');
+  empty.setAttribute('role', 'status');
+  panel.append(list, empty);
+  wrapper.append(trigger, panel);
+  select.hidden = true;
+  select.after(wrapper);
+  const options = Array.from(select.options);
+  let keywords = {};
+  let active;
+  function sync() {
+    caption.textContent = select.selectedOptions[0].label;
+    trigger.setAttribute('aria-label', name + '，' + caption.textContent);
+  }
+  function highlight(item) {
+    active?.classList.remove('active');
+    active = item;
+    if (!active) return focusTarget.removeAttribute('aria-activedescendant');
+    active.classList.add('active');
+    focusTarget.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView({block:'nearest'});
+  }
+  function score(option, query) {
+    if (!query) return 1;
+    const key = option.value.split('/')[2] || '';
+    const label = option.label.toLowerCase();
+    if (query === key || query === label) return 5;
+    if (label.startsWith(query) || key.startsWith(query)) return 4;
+    if (label.includes(query) || option.value.includes(query)) return 3;
+    const text = [label, key, keywords[key]].join(' ').toLowerCase();
+    return query.split(/\s+/).every(term => text.includes(term)) ? 2 : 0;
+  }
+  function render() {
+    const query = input.value.normalize('NFKC').trim().toLowerCase();
+    const matches = options.map(option => ({option, rank:score(option,query)}))
+      .filter(item => item.rank).sort((a,b) => b.rank-a.rank);
+    list.replaceChildren(...matches.map(({option}) => {
+      const row = node('div', option.label);
+      row.id = list.id + '-' + option.index;
+      row.dataset.index = option.index;
+      row.setAttribute('role','option');
+      row.setAttribute('aria-selected',String(option.selected));
+      return row;
+    }));
+    empty.hidden = matches.length > 0;
+    highlight(query ? list.firstElementChild : list.querySelector('[aria-selected=true]'));
+  }
+  function fitList() {
+    if (panel.hidden) return;
+    const viewport = window.visualViewport;
+    const bottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
+    const available = bottom - list.getBoundingClientRect().top - 18;
+    list.style.maxHeight = Math.min(320, Math.max(86, available)) + 'px';
+  }
+  window.visualViewport?.addEventListener('resize', fitList);
+  window.visualViewport?.addEventListener('scroll', fitList);
+  function close(restore) {
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded','false');
+    if (restore) trigger.focus({preventScroll:true});
+  }
+  function open() {
+    input.value = '';
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded','true');
+    fitList();
+    render();
+    focusTarget.focus();
+  }
+  function choose(row) {
+    if (!row) return;
+    close(true);
+    const index = Number(row.dataset.index);
+    if (select.selectedIndex === index) return;
+    select.selectedIndex = index;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  trigger.onclick = () => panel.hidden ? open() : close(true);
+  input.oninput = render;
+  list.onclick = event => choose(event.target.closest('[role=option]'));
+  wrapper.onkeydown = event => {
+    if (event.isComposing) return;
+    const key = event.key;
+    if (panel.hidden) {
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        open();
+      }
+      return;
+    }
+    if (!['Escape','Enter','ArrowDown','ArrowUp'].includes(key)) return;
+    event.preventDefault();
+    if (key === 'Escape') return close(true);
+    if (key === 'Enter') return choose(active);
+    highlight(key === 'ArrowDown' ? active?.nextElementSibling || list.firstElementChild
+      : active?.previousElementSibling || list.lastElementChild);
+  };
+  function dismiss(event) {
+    if (!panel.hidden && !wrapper.contains(event.target)) close(false);
+  }
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  select.addEventListener('change',sync);
+  sync();
+  if (searchable && location.protocol !== 'file:') {
+    for (const file of ['search-pinyin','search-aliases']) {
+      fetch('/tools/' + file + '.json').then(response => response.json()).then(data => {
+        for (const [key,value] of Object.entries(data)) keywords[key] = [keywords[key],value].join(' ');
+        if (!panel.hidden && input.value) render();
+      }).catch(() => { input.placeholder = '搜索工具或英文名'; });
+    }
+  } else if (searchable) input.placeholder = '搜索工具或英文名';
+}
+attachPicker(tools,true);
+attachPicker(el('period'),false);
 document.querySelector('form').onsubmit = event => { event.preventDefault(); refresh(); };
 tools.onchange = el('period').onchange = refresh;
 refresh();

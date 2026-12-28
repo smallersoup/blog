@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const list = document.getElementById("choice-list");
   const empty = menu.querySelector("[role=status]");
   const findTool = document.getElementById("find-tool");
+  const heroSearch = document.getElementById("hero-search");
   const destinations = document.getElementById("tool-destinations").content.querySelector("select");
   mountPreferences(destinations);
   let trigger;
@@ -42,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadSearch() {
     loadingSearch ||= import(findTool.dataset.searchModule).then(module => {
       rankOptions = module.rankOptions;
-      if (trigger === findTool && search.value) filterOptions();
+      if (source === destinations && trigger && search.value) filterOptions();
     }).catch(() => { loadingSearch = undefined; });
     return loadingSearch;
   }
@@ -61,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const viewport = window.visualViewport;
     const top = viewport?.offsetTop || 0;
     const bottom = top + (viewport?.height || innerHeight);
-    const width = Math.min(innerWidth - 24, Math.max(rect.width, trigger === findTool ? 400 : 280));
+    const width = Math.min(innerWidth - 24, Math.max(rect.width, source === destinations ? 400 : 280));
     const below = bottom - rect.bottom - 18;
     const above = rect.top - top - 18;
     const flip = below < 310 && above > below;
@@ -110,7 +111,14 @@ document.addEventListener("DOMContentLoaded", () => {
       row.dataset.index = option.index;
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", source !== destinations && option.selected);
-      row.textContent = option.label;
+      const start = ranked ? option.label.toLowerCase().indexOf(query) : -1;
+      if (start < 0) {
+        row.textContent = option.label;
+      } else {
+        const mark = document.createElement("mark");
+        mark.textContent = option.label.slice(start, start + query.length);
+        row.append(option.label.slice(0, start), mark, option.label.slice(start + query.length));
+      }
       if (query && [option.label, option.value].some(value => value.toLowerCase() === query)) {
         exactMatch = row;
       }
@@ -129,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger = button;
     source = select;
     searchTracked = false;
-    if (button === findTool) loadSearch();
+    if (select === destinations) loadSearch();
     button.setAttribute("aria-expanded", "true");
     search.value = "";
     search.placeholder = "搜索" + name;
@@ -189,6 +197,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   findTool.hidden = false;
   connect(findTool, destinations, "工具");
+  if (heroSearch) {
+    heroSearch.hidden = false;
+    connect(heroSearch, destinations, "工具");
+  }
   search.addEventListener("input", () => {
     if (source === destinations && !searchTracked && search.value.trim()) {
       searchTracked = true;
@@ -208,10 +220,10 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     if (event.key === "Escape") return closeMenu();
     if (event.key === "Enter") {
-      if (trigger === findTool && search.value && !rankOptions) {
+      if (source === destinations && trigger && search.value && !rankOptions) {
         const query = search.value;
         await loadingSearch;
-        if (trigger !== findTool || search.value !== query) return;
+        if (!trigger || source !== destinations || search.value !== query) return;
       }
       return choose(active);
     }
@@ -243,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.repeat || guide.open) return;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.repeat || guide.open || document.getElementById("input-editor")?.open) return;
     const typing = event.target.matches("input, textarea, select") || event.target.isContentEditable;
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.key.toLowerCase() === "k" && !event.shiftKey) {

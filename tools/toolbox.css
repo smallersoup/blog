@@ -499,3 +499,48 @@ button.choice-trigger { margin-top: 0; }
 .saved-tools { margin: 2rem 0; }
 .saved-tools .tool-tabs { flex-wrap: wrap; }
 #favorite-tool[aria-pressed="true"] { background: var(--mint); color: var(--ink); }
+
+#hero-search {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-top: 1.4rem;
+  width: 100%;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 1rem;
+}
+.card-wrap { position: relative; display: grid; min-width: 0; }
+.card-favorite, #clear-recent {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  min-height: 44px;
+}
+.card-favorite { position: absolute; top: 6px; right: 6px; width: 44px; font-size: 24px; }
+.card-favorite[aria-pressed=true], .card-favorite:hover { color: var(--deep); background: var(--mint); border-radius: 50%; }
+.saved-tools h2 { display: flex; align-items: center; justify-content: space-between; }
+#clear-recent { font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+#choice-list [role=option] { display: block; }
+#choice-list mark { background: var(--signal); color: #182b25; border-radius: 3px; }
+@media (max-width: 620px) {
+  .hero-art { display: none; }
+  .tool-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .tool-tabs a { flex: none; display: flex; align-items: center; min-height: 44px; }
+  #utility .actions { position: sticky; bottom: 0; padding: 8px 0; background: var(--paper); z-index: 1; }
+  #utility textarea { scroll-margin-bottom: 8rem; font-size: 16px; }
+}
+#expand-input { display: none; }
+#input-editor {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  margin: 0; border: 0; padding: 14px; background: var(--paper); color: var(--ink);
+}
+#input-editor[open] { display: flex; flex-direction: column; gap: 12px; }
+#input-editor textarea { flex: 1; resize: none; font: 16px/1.6 var(--mono); }
+#input-editor .actions { justify-content: flex-end; padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 620px) {
+  #expand-input { display: block; margin-left: auto; padding: .6rem; color: var(--deep); background: none; border: 0; }
+}
