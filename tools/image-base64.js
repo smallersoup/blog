@@ -43,6 +43,7 @@ async function showImage(file, encode = false) {
       download.href = current.url;
       download.download = `图片.${extensions[current.type]}`;
       download.hidden = false;
+      window.trackToolEvent?.("tool-convert");
     } else if (qrText) {
       qrText.value = qr?.data ?? "";
     } else {

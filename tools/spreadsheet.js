@@ -19,6 +19,7 @@ file.addEventListener("change", async () => {
     const rows = await readSheet(item);
     if (current !== revision) return;
     field.value = JSON.stringify(rows, null, 2);
+    window.trackToolEvent?.("tool-convert");
     status(message, `已读取 ${rows.length} 行。`);
   } catch (error) {
     if (current === revision) status(message, error.message, true);
@@ -41,6 +42,8 @@ byId("spreadsheet-export").addEventListener("click", async () => {
       ? null : { value: typeof value === "object" ? JSON.stringify(value) : value }));
     const { writeExcelFile } = await excel();
     await writeExcelFile(cells).toFile("表格.xlsx");
+    window.trackToolEvent?.("tool-convert");
+    window.trackToolEvent?.("tool-download");
     status(message, "已生成 XLSX。");
   } catch (error) {
     status(message, error.message, true);
