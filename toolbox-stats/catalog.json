@@ -551,6 +551,12 @@
   "Gsjy：ztymbcxdgsjy",
   "用 Mixed 数据源在同一个 Grafana 面板里配置不同来源的查询，并说明结果合并与分享权限。"
  ],
+ "/en/posts/build-an-image-search-system-in-5-minutes/": [
+  "Build an Image Search System in 5 Minutes",
+  "BuildanImageSearchSystemin5Minutes",
+  "B",
+  "Build an image search system with image embeddings, a vector database, and similarity queries."
+ ],
  "/posts/search-img-by-img/": [
   "手把手带你 5 分钟构建以图搜图系统...",
   "shoubashoudaini5fenzhonggoujianyitusoutuxitong...",
@@ -982,5 +988,77 @@
   "yamaxunmianfeiyunfuwuqi，zhekengxiaoxinniyecaile",
   "ymxmfyfwq，zkxxnycl",
   "记录 EC2 实例删除后仍收到扣费提醒的经历，以及如何查到残留资源。"
+ ],
+ "/en/tools/jwt/": [
+  "JWT decoder",
+  "JWTdecoder",
+  "J",
+  "How do I read expiry? # Use a redacted three-part token. A numeric exp claim produces a UTC expiry. Decoded claims alone"
+ ],
+ "/en/tools/chmod/": [
+  "Linux permissions calculator",
+  "Linuxpermissionscalculator",
+  "L",
+  "How do I get 755? # Give the owner all three permissions and the other two groups read and execute. The result is rwxr-x"
+ ],
+ "/en/tools/cron-builder/": [
+  "Cron expression builder",
+  "Cronexpressionbuilder",
+  "C",
+  "How do I schedule weekdays at 9 am? # Pick minute 0, hour 9 and weekday 1-5. Leave day and month at the wildcard. Compar"
+ ],
+ "/en/tools/json-go/": [
+  "JSON to Go struct",
+  "JSONtoGostruct",
+  "J",
+  "What happens with empty arrays? # The generator uses []interface{} when no element type is available. Try a representati"
+ ],
+ "/en/tools/k8s-check/": [
+  "Kubernetes YAML checks",
+  "KubernetesYAMLchecks",
+  "K",
+  "Can I check multiple resources? # Separate documents with three hyphens on their own line. Error numbering starts at one"
+ ],
+ "/en/tools/compose-k8s/": [
+  "Compose to Kubernetes YAML",
+  "ComposetoKubernetesYAML",
+  "C",
+  "How are ports mapped? # 8080:80 creates a ClusterIP Service with port 8080 and targetPort 80. It remains internal. Handl"
+ ],
+ "/en/tools/nginx-format/": [
+  "Nginx config formatter",
+  "Nginxconfigformatter",
+  "N",
+  "How do I check the result? # Compare directives containing regular expressions, variables or escapes with the original. "
+ ],
+ "/en/tools/promql/": [
+  "PromQL formatter",
+  "PromQLformatter",
+  "P",
+  "How do I read nested aggregations? # Run the example and follow the indentation from sum to rate. Check the resulting ex"
+ ],
+ "/en/tools/curl-code/": [
+  "curl to Python, Go or Java",
+  "curltoPython,GoorJava",
+  "c",
+  "Which curl options work? # Provide an absolute HTTP or HTTPS URL and separate options from values with spaces. Use -X, -"
+ ],
+ "/en/tools/mermaid/": [
+  "Mermaid diagram editor",
+  "Mermaiddiagrameditor",
+  "M",
+  "How do I edit the diagram again? # Run the example, then download the .mmd source. Paste it back later to change nodes a"
+ ],
+ "/en/tools/wechat-md/": [
+  "Markdown for WeChat",
+  "MarkdownforWeChat",
+  "M",
+  "How do I preserve formatting? # Run the converter, allow clipboard access and paste into the article editor. External li"
+ ],
+ "/en/tools/image-kb/": [
+  "Compress image to target KB",
+  "CompressimagetotargetKB",
+  "C",
+  "How do I stay under 100 KB? # Choose a still JPEG, PNG or WebP and enter 100. Check the dimensions and byte count before"
  ]
 }

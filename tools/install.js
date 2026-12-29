@@ -12,17 +12,34 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", async () => {
     try {
       const initialController = navigator.serviceWorker.controller;
-      await navigator.serviceWorker.register("/tools/sw.js", {
-        scope: "/tools/",
-        updateViaCache: "none",
-      });
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await navigator.serviceWorker.register(
+        "/tools/sw.js",
+        {
+          scope: "/tools/",
+          updateViaCache: "none",
+        },
+      );
+      const worker =
+        registration.active || registration.waiting || registration.installing;
+      if (!worker) return;
+      if (worker.state !== "activated") {
+        await new Promise((resolve, reject) => {
+          function watch() {
+            if (worker.state === "activated") resolve();
+            else if (worker.state === "redundant") reject();
+            else return;
+            worker.removeEventListener("statechange", watch);
+          }
+          worker.addEventListener("statechange", watch);
+          watch();
+        });
+      }
       // The first document and its imports may predate worker activation.
       if (
         !initialController ||
-        initialController.scriptURL !== registration.active.scriptURL
+        initialController.scriptURL !== worker.scriptURL
       ) {
-        registration.active.postMessage([
+        worker.postMessage([
           location.pathname,
           ...Array.from(
             document.querySelectorAll("script[src],link[rel=stylesheet]"),
@@ -37,8 +54,6 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
             .map((entry) => entry.name),
         ]);
       }
-      const note = document.querySelector("#offline-note");
-      if (note) note.hidden = false;
     } catch {
       /* Browsing still works when storage is unavailable. */
     }

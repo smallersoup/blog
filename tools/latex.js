@@ -2,11 +2,7 @@ import { byId, copyText, downloadFile, readText } from "./common.js";
 import { subjects, symbols, commands } from "./latex-library.js";
 import { createRenderer } from "./math-render.js";
 import { exportFormula, openPDF } from "./latex-export.js";
-import {
-  EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, defaultKeymap, history,
-  historyKeymap, autocompletion, completionKeymap, acceptCompletion, StreamLanguage,
-  HighlightStyle, syntaxHighlighting, bracketMatching, stexMath, tags,
-} from "./vendor/latex-editor.mjs";
+import starterPreview from "./starter.json";
 
 const el = id => byId("tex-" + id);
 const workspace = el("workspace");
@@ -24,49 +20,102 @@ let pdfView;
 let pageIndex = 1;
 let compileJob;
 let errorOffset;
-import starterPreview from "./starter.json";
 const starter = subjects[0].items[0][1];
-const completions = commands.map(name => ({ label: "\\" + name, type: "function" }));
+// Allow editing immediately, even if the browser is offline or the editor chunk is still loading.
+const field = el("plain");
+field.value = starter;
+field.setSelectionRange(0, 0);
+let editor;
+let composing = false;
+let basicMode = false;
+field.addEventListener("compositionstart", () => { composing = true; });
+field.addEventListener("compositionend", () => { composing = false; });
+field.addEventListener("input", () => { invalidate(); position(); });
+for (const event of ["select", "click", "keyup"]) field.addEventListener(event, position);
+field.addEventListener("focus", async () => {
+  try {
+    const modules = await import("./vendor/latex-editor.mjs");
+    if (composing) {
+      await new Promise(resolve => field.addEventListener("compositionend", resolve, { once: true }));
+    }
+    enhance(modules);
+  } catch {
+    basicMode = true;
+    if (!documentMode && !el("bottom").hasAttribute("data-error")) message(editingHint());
+  }
+}, { once: true });
 
-const editor = new EditorView({
-  doc: starter,
-  parent: el("editor"),
-  extensions: [
-    EditorView.contentAttributes.of({
-      "aria-labelledby": "tex-label", "aria-multiline": "true", spellcheck: "false",
-      autocorrect: "off", autocapitalize: "off",
-    }),
-    StreamLanguage.define(stexMath),
-    syntaxHighlighting(HighlightStyle.define([
-      { tag: [tags.tagName, tags.keyword, tags.atom], color: "var(--tex-command)" },
-      { tag: tags.number, color: "var(--tex-number)" },
-      { tag: tags.bracket, color: "var(--tex-brace)" },
-      { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
-    ])),
-    history(), drawSelection(), lineNumbers(), highlightActiveLine(), bracketMatching(), EditorView.lineWrapping,
-    autocompletion({
-      defaultKeymap: false,
-      interactionDelay: 0,
-      override: [context => {
-        const word = context.matchBefore(/\\[a-zA-Z]*/);
-        if (!word) return null;
-        return { from: word.from, options: completions, validFor: /^\\[a-zA-Z]*$/ };
-      }],
-    }),
-    keymap.of([...completionKeymap, { key: "Tab", run: acceptCompletion }, ...historyKeymap, ...defaultKeymap]),
-    EditorView.updateListener.of(update => {
-      if (update.docChanged) invalidate();
-      if (update.docChanged || update.selectionSet) position();
-    }),
-  ],
-});
-function source() { return editor.state.doc.toString(); }
+function enhance({
+  EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, defaultKeymap, history,
+  historyKeymap, autocompletion, completionKeymap, acceptCompletion, StreamLanguage,
+  HighlightStyle, syntaxHighlighting, bracketMatching, stexMath, tags,
+}) {
+  const completions = commands.map(name => ({ label: "\\" + name, type: "function" }));
+
+  const focused = document.activeElement === field;
+  const { selectionStart, selectionEnd, selectionDirection, value, scrollTop } = field;
+  const selection = selectionDirection === "backward"
+    ? { anchor: selectionEnd, head: selectionStart }
+    : { anchor: selectionStart, head: selectionEnd };
+  editor = new EditorView({
+    doc: value,
+    selection,
+    parent: el("editor"),
+    extensions: [
+      EditorView.contentAttributes.of({
+        "aria-labelledby": "tex-label", "aria-multiline": "true", spellcheck: "false",
+        autocorrect: "off", autocapitalize: "off",
+      }),
+      StreamLanguage.define(stexMath),
+      syntaxHighlighting(HighlightStyle.define([
+        { tag: [tags.tagName, tags.keyword, tags.atom], color: "var(--tex-command)" },
+        { tag: tags.number, color: "var(--tex-number)" },
+        { tag: tags.bracket, color: "var(--tex-brace)" },
+        { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
+      ])),
+      history(), drawSelection(), lineNumbers(), highlightActiveLine(), bracketMatching(), EditorView.lineWrapping,
+      autocompletion({
+        defaultKeymap: false,
+        interactionDelay: 0,
+        override: [context => {
+          const word = context.matchBefore(/\\[a-zA-Z]*/);
+          if (!word) return null;
+          return { from: word.from, options: completions, validFor: /^\\[a-zA-Z]*$/ };
+        }],
+      }),
+      keymap.of([...completionKeymap, { key: "Tab", run: acceptCompletion }, ...historyKeymap, ...defaultKeymap]),
+      EditorView.updateListener.of(update => {
+        if (update.docChanged) invalidate();
+        if (update.docChanged || update.selectionSet) position();
+      }),
+    ],
+  });
+  field.remove();
+  editor.scrollDOM.scrollTop = scrollTop;
+  if (focused) editor.focus();
+  position();
+}
+
+function source() { return editor ? editor.state.doc.toString() : field.value; }
+function lineAt(offset) {
+  if (editor) return editor.state.doc.lineAt(offset);
+  const before = field.value.slice(0, offset);
+  return { number: before.split("\n").length, from: before.lastIndexOf("\n") + 1 };
+}
 function position() {
-  const head = editor.state.selection.main.head;
-  const line = editor.state.doc.lineAt(head);
+  const head = editor ? editor.state.selection.main.head : field.selectionEnd;
+  const line = lineAt(head);
   el("position").textContent = `行 ${line.number} · 列 ${head - line.from + 1}`;
 }
 function insert(text, replace = false) {
+  if (!editor) {
+    if (replace) field.value = text;
+    else field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+    field.focus();
+    invalidate();
+    position();
+    return;
+  }
   const range = editor.state.selection.main;
   const from = replace ? 0 : range.from;
   const to = replace ? editor.state.doc.length : range.to;
@@ -83,13 +132,19 @@ function fail(error, offset) {
   if (reason.includes("Undefined control sequence")) reason = reason.replace("Undefined control sequence", "无法识别命令");
   if (reason === "Missing close brace") reason = "缺少右花括号 }";
   if (Number.isFinite(offset)) {
-    errorOffset = Math.max(0, Math.min(editor.state.doc.length, offset));
-    const line = editor.state.doc.lineAt(errorOffset);
+    errorOffset = Math.max(0, Math.min(source().length, offset));
+    const line = lineAt(errorOffset);
     message(`第 ${line.number} 行，第 ${errorOffset - line.from + 1} 列附近 · ${reason}`, true);
     el("locate").hidden = false;
   } else message(reason, true);
 }
 el("locate").onclick = () => {
+  if (!editor) {
+    field.setSelectionRange(errorOffset, errorOffset);
+    field.focus();
+    position();
+    return;
+  }
   editor.dispatch({ selection: { anchor: errorOffset }, scrollIntoView: true });
   editor.focus();
 };
@@ -113,6 +168,11 @@ function unwrap(text) {
   return { body: text, offset: 0 };
 }
 
+function editingHint() {
+  if (basicMode) return "高级编辑器暂不可用，可继续编辑和预览。";
+  return "输入命令时按 Tab 补全，选择模板会替换源码。";
+}
+
 function invalidate() {
   revision++;
   clearTimeout(timer);
@@ -131,13 +191,14 @@ function invalidate() {
   el("compile").disabled = empty;
   el("copy").disabled = el("save").disabled = empty;
   setExportState(false);
-  message(documentMode ? "首次编译需加载约 12.5 MB 引擎和宏包，暂不支持中文文档。" : "输入命令时按 Tab 补全，选择模板会替换源码。");
+  message(documentMode ? "首次编译需加载约 12.5 MB 引擎和宏包，暂不支持中文文档。" : editingHint());
   if (documentMode) return prompt("点击「编译 PDF」预览文档");
   if (!output.firstChild) prompt("正在加载公式预览…");
   if (empty) return prompt("在源码区输入公式或选择学科模板");
   if (/\\(?:documentclass|begin\s*\{document\})/.test(source())) {
     return prompt("这是完整文档，请切换到「文档编译」");
   }
+  if (display && source() === starterPreview.source) return preview();
   timer = setTimeout(preview, 220);
 }
 
@@ -329,7 +390,11 @@ async function compile() {
     if (job.signal.aborted) return;
     prompt(currentPDF ? "请下载 PDF 查看结果" : "未能生成 PDF，请查看下方提示");
     const line = /\\documentclass\b/.test(source()) && Number(/(?:l\.|第\s*)(\d+)/.exec(error.message)?.[1]);
-    fail(error, line > 0 && line <= editor.state.doc.lines ? editor.state.doc.line(line).from : undefined);
+    const lines = source().split("\n");
+    const offset = line > 0 && line <= lines.length
+      ? lines.slice(0, line - 1).reduce((total, text) => total + text.length + 1, 0)
+      : undefined;
+    fail(error, offset);
   } finally {
     if (compileJob === job) {
       compileJob = null;
@@ -343,7 +408,7 @@ function expand(on) {
   workspace.classList.toggle("expanded", on);
   pressed("focus", on);
   el("focus").querySelector("span").textContent = on ? "退出全屏" : "全屏";
-  editor.requestMeasure();
+  editor?.requestMeasure();
 }
 el("focus").onclick = () => expand(!workspace.classList.contains("expanded"));
 document.addEventListener("keydown", e => {
