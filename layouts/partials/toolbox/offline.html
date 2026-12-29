@@ -1,0 +1,17 @@
+<details id="offline-note">
+  <summary>离线工具与安装</summary>
+  <p>可从浏览器菜单安装工具箱。已缓存的页面可以离线打开，首次使用某些功能仍需联网加载组件。</p>
+  <div class="actions">
+    <button type="button" class="button primary" id="install-app" hidden>安装工具箱</button>
+    <button type="button" class="button outline" id="cache-refresh">查看缓存占用</button>
+    <button type="button" class="button outline" id="cache-clear" hidden>清除离线缓存</button>
+  </div>
+  <p role="status" id="cache-status"></p>
+  <div class="tool-tabs" id="cache-links"></div>
+</details>
+<style>
+  #offline-note { margin-top:1rem; color:var(--muted); font-size:.93rem }
+  #offline-note summary { width:fit-content; cursor:pointer; padding-block:.55rem; font-weight:650; color:var(--deep) }
+  #cache-links:not(:empty) { display:flex; flex-wrap:wrap; margin-top:.7rem }
+</style>
+<script>{{ (resources.Get "js/toolbox-cache.js" | minify).Content | safeJS }}</script>

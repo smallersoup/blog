@@ -41,7 +41,13 @@ self.addEventListener("message", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(version);
-      for (const url of event.data.filter(eligible).slice(0, 30)) {
+      const urls = new Set(
+        event.data
+          .filter(eligible)
+          .map((url) => new URL(url, location.origin).href),
+      );
+      const queue = [...urls].slice(0, 30);
+      async function warmup(url) {
         try {
           if (!(await cache.match(url)))
             await store(cache, url, await fetch(url, { cache: "force-cache" }));
@@ -49,6 +55,12 @@ self.addEventListener("message", (event) => {
           /* optional first-load warmup */
         }
       }
+      // A slow document must not block caching the stylesheet and editor.
+      await Promise.all(
+        Array.from({ length: Math.min(4, queue.length) }, async () => {
+          while (queue.length) await warmup(queue.shift());
+        }),
+      );
     })(),
   );
 });

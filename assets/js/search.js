@@ -86,6 +86,7 @@
 
   function renderResults() {
     clearTimeout(timer);
+    timer = null;
     const term = input.value.trim();
     output.replaceChildren();
     if (!term) return;
@@ -134,6 +135,7 @@
   function openSearch() {
     if (visible) return;
     visible = true;
+    outcomeSent = false;
     previouslyFocused = document.activeElement;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -142,8 +144,25 @@
     if (!fuse) loadIndex();
   }
 
+  // Report only a resolved outcome, never the input, title or destination.
+  let outcomeSent = false;
+  function finishSearch(opened) {
+    if (!visible || outcomeSent || !input.value.trim() || !fuse) return;
+    const matched = !!output.querySelector("a");
+    if (!matched && (!full || timer)) return;
+    outcomeSent = true;
+    try {
+      const name = opened ? "site-search-open" : matched ? "site-search-dismiss" : "site-search-empty";
+      window.umami?.track(name)?.catch?.(() => {});
+    } catch { /* Analytics must not interfere with navigation. */ }
+  }
+  output.addEventListener("click", event => {
+    if (event.target.closest("a")) finishSearch(true);
+  });
+
   function closeSearch() {
     if (!visible) return;
+    finishSearch(false);
     visible = false;
     clearTimeout(timer);
     document.body.style.overflow = previousOverflow;

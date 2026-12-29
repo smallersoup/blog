@@ -1,0 +1,39 @@
+# 站点巡检与性能监控
+
+各工作流均可在 GitHub Actions 手动运行。周检只生成报告。每日性能检测仅更新 gh-pages 分支的性能历史。
+
+| 工作流 | 北京时间 | 检查内容 |
+|---|---|---|
+| Daily Lighthouse | 每天 05:17 及主站发布成功后 | 6 页双端性能检测、汇总和看板历史更新 |
+| Weekly site audit | 每周一 10:25 | 构建、SEO、内链、线上工具目录和详情页、看板 noindex、PWA 文件、Lighthouse、文章链接 |
+| Check published article images | 每周一 11:17 | 构建后文章中默认图片与响应式候选图能否解码，以及宽高属性是否有效 |
+
+检查失败会使对应的 GitHub Actions 运行标红。通知由仓库及账号的 GitHub Actions 通知设置决定，不会向外部服务发消息。周检附件保留 30 天，每日检测汇总附件保留 7 天。构建失败时可能没有可保存的附件，请查看出错步骤的日志。
+
+## 结果解读
+
+- `weekly-audit` 的 `live.md` 使用本次 Hugo 产物作为中英文工具目录的基准，核对线上各页标识和 canonical 地址。读取线上 HTML 引用的同站脚本、样式、PWA 清单和服务工作线程，检查响应。不会自动运行工具或发送统计事件。站点发布中可能出现短暂的目录差异。
+- `performance.md` 汇总每个页面的一次 Lighthouse 移动端模拟。未生成有效测量报告会导致检查失败，单次低分不触发失败。上传的 `lh-*.json` 可用于跨周比较。Lighthouse 的 TBT 无法替代真实访问中的 INP。
+- `article-image-check` 按图片列出引用文章。本地资源从 Hugo 发布目录读取，外部资源通过 HTTP 读取。这个检查不能判断已部署 CDN 节点是否仍缓存旧图。
+- `links.md` 包含文章中的链接问题。遇到第三方限流等暂时性故障，请先检查目标链接，必要时重跑。
+
+## 本地复验
+
+可在已安装 Hugo 和 Python 3.12 的环境执行下列命令。线上验收需要能够访问 kubeinfo.cn。若在本地启动临时 HTTP 服务，可为最后一条命令增加 `--base http://127.0.0.1:端口`。
+
+```sh
+python3 -m pip install requests lxml pillow
+hugo --minify
+python3 scripts/check-adsense-pages.py public
+python3 scripts/check-article-images.py public --report /tmp/article-image-check.md
+python3 scripts/check-live-site.py public --report /tmp/live.md
+```
+
+## 网站性能
+
+打开[网站性能](https://kubeinfo.cn/toolbox-stats/?tab=performance)可按日期和页面查看。沿用独立公开看板和 noindex，不加入全站导航。
+
+- 实际访问体验使用本地打包的 web-vitals 5.1.0，通过原有 Umami 发送 LCP、INP、CLS、FCP、TTFB 的分级事件。每个指标按页面生命周期的第一次有效报告计数，往返缓存恢复会重新测量。只显示各等级次数和良好占比，无法推算精确耗时或第 75 百分位。未发生交互、浏览器不支持、拦截统计或提前离开均可能没有对应样本。自动化访问与其他访问使用相同逻辑。
+- Lighthouse 12.8.2 在生产域名测量博客首页、工具箱、JSON、LaTeX、Pod Pending 和 Service Endpoints。页面按主要内容加载耗时从慢到快排列。选择页面可查看评分趋势、请求数、传输体积和建议。与所选时间范围内上一次检测相比，评分下降至少 10 分或传输量同时增长至少 20% 和 30 KiB 时，在该页面详情提示复测。单次低分不阻止发布。
+- 主分支提供首次线上测量的汇总。每次发布把它与 gh-pages 上的历史合并。每天与发布成功后再次测量，只更新 gh-pages 的 `toolbox-stats/performance.json`。两处写入共用并发锁，按北京时间保留 90 个自然日，每页每端每天取最新一次成功结果。发布后的检测先核对 `release.txt`。部分采集失败会保留已有数据并将任务标红，全部失败不写入。原始报告只在采集任务的临时目录中。
+- 修改监控范围或建议用语时应同步兼容历史记录的校验规则。复验归档逻辑可运行 `python3 -B -m unittest discover -s scripts/performance`。单独重测线上页面可用 `python3 scripts/performance/measure.py --page /tools/ --device mobile --reports /tmp/lighthouse --output /tmp/performance.json`。

@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import re
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,15 +15,33 @@ import requests
 
 def article_images(public):
     images = defaultdict(set)
+    sources = set()
+    missing_dimensions = defaultdict(set)
+    references = 0
     for page in sorted(public.rglob("index.html")):
         article = "/" + page.parent.relative_to(public).as_posix() + "/"
         if "/posts/" not in article:
             continue
-        for src in html.parse(str(page)).xpath(
-            '//*[contains(concat(" ",normalize-space(@class)," ")," article-content ")]//img/@src'
+
+        def address(src):
+            return urljoin(article, src) if not src.startswith("//") else "https:" + src
+
+        for node in html.parse(str(page)).xpath(
+            '//*[contains(concat(" ",normalize-space(@class)," ")," article-content ")]'
+            '//*[self::img or (self::source and parent::picture)]'
         ):
-            images[urljoin(article, src) if not src.startswith("//") else "https:" + src].add(article)
-    return images
+            if node.tag == "img":
+                src = address(node.get("src", ""))
+                sources.add(src)
+                images[src].add(article)
+                references += 1
+                if not all(re.fullmatch(r"[1-9]\d*", node.get(k, "")) for k in ("width", "height")):
+                    missing_dimensions[src].add(article)
+            # Hugo emits width or pixel density descriptors after each candidate.
+            for candidate in re.split(r",\s+|(?<=[\dxw]),(?=/)", node.get("srcset", "").strip()):
+                if candidate:
+                    images[address(candidate.split()[0])].add(article)
+    return images, sources, references, missing_dimensions
 
 
 def validate(url, public):
@@ -33,16 +52,20 @@ def validate(url, public):
             response.raise_for_status()
             raw = response.content
         else:
-            raw = (public / unquote(parts.path).lstrip("/")).read_bytes()
+            path = (public / unquote(parts.path).lstrip("/")).resolve()
+            if not path.is_relative_to(public.resolve()):
+                raise ValueError("image path outside public directory")
+            raw = path.read_bytes()
         if raw.lstrip().startswith((b"<svg", b"<?xml")):
             from lxml import etree
-            if etree.QName(etree.fromstring(raw)).localname != "svg":
+            parser = etree.XMLParser(resolve_entities=False, no_network=True)
+            if etree.QName(etree.fromstring(raw, parser)).localname != "svg":
                 raise ValueError("unexpected XML document")
         else:
             with Image.open(io.BytesIO(raw)) as image:
                 image.load()
         return None
-    except (OSError, ValueError, requests.RequestException, SyntaxError) as error:
+    except (OSError, ValueError, requests.RequestException, SyntaxError, Image.DecompressionBombError) as error:
         return str(error)
 
 
@@ -51,22 +74,31 @@ def main():
     parser.add_argument("public", type=Path)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    images = article_images(args.public)
+    images, sources, references, missing = article_images(args.public)
     if not images:
         parser.error("no published article images found")
-    lines = ["# 已发布文章图片检查", ""]
+    details = []
     failures = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
         for url, error in zip(images, pool.map(lambda url: validate(url, args.public), images)):
             if error:
                 failures += 1
-                lines.extend([f"- <{url}> — {error}"] + [
+                details.extend([f"- <{url}> — {error}"] + [
                     f"  - [{article}](https://kubeinfo.cn{article})" for article in sorted(images[url])
                 ])
-    lines.append(f"\n检查 {len(images)} 个不同地址，失败 {failures} 个。")
+    lines = ["# 已发布文章图片检查", "",
+             f"{references} 处图片引用涉及 {len(sources)} 个默认地址及 {len(images) - len(sources)} 个额外响应式地址。",
+             f"检查 {len(images)} 个不同地址，解码或读取失败 {failures} 个，缺少有效宽高的默认地址 {len(missing)} 个。"]
+    print("\n".join(lines))
+    if details:
+        lines.extend(["", "## 无法读取或解码", "", *details])
+    if missing:
+        lines.extend(["", "## 尺寸缺失", ""])
+        for url, articles in missing.items():
+            lines.append(f"- <{url}>")
+            lines.extend(f"  - [{article}](https://kubeinfo.cn{article})" for article in sorted(articles))
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(lines[-1])
-    return bool(failures)
+    return bool(failures or missing)
 
 
 if __name__ == "__main__":

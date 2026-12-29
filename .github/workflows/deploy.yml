@@ -8,6 +8,9 @@ on:
 
 jobs:
   deploy:
+    concurrency:
+      group: kubeinfo-gh-pages
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +69,18 @@ jobs:
       - name: Clean
         run: |
           rm -rf public/jstc/.git*
+
+      - name: Preserve the latest 90 days of Lighthouse results
+        run: |
+          python3 -B -m unittest discover -s scripts/performance
+          history=toolbox-stats/performance.json
+          if git cat-file -e "origin/gh-pages:$history" 2>/dev/null; then
+            git show "origin/gh-pages:$history" > "$RUNNER_TEMP/previous.json"
+          else
+            git rev-parse --verify origin/gh-pages
+          fi
+          python3 scripts/performance/merge.py "$RUNNER_TEMP/previous.json" "static/$history" "public/$history"
+          printf '%s\n' "$GITHUB_SHA" > public/toolbox-stats/release.txt
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

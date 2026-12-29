@@ -104,22 +104,30 @@ async function offlineOrigin(page, baseURL, path) {
   return { origin, stop };
 }
 async function waitUntilCached(page) {
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const urls = [
-          location.href,
-          ...Array.from(
-            document.querySelectorAll("script[src],link[rel=stylesheet]"),
-            (el) => el.src || el.href,
-          ),
-        ];
-        return (await Promise.all(urls.map((url) => caches.match(url)))).every(
-          Boolean,
-        );
-      }),
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const urls = [
+            location.href,
+            ...Array.from(
+              document.querySelectorAll("script[src],link[rel=stylesheet]"),
+              (el) => el.src || el.href,
+            ),
+          ];
+          const cache = await caches.open("kubeinfo-tools-1");
+          const stored = new Set(
+            (await cache.keys()).map((request) => request.url),
+          );
+          return urls.filter((url) => !stored.has(url));
+        }),
+      {
+        timeout: 12000,
+        message: "Tool page or its CSS and JS missing from the offline cache",
+      },
     )
-    .toBe(true);
+    .toEqual([]);
 }
 test("visited tools work offline", async ({ page, baseURL }) => {
   const { origin, stop } = await offlineOrigin(page, baseURL, "");
@@ -154,7 +162,9 @@ test("first visit can be reopened offline without caching query strings", async 
 }) => {
   const { origin, stop } = await offlineOrigin(page, baseURL, "chmod/");
   await waitUntilCached(page);
-  await page.evaluate(() => fetch("/tools/json/?private-test=1"));
+  await page.evaluate(async () =>
+    (await fetch("/tools/json/?private-test=1")).text(),
+  );
   expect(
     await page.evaluate(
       async () => !!(await caches.match("/tools/json/?private-test=1")),
@@ -166,4 +176,39 @@ test("first visit can be reopened offline without caching query strings", async 
   await expect(page.locator("#result")).toHaveValue(/chmod 644/);
   await page.goto(origin + "/tools/uuid/");
   await expect(page.locator("h1")).toHaveText("此工具尚未缓存");
+});
+
+test("offline manager lists visited pages and clears only toolbox assets", async ({
+  page,
+}) => {
+  await page.goto("chmod/");
+  await waitUntilCached(page);
+  await page.goto("./");
+  await waitUntilCached(page);
+  await page.evaluate(async () => {
+    const cache = await caches.open("other-site-cache");
+    await cache.put("/example/", new Response("example"));
+  });
+  await page.click('[data-favorite="chmod"]');
+  await page.click("#offline-note summary");
+  await expect(
+    page.locator('#cache-links a[href$="/tools/chmod/"]'),
+  ).toHaveCount(1);
+  await page.click("#cache-refresh");
+  await expect(page.locator("#cache-status")).toContainText("MiB");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.click("#cache-clear");
+  await expect(page.locator("#cache-status")).toContainText("MiB");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.click("#cache-clear");
+  await expect(page.locator("#cache-status")).toContainText("暂无离线缓存");
+  expect(
+    await page.evaluate(async () => await caches.has("other-site-cache")),
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => localStorage.getItem("toolbox.favorites")),
+  ).toContain("chmod");
+  expect(
+    await page.evaluate(() => localStorage.getItem("toolbox.recent")),
+  ).toContain("chmod");
 });

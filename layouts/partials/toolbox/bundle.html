@@ -1,6 +1,6 @@
 {{- $external := slice "./markdown-math.js" "./latex-compile.js" -}}
 {{- range readDir "static/tools/vendor" -}}
-  {{- if and (strings.HasSuffix .Name ".mjs") (not (in (slice "latex-editor.mjs" "compare.mjs") .Name)) -}}
+  {{- if and (strings.HasSuffix .Name ".mjs") (ne .Name "compare.mjs") -}}
     {{- $external = $external | append (printf "./vendor/%s" .Name) -}}
   {{- end -}}
 {{- end -}}

@@ -8,6 +8,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,9 +22,24 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install lxml pillow requests
-      - run: python scripts/check-article-images.py public --report article-image-check.md
+      - name: Decode original and responsive article images
+        id: images
+        run: python scripts/check-article-images.py public --report article-image-check.md
+      - name: Publish image summary
+        if: always()
+        run: |
+          {
+            echo '图片检查状态 ${{ steps.images.outcome }}'
+            echo
+            if test -s article-image-check.md; then
+              head -n 25 article-image-check.md
+              echo
+              echo '完整结果及引用文章见 article-image-check 附件。'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: article-image-check
+          retention-days: 30
           path: article-image-check.md

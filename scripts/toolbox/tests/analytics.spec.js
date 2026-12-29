@@ -31,6 +31,8 @@ test("tool events contain only a fixed tool ID, even with private inputs", async
   await expect(script).toHaveAttribute("data-exclude-search", "true");
   await expect(script).toHaveAttribute("data-exclude-hash", "true");
   await page.click("#find-tool");
+  await page.locator("#choice-menu input").fill("tpys");
+  await expect(page.locator("#choice-list [role=option]").first()).toHaveText("图片压缩");
   await page.locator("#choice-menu input").fill("private query");
   await page.locator("#choice-menu input").fill("second query");
   await page.keyboard.press("Escape");
@@ -41,11 +43,30 @@ test("tool events contain only a fixed tool ID, even with private inputs", async
   await page.click("#utility button.primary");
   await page.click("#utility-copy");
   await page.click("#utility-save");
-  expect(await page.evaluate(() => window.events)).toEqual(
-    ["tool-search", "tool-convert", "tool-copy", "tool-download"].map(name => [name, { tool: "json" }])
+  expect(await page.evaluate(() => window.events.filter(([name]) => !name.startsWith("vital-")))).toEqual(
+    ["tool-search", "tool-search-empty", "tool-convert", "tool-copy", "tool-download"].map(name => [name, { tool: "json" }])
   );
   expect(remote).toEqual(["https://analytics.umami.is/script.js"]);
   await page.evaluate(() => { window.umami.track = () => { throw new Error("blocked"); }; });
   await page.click("#utility button.primary");
   await expect(page.locator("#utility-status")).toHaveText("处理完成。");
+});
+
+test("English catalog records search outcomes once and omits input",async({page})=>{
+  await page.goto('/en/tools/');
+  await page.evaluate(()=>{
+    window.outcomes=[];
+    window.trackToolEvent=(...args)=>window.outcomes.push(args);
+    document.querySelector('.catalog').addEventListener('click',e=>e.preventDefault());
+  });
+  const input=page.locator('#english-search');
+  await input.fill('private-text-1432');
+  await input.press('Enter');
+  await input.fill('permission');
+  await page.locator('.tool-card:visible').click();
+  await input.fill('YAML');
+  await input.press('Escape');
+  expect(await page.evaluate(()=>window.outcomes)).toEqual(
+    ['tool-search','tool-search-empty','tool-search','tool-search-open','tool-search','tool-search-dismiss'].map(name=>[name])
+  );
 });

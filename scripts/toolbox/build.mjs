@@ -4,6 +4,13 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const buildRoot = fileURLToPath(new URL(".", import.meta.url));
+// Hugo bundles this local ES module for both articles and tools, without npm in CI.
+for (const [source, target] of [
+  ["dist/web-vitals.js", "../../assets/js/web-vitals.js"],
+  ["LICENSE", "../../static/js/web-vitals.LICENSE.txt"],
+]) {
+  await copyFile(resolve(buildRoot, "node_modules/web-vitals", source), resolve(buildRoot, target));
+}
 const outdir = resolve(buildRoot, "../../static/tools/vendor");
 const entryDir = resolve(buildRoot, "vendor-entries");
 const entryPoints = (await readdir(entryDir)).filter((name) => name.endsWith(".mjs")).sort()

@@ -336,15 +336,4 @@ function mount() {
         }[key] || "txt"),
     );
 }
-if (byId("bench")) mount();
-else
-  byId("english-search").oninput = (e) => {
-    let count = 0;
-    for (const card of document.querySelectorAll(".card-wrap")) {
-      card.hidden = !card.textContent
-        .toLowerCase()
-        .includes(e.target.value.trim().toLowerCase());
-      if (!card.hidden) count++;
-    }
-    byId("empty").hidden = !!count;
-  };
+mount();

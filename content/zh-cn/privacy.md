@@ -6,7 +6,7 @@ noAds: true
 noTracking: true
 ---
 
-更新日期为 2026 年 12 月 18 日。
+更新日期为 2026 年 12 月 30 日。
 
 本政策适用于小碗汤维护的 kubeinfo.cn 技术博客。隐私问题可通过[联系与勘误](/contact/)页面列出的渠道反馈。
 
@@ -14,7 +14,9 @@ noTracking: true
 
 本站通过 GitHub Pages 托管，并使用 Cloudflare 提供网络服务。浏览器请求页面、图片、字体或脚本时，相关服务方会接收处理请求所需的信息，包括 IP 地址、请求时间、页面地址、浏览器信息和必要的网络日志。具体处理方式请参阅 [GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)和 [Cloudflare 隐私政策](https://www.cloudflare.com/privacypolicy/)。
 
-本站使用浏览器本地存储保存外观偏好、收藏的工具和最近使用的 12 个工具。浏览器设置中可以清除此类数据。
+本站使用浏览器本地存储保存外观偏好、收藏的工具和最近使用的 12 个工具。本站还会在本机保存最近 20 篇未读完文章的阅读位置，超过 30 天的记录不再用于续读。浏览器设置中可以清除此类数据。
+
+中文工具箱会在浏览器中缓存已访问的工具页和已加载的静态组件。你可以在工具箱首页展开「离线工具与安装」，查看或清除这部分缓存。清除离线缓存会保留收藏和最近使用记录。
 
 ## Google 广告和 Cookie
 
@@ -35,6 +37,10 @@ noTracking: true
 相关政策见 [Google 隐私政策](https://policies.google.com/privacy)、[Microsoft 隐私声明](https://privacy.microsoft.com/privacystatement)、[百度隐私政策](https://privacy.baidu.com/policy)和 [Umami 隐私政策](https://umami.is/privacy)。
 
 在线工具箱使用 Umami 统计页面访问和工具操作。搜索、收藏、转换、复制和下载事件只附带工具标识，不发送搜索词、输入内容、文件名、文件内容或处理结果。工具箱的统计地址排除查询参数和片段标识。
+
+文章和搜索功能通过 Umami 记录滚动到正文末尾及搜索结果的汇总事件，例如打开结果、无匹配或关闭。事件不包含阅读位置、搜索词或搜索框输入。
+
+在启用 Umami 的页面上，支持相应指标的浏览器会测量加载速度、布局稳定性和交互响应速度。Web Vitals 事件名只包含指标名称与等级（良好、需改进或较差）。事件沿用 Umami 的页面统计信息，排除网址查询参数和片段，不附带具体耗时、页面元素、输入内容或额外的用户标识。汇总结果可在公开数据看板查看。
 
 本隐私政策、关于本站和联系页面不加载本站配置的广告及统计跟踪脚本。
 

@@ -51,8 +51,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return loadingSearch;
   }
 
-  function closeMenu(restoreFocus = true) {
+  function closeMenu(restoreFocus = true, opened = false) {
     if (!trigger) return;
+    // One final outcome per search dialog. Ignore empty and incomplete searches.
+    if (source === destinations && searchTracked && search.value.trim()) {
+      if (opened) window.trackToolEvent?.("tool-search-open");
+      else if (rankOptions) window.trackToolEvent?.(active ? "tool-search-dismiss" : "tool-search-empty");
+    }
     menu.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     if (restoreFocus) trigger.focus({ preventScroll: true });
@@ -154,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function choose(row) {
     if (!row) return;
     const option = source.options[row.dataset.index];
-    closeMenu();
+    closeMenu(true, true);
     if (source === destinations) {
       location.assign(option.dataset.url);
     } else if (!option.selected) {
@@ -201,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   findTool.hidden = false;
   connect(findTool, destinations, "工具");
   if (heroSearch) {
-    heroSearch.hidden = false;
+    heroSearch.disabled = false;
     connect(heroSearch, destinations, "工具");
   }
   search.addEventListener("input", () => {

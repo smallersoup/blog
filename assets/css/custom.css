@@ -247,20 +247,6 @@ section a {
   overflow-y: hidden;
 }
 
-/* 顶部阅读进度条 */
-.top-scroll-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  display: none;
-  width: 0;
-  height: 3px;
-  background: rgba(var(--color-primary-600), 1);
-  .dark & {
-    background: rgba(var(--color-primary-400), 1);
-  }
-}
 
 
 

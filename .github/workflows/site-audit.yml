@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,24 +17,66 @@ jobs:
         with:
           hugo-version: '0.165.0'
           extended: true
-      - run: hugo --minify && python3 scripts/check-adsense-pages.py public
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Measure production pages
+      - name: Build site
+        id: build
+        run: hugo --minify
+      - name: Check SEO, internal links and AdSense
+        id: seo
+        shell: bash
+        run: python3 scripts/check-adsense-pages.py public 2>&1 | tee seo.log
+      - name: Check deployed tools, dashboard and PWA
+        id: live
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
+          python -m pip install lxml requests
+          python scripts/check-live-site.py public --report live.md
+      - name: Measure production pages
+        id: lighthouse
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          failed=0
           for page in tools/ tools/latex/ posts/pod-pending/; do
-            npx --yes lighthouse@12 "https://kubeinfo.cn/$page" --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lh-${page//\//-}.json"
+            npx --yes lighthouse@12 "https://kubeinfo.cn/$page" --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lh-${page//\//-}.json" || failed=1
           done
-      - uses: lycheeverse/lychee-action@v2
+          python scripts/summarize-lighthouse.py
+          exit "$failed"
+      - name: Check published article links
+        id: links
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: lycheeverse/lychee-action@v2
         with:
-          args: --root-dir "$GITHUB_WORKSPACE/public" --exclude-all-private --max-concurrency 4 --timeout 15 --no-progress 'public/posts/**/index.html'
+          args: --root-dir "${{ github.workspace }}/public" --exclude-all-private --max-concurrency 4 --timeout 15 --no-progress 'public/posts/**/index.html'
           output: links.md
           fail: true
+      - name: Publish audit summary
+        if: always()
+        run: |
+          {
+            echo '## 每周站点巡检'
+            echo
+            echo '| 构建 | SEO 与内链 | 线上验收 | Lighthouse | 文章链接 |'
+            echo '|---|---|---|---|---|'
+            echo '| ${{ steps.build.outcome }} | ${{ steps.seo.outcome }} | ${{ steps.live.outcome }} | ${{ steps.lighthouse.outcome }} | ${{ steps.links.outcome }} |'
+            echo
+            for report in live.md performance.md; do
+              if test -s "$report"; then head -n 25 "$report"; echo; fi
+            done
+            echo '完整检查结果见 weekly-audit 附件。'
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: weekly-audit
+          retention-days: 30
           path: |
+            seo.log
+            live.md
+            performance.md
             lh-*.json
             links.md

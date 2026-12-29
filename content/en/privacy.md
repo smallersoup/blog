@@ -6,13 +6,15 @@ noAds: true
 noTracking: true
 ---
 
-Updated on December 18, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
+Updated on December 30, 2026. This policy applies to kubeinfo.cn, maintained by 小碗汤. Use the [contact page](/en/contact/) for privacy questions.
 
 ## Website delivery and local storage
 
 The site is hosted on GitHub Pages and uses Cloudflare network services. Requests for pages and resources expose information needed to deliver them, such as IP address, request time, URL and browser information. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
 
-The site uses browser local storage for the appearance preference, favorite tools and up to 12 recently used tools. You can clear this data in your browser settings.
+The site uses browser local storage for the appearance preference, favorite tools and up to 12 recently used tools. It also stores reading positions for up to 20 unfinished articles on this device. Positions older than 30 days are ignored. You can clear this data in your browser settings.
+
+The Chinese toolbox caches visited tool pages and loaded assets for offline use. You can inspect and clear those files on its home page without removing your favorites or recent tools.
 
 ## Google advertising
 
@@ -29,6 +31,10 @@ The site configures Google Analytics, Microsoft Clarity, Baidu Analytics, Umami 
 Collection and retention depend on each service and its configuration. See [Google's privacy policy](https://policies.google.com/privacy), [Microsoft's privacy statement](https://privacy.microsoft.com/privacystatement), [Baidu's privacy policy](https://privacy.baidu.com/policy) and [Umami's privacy policy](https://umami.is/privacy).
 
 The toolbox uses Umami to count page views, searches, favorites, conversions, copies and download requests. Custom events include only the tool identifier. They exclude search terms, inputs, filenames, file contents and results. Toolbox analytics omit URL queries and fragments.
+
+Umami also counts visits that reach the end of an article and search outcomes such as opening a result, finding no matches or dismissing the panel. These events omit scroll positions and search terms.
+
+On pages with Umami, supported browsers measure loading speed, visual stability and responsiveness. Each Web Vitals event name contains only the metric and its rating (good, needs improvement or poor). These events use the existing Umami page context with URL queries and fragments removed. They include no exact timings, page elements, form inputs or additional user identifiers. The public dashboard displays aggregate results.
 
 The privacy, about and contact pages do not load the site's configured advertising or analytics tracking scripts.
 

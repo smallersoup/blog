@@ -93,3 +93,28 @@ test('body shards wait for a search term',async({page})=>{
   await expect(page.locator('#search-results')).toContainText('NAT');
   expect(requests.length).toBe(6);
 });
+
+test("blog search records only one outcome per completed dialog and no terms", async ({page})=>{
+  await page.goto("/");
+  await page.evaluate(()=>{
+    window.results=[];
+    window.umami={track:(...args)=>window.results.push(args)};
+    document.getElementById("search-results").addEventListener("click",event=>event.preventDefault());
+  });
+  const input=page.locator("#search-query");
+  const match=page.locator('#search-results a[href="/tools/json/"]');
+  await page.keyboard.press("/");
+  await input.fill("json");
+  await expect(match).toBeVisible();
+  await match.click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("/");
+  await input.fill("ifcfg-eno16777736");
+  await expect(page.locator("#search-results")).toContainText("NAT");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("/");
+  await input.fill("private-text-8f52ed84");
+  await expect(page.locator("#search-results")).toContainText("没有匹配");
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(()=>window.results)).toEqual([["site-search-open"],["site-search-dismiss"],["site-search-empty"]]);
+});

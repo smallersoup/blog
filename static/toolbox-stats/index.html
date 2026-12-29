@@ -85,23 +85,175 @@ nav{display:flex;gap:6px;margin:16px 0}nav button{flex:1;padding:10px 2px;backgr
 strong{font-size:clamp(18px,4vw,26px);overflow-wrap:anywhere}
 .trigger span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:600px){header,form{max-width:100%}form{grid-template-columns:minmax(0,1fr) auto}}
+[hidden]{display:none!important}
+#totals{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#totals section{padding:14px;min-width:0}
+#totals small{font-variant-numeric:tabular-nums}
+#totals strong{margin:5px 0}
+#totals [data-change=up]{color:var(--accent)}
+#totals [data-change=down]{color:#a24b27}
+@media(prefers-color-scheme:dark){#totals [data-change=down]{color:#ffc493}}
+@media(max-width:960px){#totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#totals{grid-template-columns:repeat(2,minmax(0,1fr))}#totals section{padding:12px}}
+form{justify-content:flex-start;flex-wrap:wrap}
+#tool + .picker{flex:1}
+#period + .picker,#comparison + .picker{width:130px}
+#range{margin-top:10px}
+#range input{padding:6px;border:1px solid var(--line);border-radius:8px}
+#chart .heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading h2{margin:0}
+#series{width:auto;padding:5px 10px;font-size:14px}
+#point{display:block;min-height:1.6em;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#plot{overflow-x:auto}
+#trend{gap:2px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 35px,var(--hover) 35px 36px)}
+.bar{display:flex;gap:1px;align-items:flex-end;justify-content:center;height:100%;min-width:6px;max-width:100%;background:transparent;border-radius:0}
+.bar:hover,.bar:focus-visible{background:var(--hover);outline-offset:-2px}
+.bar i,.legend::before{display:inline-block;background:#248465;border-radius:3px 3px 0 0}
+.bar i{flex:1;max-width:22px;pointer-events:none}
+.legend::before{content:"";margin-right:5px;width:9px;height:9px;border-radius:2px}
+.bar i+ i,.legend.prior::before{background:#97a8c3}
+@media(prefers-color-scheme:dark){.bar i:first-child,.legend.now::before{background:#5fcfa5}}
+.legend{margin-right:12px}
+#dates{border:0}
+#search-metrics{grid-column:1/-1}
+#search-metrics>div{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#search-metrics h3{font-size:15px;margin:0 0 6px}
+#report .row{font-variant-numeric:tabular-nums}
+.row a{text-underline-offset:3px}
+.row b{font-weight:600}
+.grid h2 small{font-weight:400}
+#status{font-size:14px;text-wrap:pretty}
+footer a{color:var(--accent)}
+#review .row{align-items:start;flex-direction:column;gap:2px}
+#review .row b{font-size:13px;font-weight:400}
+#search-metrics>div:has(>div:only-child){grid-template-columns:1fr}
+#report section>p{font-size:13px;margin-top:8px}
+@media(max-width:600px){
+  #period + .picker,#comparison + .picker{width:100%}
+  form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
+  .trigger,form button{padding-inline:9px}
+  .popover{min-width:120px}
+  #range{display:flex;gap:4px;justify-content:space-between;align-items:center}
+  #search-metrics>div{grid-template-columns:1fr;gap:12px}
+  .grid #search-metrics>div{max-height:none}
+  #range input{max-width:44%}
+}
+#performance{--ok:#237958;--mid:#ac6812;--poor:#b3463a;font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){#performance{--ok:#69d6aa;--mid:#ffc568;--poor:#fa9888}}
+#performance section+section{margin-top:14px}
+#performance section>p,#performance .lab-detail p{font-size:13px;margin-top:12px}
+#performance h2{margin:0}#performance h2 small{font-weight:400;margin-left:6px}
+#performance h3{margin:0 0 6px;font-size:15px;text-wrap:pretty;overflow-wrap:anywhere}
+.perf-heading,.grades{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section>.perf-heading{margin-bottom:14px}
+.grades{font-size:13px}
+.grades span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.grades span:first-child::before,.distribution i:first-child,.lab-days i.good{background:var(--ok)}
+.grades span:nth-child(2)::before,.distribution i:nth-child(2),.lab-days i.middle{background:var(--mid)}
+.grades span:last-child::before,.distribution i:last-child,.lab-days i.poor{background:var(--poor)}
+.vital{display:grid;align-items:center;grid-template-columns:180px 1fr 124px;gap:14px;padding:9px 0;border-top:1px solid var(--line)}
+.vital small,.lab-metrics small{display:block;font-size:12px}
+.vital>div:nth-child(3){text-align:right}
+.distribution{display:flex;gap:0;height:10px;border-radius:4px;overflow:hidden;background:var(--hover);margin:5px 0}
+#lab-device{display:flex;gap:4px}
+#lab-device button{font-size:14px;padding:7px 12px}
+#lab-device button[aria-pressed=false]{background:var(--surface);color:inherit;border-color:var(--line)}
+.lab-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px}
+.lab-item{display:flex;width:100%;gap:10px;align-items:center;border:1px solid transparent;background:transparent;color:inherit;padding:9px 6px;text-align:left;font-size:14px}
+.lab-item[aria-pressed=true],.lab-item:hover{background:var(--hover);border-color:var(--line)}
+.lab-item b{width:52px;flex:none;text-align:center}
+.lab-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.lab-item small{font-size:13px}
+.lab-item .good{color:var(--ok)}
+.lab-item .middle{color:var(--mid)}
+.lab-item .poor,#performance .alert{color:var(--poor)}
+#performance .alert{font-size:14px;margin-bottom:10px}
+.lab-history{margin:12px 0}
+.lab-history output{display:block;min-height:24px;font-size:14px;color:var(--accent)}
+.lab-days{height:150px;display:flex;align-items:end;gap:1px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 29px,var(--hover) 29px 30px)}
+.lab-days>*{flex:1;height:100%;min-width:0;padding:0;border:0;background:none;display:flex;align-items:end;justify-content:center}
+.lab-days button:hover{background:var(--hover)}
+.lab-days i{display:block;width:100%;max-width:28px;border-radius:3px 3px 0 0}
+.lab-metrics{border-top:1px solid var(--line);padding-top:14px;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px 8px;font-size:14px}
+@media(max-width:760px){
+  .lab-body{grid-template-columns:minmax(0,1fr);gap:16px}
+  .vital{grid-template-columns:1fr auto;gap:6px;font-size:14px}
+  .vital>div:nth-child(2){grid-area:2/1/3/-1}
+  .lab-metrics{grid-template-columns:repeat(3,minmax(0,1fr));font-size:13px;overflow-wrap:anywhere}
+}
+@media(max-width:600px){
+  nav{gap:4px;font-size:14px}
+  nav button{padding-inline:0}
+  form:has(#comparison + .picker[hidden]){grid-template-columns:minmax(0,1fr) auto}
+  #performance .lab-history output{font-size:13px}
+}
 </style>
 <main>
-<header><div><small>KUBEINFO.CN · UMAMI</small><h1>全站访问分析</h1></div>
-</header><nav aria-label="分析范围"><button data-tab="all">全站概览</button><button data-tab="posts">文章分析</button><button data-tab="tools">工具分析</button></nav><form><select id="tool" aria-label="工具"><option value="">全部工具箱页面</option></select>
-<select id="period" aria-label="日期"><option value="today">今天</option><option value="yesterday">昨天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="custom">自定义</option></select>
-<button>刷新</button></form><div id="range" hidden><input type="date" id="from" aria-label="开始日期"> 至 <input type="date" id="to" aria-label="结束日期"></div>
+<header><div><small>KUBEINFO.CN · UMAMI</small><h1>全站访问分析</h1></div></header>
+<nav aria-label="分析范围">
+  <button data-tab="all">全站概览</button>
+  <button data-tab="posts">文章分析</button>
+  <button data-tab="tools">工具分析</button>
+  <button data-tab="performance">网站性能</button>
+</nav>
+<form>
+  <select id="tool" aria-label="页面"><option value="">全部页面</option></select>
+  <select id="period" aria-label="日期"><option value="today">今天</option><option value="yesterday">昨天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option><option value="custom">自定义</option></select>
+  <select id="comparison" aria-label="对比方式"><option value="previous">环比</option><option value="year">同比</option></select>
+  <button>刷新</button>
+</form>
+<div id="range" hidden><input type="date" id="from" aria-label="开始日期"> 至 <input type="date" id="to" aria-label="结束日期"></div>
 <p id="status" role="status"></p>
+<div id="performance" hidden>
+  <section>
+    <div class="perf-heading"><h2>实际访问体验 <small>Web Vitals</small></h2>
+      <div class="grades"><span>良好</span><span>需改进</span><span>较差</span></div>
+    </div>
+    <div id="vitals" role="status"></div>
+    <p>按 Umami 收到的各指标分级事件计算。浏览器支持、交互和页面离开时机都会影响记录数。样本可能包含自动化访问。</p>
+  </section>
+  <section>
+    <div class="perf-heading"><h2>线上模拟检测 <small>Lighthouse</small></h2>
+      <div id="lab-device" role="group" aria-label="模拟设备">
+        <button data-device="mobile">移动端</button><button data-device="desktop">桌面端</button>
+      </div>
+    </div>
+    <div id="lab" role="status"></div>
+    <p>每天检测 6 个代表页面，保留最近 90 天。每个页面同日同设备只保留最近一次成功结果。分数会随网络、缓存和测试环境波动。</p>
+  </section>
+  <footer><a href="https://github.com/smallersoup/blog/actions/workflows/performance.yml" rel="noreferrer">查看每日检测记录</a> · 时间均为北京时间</footer>
+</div>
 <div id="report" hidden>
 <div id="totals"></div>
 <div class="grid">
-<section id="chart"><h2>访问趋势 · <select id="series" aria-label="趋势指标"><option value="pageviews">PV</option><option value="sessions">访客 UV</option></select></h2><output id="point"></output><div id="trend"></div><div class="row" id="dates"></div></section>
-<section><h2>全站 PV 占比 · 含栏目页</h2><div id="share"></div></section><section><h2>热门文章 · UV</h2><div id="posts"></div></section><section><h2>热门工具 · UV</h2><div id="tools"></div></section><section><h2>UV 涨幅 · 相邻等长时段</h2><div id="growth"></div></section><section><h2>零访问文章 · 当前目录</h2><div id="zero"></div></section><section><h2>搜索引擎来源 · UV</h2><div id="engines"></div></section><section><h2>国家与地区 · UV</h2><div id="country"></div></section><section><h2>浏览器 · UV</h2><div id="browser"></div></section>
-<section><h2>操作次数</h2><div id="events"></div></section>
-<section><h2>设备 · 访客数</h2><div id="devices"></div></section>
-<section><h2>外部来源 · 访客数</h2><div id="sources"></div></section>
+  <section id="chart">
+    <div class="heading"><h2>访问趋势</h2><select id="series" aria-label="趋势指标"><option value="pageviews">浏览量 PV</option><option value="sessions">访客 UV</option></select></div>
+    <small class="legend now">本期</small><small class="legend prior" id="baseline">上期</small>
+    <output id="point"></output>
+    <div id="plot"><div id="trend"></div></div><div class="row" id="dates"></div>
+  </section>
+  <p style="grid-column:1/-1" id="alias-note" hidden>同一页面有多个网址时，无法合并去重。访客数用 ≥ 标示下限，涨跌榜跳过这些页面。</p>
+  <section><h2>热门文章 <small>访客数</small></h2><div id="posts"></div></section>
+  <section><h2>热门工具 <small>访客数</small></h2><div id="tools"></div></section>
+  <section><h2>访客增长 <small>按增量排序</small></h2><div id="growth"></div></section>
+  <section><h2>访客下降 <small>按减少量排序</small></h2><div id="decline"></div></section>
+  <section><h2>未获访问的文章 <small>当期结束前已发布</small></h2><div id="zero"></div></section>
+  <section><h2>待复核文章 <small>优先显示访客多的文章</small></h2><div id="review"></div><p id="review-note"></p></section>
+  <section><h2>全站浏览量占比 <small>含栏目页</small></h2><div id="share"></div></section>
+  <section id="search-metrics"><h2>搜索效果</h2><div id="outcomes"></div>
+    <p>每次搜索面板只统计一次最终结果。比率按已记录的结果计算，排除加载未完成、清空输入或直接离开页面的搜索。</p>
+  </section>
+  <section><h2>页面互动 <small>事件次数</small></h2><div id="events"></div><p id="event-note"></p></section>
+  <section><h2>互动频次 <small>每百次浏览</small></h2><div id="frequency"></div><p>事件次数除以当前范围浏览量再乘 100，重复操作也计入，数值可能超过 100。</p></section>
+  <section><h2>搜索引擎来源 <small>访客数</small></h2><div id="engines"></div></section>
+  <section><h2>国家与地区 <small>访客数</small></h2><div id="country"></div></section>
+  <section><h2>浏览器 <small>访客数</small></h2><div id="browser"></div></section>
+  <section><h2>设备 <small>访客数</small></h2><div id="devices"></div></section>
+  <section><h2>外部来源 <small>访客数</small></h2><div id="sources"></div></section>
 </div>
-<footer><small>北京时间，环比为前一等长时段。栏目按路径包含匹配。排行仅列当前目录，搜索引擎按常见来源域名识别。趋势空档按 0 显示。操作按发生页面归属，重复操作会累计。收藏统计从埋点上线后开始，首页操作计入首页。</small></footer>
+<footer>
+<p>每周巡检报告　<a href="https://github.com/smallersoup/blog/actions/workflows/site-audit.yml" rel="noreferrer">站点与链接</a>　<a href="https://github.com/smallersoup/blog/actions/workflows/article-images.yml" rel="noreferrer">文章图片</a></p>
+<small>日期均为北京时间。环比对照前一段相同天数，同比对照上年相同起止日期，2 月 29 日对应 2 月 28 日。栏目按路径包含匹配。排行只统计当前目录，含英文页面。搜索引擎依据常见来源域名识别。趋势中未返回的时间点按 0 显示。操作按发生页面归属，重复操作累计。新增事件仅从埋点上线后开始统计。</small></footer>
 </div>
 </main>
-<script src="./dashboard.js"></script></html>
+<script src="./dashboard.js?v=5"></script></html>

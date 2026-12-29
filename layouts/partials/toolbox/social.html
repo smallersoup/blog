@@ -1,0 +1,9 @@
+{{- $icon := (resources.Get "img/logo.webp").Fill "512x512 png" -}}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ .title }}">
+<meta property="og:description" content="{{ .page.Description }}">
+<meta property="og:url" content="{{ .page.Permalink }}">
+<meta property="og:image" content="{{ $icon.Permalink }}">
+<meta property="og:image:width" content="{{ $icon.Width }}">
+<meta property="og:image:height" content="{{ $icon.Height }}">
+<meta name="twitter:card" content="summary">

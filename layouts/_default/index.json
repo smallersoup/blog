@@ -1,3 +1,4 @@
+{{- if eq .Language.Lang "zh-cn" }}{{ partial "dashboard-inventory.html" . }}{{ end -}}
 {{- $index := slice -}}
 {{- $lang := .Language.Lang -}}
 {{ $pages := .Site.Pages }}

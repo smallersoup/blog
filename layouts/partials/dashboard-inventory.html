@@ -1,0 +1,17 @@
+{{- /* Keep the public dashboard's page list current between pinyin index updates. */ -}}
+{{- $inventory := newScratch -}}
+{{- range hugo.Sites -}}
+  {{- range .RegularPages -}}
+    {{- if and (in (slice "posts" "tools") .Section) (not .Params.excludeFromSearch) (not .Draft) -}}
+      {{- $data := dict "title" .Title -}}
+      {{- if eq .Section "posts" -}}
+        {{- /* Blowfish uses an explicit summary before description, then the site default. */ -}}
+        {{- $description := .Params.summary | default .Params.description | default "" | plainify | strings.TrimSpace -}}
+        {{- $data = merge $data (dict "published" .PublishDate.Unix "updated" .Lastmod.Unix "description" (ne $description "")) -}}
+      {{- end -}}
+      {{- $inventory.Set .RelPermalink $data -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $resource := resources.FromString "toolbox-stats/pages.json" (jsonify $inventory.Values) -}}
+{{- $resource.Publish -}}

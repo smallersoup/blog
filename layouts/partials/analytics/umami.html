@@ -10,6 +10,7 @@
     const tracker = document.createElement("script");
     tracker.async = true;
     tracker.src = {{ $src }};
+    tracker.dataset.id = "umami-script";
     tracker.dataset.websiteId = {{ $config.websiteid }};
     tracker.dataset.excludeSearch = "true";
     tracker.dataset.excludeHash = "true";
@@ -26,7 +27,7 @@
   }
 </script>
 {{ else }}
-<script data-id="umami-script" async src="{{ $src }}" data-website-id="{{ $config.websiteid }}">
+<script data-id="umami-script" data-exclude-search="true" data-exclude-hash="true" async src="{{ $src }}" data-website-id="{{ $config.websiteid }}">
 </script>
 
 <script type="text/javascript">
@@ -36,5 +37,17 @@
         let url = document.head.querySelector('meta[property = "og:url"]').getAttribute('content');
         umami.track(type + ':' + title, {'url': url});
     });
+</script>
+{{ end }}
+{{ if hugo.IsProduction }}
+{{- $vitals := resources.Get "js/vitals.js" | js.Build (dict "target" "es2020" "minify" true) | fingerprint "sha256" -}}
+<script>
+  if (location.origin === {{ strings.TrimSuffix "/" site.BaseURL }}) {
+    const vitals = document.createElement("script");
+    vitals.async = true;
+    vitals.fetchPriority = "low";
+    vitals.src = {{ $vitals.RelPermalink }};
+    document.head.appendChild(vitals);
+  }
 </script>
 {{ end }}

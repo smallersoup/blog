@@ -25,27 +25,5 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {{ end }}
 
-
-
-<!--顶部阅读进度条-->
-
-<script type="text/javascript">
-document.addEventListener('DOMContentLoaded', function () {
-  const progressBar = document.querySelector('.top-scroll-bar');
-  if (!progressBar) return;
-
-  function updateReadingProgress() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-    progressBar.style.width = Math.min(100, Math.max(0, progress)) + '%';
-  }
-
-  window.addEventListener('scroll', updateReadingProgress, { passive: true });
-  updateReadingProgress();
-});
-</script>
-
-
-
 <!-- instant.page 预加载 -->
 <script src="https://jsd.onmicrosoft.cn/gh/instantpage/instant.page@master/instantpage.js" type="module"></script>
