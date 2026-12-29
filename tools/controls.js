@@ -1,3 +1,6 @@
+import "./install.js";
+import { mountFlow } from "./flow.js";
+document.addEventListener("DOMContentLoaded", mountFlow);
 import { mountPreferences } from "./catalog-preferences.js";
 
 document.addEventListener("DOMContentLoaded", () => {

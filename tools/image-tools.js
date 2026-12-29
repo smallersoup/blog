@@ -57,6 +57,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     outputUrl = undefined;
     result.hidden = true;
     resultImage.removeAttribute("src");
+    window.offerResult?.();
     download.removeAttribute("href");
   }
 
@@ -224,6 +225,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     download.href = outputUrl;
     const stem = file.name.replace(/\.[^.]+$/, "") || "image";
     download.download = `${stem}-${mode}.${extensions[type]}`;
+    window.offerResult?.(blob, download.download);
     const comparison = Math.round((1 - blob.size / file.size) * 100);
     const change = comparison > 0 ? ` · 减少 ${comparison}%` :
       blob.size > file.size ? " · 比原图大" : " · 与原图体积接近";

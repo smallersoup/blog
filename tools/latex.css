@@ -127,3 +127,4 @@ body:has(#tex-workspace.expanded) { overflow: hidden; }
   #tex-bottom { flex-wrap: wrap; }
   #tex-message { margin: 0; }
 }
+#tex-workspace[hidden] { display:block !important; visibility:hidden; min-height:540px; }
