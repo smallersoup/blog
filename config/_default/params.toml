@@ -120,7 +120,7 @@ smartTOCHideUnfocusedChildren = false
   # 使用--buildDrafts构建网站时，草稿指标是否显示在文章旁边。
   showDraftLabel = true
   # 是否应该显示编辑文章内容的链接。
-  showEdit = true
+  showEdit = false
   # 当文章. show Edit处于活动状态时，编辑链接的URL
   editURL = "https://github.com/smallersoup/blog/tree/main/content"
   # 当文章 .showEdit 处于活动状态时，是否应将当前文章的路径附加到文章 .editURL 处设置的URL。
