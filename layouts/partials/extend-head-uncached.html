@@ -1,10 +1,18 @@
+{{/* Blowfish normally includes both zoom scripts on every page, even lists with only a logo. */}}
+{{ if and .IsPage (or (eq .Section "posts") (in .Content "<img")) }}
+  {{ $style := resources.Get "lib/zoom/style.css" }}
+  {{ $zoom := slice (resources.Get "lib/zoom/zoom.min.umd.js") (resources.Get "js/medium-zoom.js") | resources.Concat "js/article-zoom.js" | minify | fingerprint "sha256" }}
+  <style>{{ $style.Content | safeCSS }}</style>
+  <script defer src="{{ $zoom.RelPermalink }}" integrity="{{ $zoom.Data.Integrity }}"></script>
+{{ end }}
+
 {{/* Keep advertising out of redirect, policy, search and taxonomy pages. */}}
 {{ if and hugo.IsProduction (not .Params.noTracking) }}
   {{ partial "optional-tracking.html" . }}
   {{ if and (not .Params.noAds) (or .IsHome (and .IsPage (eq .Section "posts"))) }}
     {{ with site.Params.adsense.client }}
       <meta name="google-adsense-account" content="{{ . }}">
-      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ . }}" crossorigin="anonymous"></script>
+      <script async fetchpriority="low" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ . }}" crossorigin="anonymous"></script>
     {{ end }}
   {{ end }}
 {{ end }}

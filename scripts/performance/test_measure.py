@@ -94,6 +94,21 @@ class MeasureTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measure.extract(report, "/tools/", "mobile")
 
+    def test_diagnostics_only_use_fixed_labels(self):
+        report = example()
+        report["audits"]["long-tasks"] = {"details": {"items": [
+            {"url": "https://kubeinfo.cn/tools/", "duration": 55},
+            {"url": "https://private.example/path?q=secret", "duration": 321},
+        ]}}
+        report["audits"]["layout-shifts"] = {"details": {"items": [
+            {"node": {"selector": "main > section.guide", "nodeLabel": "private"}, "score": 0.6},
+        ]}}
+        row = measure.extract(report, "/tools/", "mobile")
+        notes = measure.diagnostic_summary(report, row)
+        self.assertIn("最长任务 321 ms（第三方资源）", notes)
+        self.assertIn("最大位移涉及说明区", notes)
+        self.assertNotRegex(notes, r"private|secret|https|selector")
+
     def test_window_and_latest_same_day(self):
         samples = []
         today = datetime.now(measure.SHANGHAI).replace(hour=12)

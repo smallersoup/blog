@@ -77,6 +77,8 @@
 </div>
 
 {{ partial "uptime.html" }}
+{{/* Start hover prefetch once the document body is available, without blocking DOMContentLoaded. */}}
+<script async fetchpriority="low" src="https://jsd.onmicrosoft.cn/gh/instantpage/instant.page@master/instantpage.js" type="module"></script>
 
 
 {{/* 微信QQ跳转，防止被举报 */}}

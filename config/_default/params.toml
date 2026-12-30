@@ -30,6 +30,8 @@ mainSections = ["posts"]
 
 # 禁用网站上所有图像的大小调整和优化功能，但使用 Markdown 语法（![](image.jpg)）的图像除外
 disableImageOptimization = false
+# Load the theme's image zoom only on pages with article images.
+disableImageZoom = true
 
 # 禁用标题中的文本，对基于徽标的标题很有用。
 disableTextInHeader = false

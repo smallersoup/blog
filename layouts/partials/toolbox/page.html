@@ -34,11 +34,12 @@
     {{ partial "analytics/umami.html" . }}
   {{ end }}
   <link rel="icon" href="{{ "favicon-32x32.png" | relURL }}" type="image/png">
-  <link rel="stylesheet" href="{{ (resources.Get "tools/toolbox.css" | minify | fingerprint "sha256").RelPermalink }}">
-  <script src="{{ partialCached "toolbox/bundle.html" "controls" "controls" }}" defer></script>
+  {{ $styles := resources.Get "tools/toolbox.css" }}
   {{ if eq $engine "latex" }}
-  <link rel="stylesheet" href="{{ (resources.Get "tools/latex.css" | minify | fingerprint "sha256").RelPermalink }}">
+    {{ $styles = slice $styles (resources.Get "tools/latex.css") | resources.Concat "tools/latex-page.css" }}
   {{ end }}
+  <link rel="stylesheet" href="{{ ($styles | minify | fingerprint "sha256").RelPermalink }}">
+  <script src="{{ partialCached "toolbox/bundle.html" "controls" "controls" }}" defer></script>
   {{ if in (slice "latex" "image" "image-base64" "utility" "extra" "spreadsheet" "compare" "folder" "binary" "image-compare" "preview") $engine }}
   {{ partialCached "toolbox/imports.html" $engine $engine }}
   {{ $entry := index (dict "latex" "latex" "image" "image-tools" "image-base64" "image-base64" "utility" "utility" "extra" "extras" "spreadsheet" "spreadsheet" "compare" "compare" "folder" "file-compare" "binary" "file-compare" "image-compare" "file-compare" "preview" "preview") $engine }}
@@ -94,7 +95,27 @@
     <div id="choice-list" role="listbox"></div>
     <p role="status" hidden>没有匹配项，试试其他关键词</p>
   </div>
-  <main class="shell" id="main">
+  {{ $deferred := and $engine (ne $engine "workbench") }}
+  <main class="shell" id="main"{{ if $deferred }} data-loading{{ end }}>
+  {{ if $deferred }}
+    <script>
+      // Each deferred tool unhides its top-level workspace when ready.
+      document.addEventListener("DOMContentLoaded", () => {
+        const main = document.getElementById("main");
+        main.removeAttribute("data-loading");
+        const missing = main.querySelector(":scope > :is(form, section)[hidden]");
+        if (!missing) return;
+        const notice = document.createElement("p");
+        notice.className = "notice";
+        notice.setAttribute("role", "alert");
+        const retry = document.createElement("a");
+        retry.href = location.pathname;
+        retry.textContent = "重新加载";
+        notice.append("工具加载失败，请检查网络后", retry, "。");
+        missing.before(notice);
+      });
+    </script>
+  {{ end }}
   {{ if .IsSection }}
     <section class="hero">
       <div class="hero-copy">

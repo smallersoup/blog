@@ -125,6 +125,37 @@ def save_history(output, samples, today):
     os.replace(tmp.name, output)
 
 
+def diagnostic_summary(report, row):
+    """Use fixed labels in Actions. Do not publish request URLs, DOM text or raw traces."""
+    audits = report["audits"]
+    notes = [f"TBT {row['tbt']} ms", f"CLS {row['cls']}"]
+    tasks = audits.get("long-tasks", {}).get("details", {}).get("items", [])
+    if tasks:
+        longest = max(tasks, key=lambda task: task.get("duration", 0))
+        url = longest.get("url", "")
+        if url == SITE + row["path"]:
+            source = "页面文档"
+        elif url.startswith(SITE + "/"):
+            source = "站内资源"
+        elif url.startswith(("https://", "http://")):
+            source = "第三方资源"
+        else:
+            source = "来源未知"
+        notes.append(f"最长任务 {round(longest['duration'])} ms（{source}）")
+    shifts = audits.get("layout-shifts", {}).get("details", {}).get("items", [])
+    if shifts:
+        largest = max(shifts, key=lambda shift: shift.get("score", 0))
+        selector = largest.get("node", {}).get("selector", "")
+        regions = {
+            ".guide": "说明区", ".site-header": "顶部导航", ".tool-tabs": "同类工具",
+            ".page-heading": "工具标题", "#utility": "工具表单", "#tex-": "公式工作区",
+            ".tex-": "公式工作区", ".simple-home": "首页介绍", ".article-content": "文章正文",
+        }
+        region = next((label for key, label in regions.items() if key in selector), "其他区域")
+        notes.append("最大位移涉及" + region)
+    return " · ".join(notes)
+
+
 def measure(path, device, reports, reuse):
     name = path.strip("/").replace("/", "-") or "home"
     file = reports / f"lh-{device}-{name}.json"
@@ -135,10 +166,16 @@ def measure(path, device, reports, reuse):
         if device == "desktop":
             command.append("--preset=desktop")
         subprocess.run(command, check=True, timeout=150)
-    row = extract(json.loads(file.read_text(encoding="utf-8")), path, device)
+    report = json.loads(file.read_text(encoding="utf-8"))
+    row = extract(report, path, device)
     age = (datetime.now(SHANGHAI).date() - timestamp(row["at"]).date()).days
     if not 0 <= age <= (89 if reuse else 1):
         raise ValueError("unexpected report date")
+    try:
+        notes = diagnostic_summary(report, row)
+    except ERRORS:
+        notes = "缺少可用的诊断信息"
+    print(f"{device} {path} {row['score']}/100 · {notes}", flush=True)
     return row
 
 
@@ -163,7 +200,6 @@ def main(argv=None):
             try:
                 row = measure(path, device, args.reports, args.from_reports)
                 successes.append(row)
-                print(f"{device} {path} {row['score']}/100", flush=True)
             except ERRORS as exc:
                 print(f"Failed {device} {path} ({type(exc).__name__})", file=sys.stderr)
                 failed = True

@@ -37,3 +37,5 @@ python3 scripts/check-live-site.py public --report /tmp/live.md
 - Lighthouse 12.8.2 在生产域名测量博客首页、工具箱、JSON、LaTeX、Pod Pending 和 Service Endpoints。页面按主要内容加载耗时从慢到快排列。选择页面可查看评分趋势、请求数、传输体积和建议。与所选时间范围内上一次检测相比，评分下降至少 10 分或传输量同时增长至少 20% 和 30 KiB 时，在该页面详情提示复测。单次低分不阻止发布。
 - 主分支提供首次线上测量的汇总。每次发布把它与 gh-pages 上的历史合并。每天与发布成功后再次测量，只更新 gh-pages 的 `toolbox-stats/performance.json`。两处写入共用并发锁，按北京时间保留 90 个自然日，每页每端每天取最新一次成功结果。发布后的检测先核对 `release.txt`。部分采集失败会保留已有数据并将任务标红，全部失败不写入。原始报告只在采集任务的临时目录中。
 - 修改监控范围或建议用语时应同步兼容历史记录的校验规则。复验归档逻辑可运行 `python3 -B -m unittest discover -s scripts/performance`。单独重测线上页面可用 `python3 scripts/performance/measure.py --page /tools/ --device mobile --reports /tmp/lighthouse --output /tmp/performance.json`。
+
+每日检测的 GitHub Actions 运行摘要还会标出 TBT、CLS、最长任务的时长与来源类别，以及最大布局位移涉及的页面区域。最长任务可能在首次绘制前发生，不能直接将其时长计入 TBT。发生位移的元素也可能是被上方内容推开的，需要结合页面复现定位原因。摘要不输出请求地址、DOM 原文或用户输入。

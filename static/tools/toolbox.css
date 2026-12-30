@@ -58,6 +58,23 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Reserve the actual control and editor boxes while deferred scripts initialize.
+   Keep nested results, optional controls and saved lists out of the layout. */
+@media (scripting: enabled) {
+  :is(#find-tool, #show-keys, #theme-toggle, #favorite-tool)[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+  }
+  #main[data-loading] > :is(form, section)[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+  /* One labelled format selector is added to the JSON form before first use. */
+  #utility[data-tool="json"][hidden] #utility-options:empty {
+    display: flex;
+    min-height: 4.5rem;
+  }
+}
 html { scroll-padding-top: 1rem; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.65 var(--body); }
 a { color: inherit; }
@@ -543,4 +560,7 @@ button.choice-trigger { margin-top: 0; }
 #input-editor .actions { justify-content: flex-end; padding-bottom: env(safe-area-inset-bottom); }
 @media (max-width: 620px) {
   #expand-input { display: block; margin-left: auto; padding: .6rem; color: var(--deep); background: none; border: 0; }
+}
+@media (scripting: enabled) and (max-width: 620px) {
+  #utility[hidden] #expand-input[hidden] { display: block !important; }
 }
