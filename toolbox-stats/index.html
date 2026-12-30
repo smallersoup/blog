@@ -119,6 +119,9 @@ form{justify-content:flex-start;flex-wrap:wrap}
 #search-metrics>div{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 #search-metrics h3{font-size:15px;margin:0 0 6px}
 #report .row{font-variant-numeric:tabular-nums}
+#frequency .row small,#outcomes .row small{display:block;font-weight:400}
+#frequency .row b,#outcomes .row b{text-align:right}
+.grid section>div#frequency{max-height:none}
 .row a{text-underline-offset:3px}
 .row b{font-weight:600}
 .grid h2 small{font-weight:400}
@@ -138,9 +141,29 @@ footer a{color:var(--accent)}
   .grid #search-metrics>div{max-height:none}
   #range input{max-width:44%}
 }
-#performance{--ok:#237958;--mid:#ac6812;--poor:#b3463a;font-variant-numeric:tabular-nums}
-@media(prefers-color-scheme:dark){#performance{--ok:#69d6aa;--mid:#ffc568;--poor:#fa9888}}
-#performance section+section{margin-top:14px}
+#performance,#health{--ok:#237958;--mid:#93530a;--poor:#b3463a;font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){#performance,#health{--ok:#69d6aa;--mid:#ffc568;--poor:#fa9888}}
+#performance section+section,#health section+section{margin-top:14px}
+#health h2{margin:0}
+#health .row{padding:14px 0;gap:8px 18px}
+#health small{display:block}
+#health a{color:var(--accent);text-underline-offset:3px}
+#health .state{font-size:14px;min-width:5em}
+#health .state::before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:8px;height:8px;margin-right:7px}
+#health [data-state=passed]{color:var(--ok)}
+#health [data-state=failed]{color:var(--poor)}
+#health [data-state=pending]{color:var(--mid)}
+#health section>p{font-size:13px;margin-top:10px}
+#health .row>span{flex-basis:42%}
+#health button{font-size:14px;padding:8px 14px}
+@media(max-width:480px){
+  nav{display:grid;grid-template-columns:repeat(6,1fr)}
+  nav button{grid-column:span 2}
+  nav button:nth-child(n+4){grid-column:span 3}
+  #health .row{display:grid;grid-template-columns:1fr auto}
+  #health .row>span{grid-column:1/-1;grid-row:1}
+  #health .row a{padding:8px 0}
+}
 #performance section>p,#performance .lab-detail p{font-size:13px;margin-top:12px}
 #performance h2{margin:0}#performance h2 small{font-weight:400;margin-left:6px}
 #performance h3{margin:0 0 6px;font-size:15px;text-wrap:pretty;overflow-wrap:anywhere}
@@ -201,6 +224,7 @@ section>.perf-heading{margin-bottom:14px}
   <button data-tab="posts">文章分析</button>
   <button data-tab="tools">工具分析</button>
   <button data-tab="performance">网站性能</button>
+  <button data-tab="health">网站健康</button>
 </nav>
 <form>
   <select id="tool" aria-label="页面"><option value="">全部页面</option></select>
@@ -210,6 +234,19 @@ section>.perf-heading{margin-bottom:14px}
 </form>
 <div id="range" hidden><input type="date" id="from" aria-label="开始日期"> 至 <input type="date" id="to" aria-label="结束日期"></div>
 <p id="status" role="status"></p>
+<div id="health" hidden>
+  <section>
+    <div class="perf-heading"><h2>最近一次巡检</h2><button id="retry-health">刷新</button></div>
+    <div id="checks" role="status"></div>
+    <p>发布时检查 SEO 和图片，发布后验收线上页面。每周一另查文章链接。超过 8 天未更新会标为过期。</p>
+  </section>
+  <section>
+    <div class="perf-heading"><h2>连续两次未达标</h2><small>Lighthouse · 6 页双端</small></div>
+    <div id="warnings" role="status"></div>
+    <p>同一页面、同一设备最近两次有效检测中，若同一项指标均未达标，列出两次实测值。目标为评分 ≥ 90、LCP ≤ 2.5 秒、CLS ≤ 0.1、TBT ≤ 200 毫秒。</p>
+  </section>
+  <footer><a href="https://github.com/smallersoup/blog/actions/workflows/performance.yml" rel="noreferrer">查看每日检测记录</a> · 时间均为北京时间</footer>
+</div>
 <div id="performance" hidden>
   <section>
     <div class="perf-heading"><h2>实际访问体验 <small>Web Vitals</small></h2>
@@ -251,7 +288,7 @@ section>.perf-heading{margin-bottom:14px}
     <p>每次搜索面板只统计一次最终结果。比率按已记录的结果计算，排除加载未完成、清空输入或直接离开页面的搜索。</p>
   </section>
   <section><h2>页面互动 <small>事件次数</small></h2><div id="events"></div><p id="event-note"></p></section>
-  <section><h2>互动频次 <small>每百次浏览</small></h2><div id="frequency"></div><p>事件次数除以当前范围浏览量再乘 100，重复操作也计入，数值可能超过 100。</p></section>
+  <section><h2>互动频次 <small>每百次浏览</small></h2><div id="frequency"></div><p>同一范围内每 100 次浏览触发的事件次数。重复操作累计，可超过 100，不代表独立访客比例。</p></section>
   <section><h2>搜索引擎来源 <small>访客数</small></h2><div id="engines"></div></section>
   <section><h2>国家与地区 <small>访客数</small></h2><div id="country"></div></section>
   <section><h2>浏览器 <small>访客数</small></h2><div id="browser"></div></section>
@@ -263,4 +300,4 @@ section>.perf-heading{margin-bottom:14px}
 <small>日期均为北京时间。环比对照前一段相同天数，同比对照上年相同起止日期，2 月 29 日对应 2 月 28 日。栏目按路径包含匹配。排行只统计当前目录，含英文页面。搜索引擎依据常见来源域名识别。趋势中未返回的时间点按 0 显示。操作按发生页面归属，重复操作累计。新增事件仅从埋点上线后开始统计。</small></footer>
 </div>
 </main>
-<script src="./dashboard.js?v=6"></script></html>
+<script src="./dashboard.js?v=7"></script></html>

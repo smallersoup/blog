@@ -243,7 +243,8 @@ function historyChart(rows, start, end, detail) {
   return panel;
 }
 
-let device = "mobile";
+let device = new URLSearchParams(location.search).get("device") === "desktop"
+  ? "desktop" : "mobile";
 let selected = "";
 function showLab(data, { start, end, path, labels }) {
   if (data?.version !== 1 || !Array.isArray(data.samples))
@@ -256,6 +257,11 @@ function showLab(data, { start, end, path, labels }) {
       /^\/(?:posts|tools)\/[\w-]+\/$/.test(r.path),
   );
   function draw() {
+    if (location.protocol !== "file:") {
+      const url = new URL(location.href);
+      url.searchParams.set("device", device);
+      history.replaceState(null, "", url);
+    }
     for (const b of document.querySelectorAll("[data-device]"))
       b.setAttribute("aria-pressed", String(b.dataset.device === device));
     const groups = new Map();
