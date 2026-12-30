@@ -10,24 +10,48 @@ test.beforeEach(async ({ page, baseURL }) => {
   );
 });
 
-test("columns are reachable from the menu and their posts remain in the archive", async ({ page }) => {
+test("home links fit on small screens and tablet navigation stays usable", async ({ page }) => {
+  await page.goto("/");
+  const home = page.locator(".simple-home");
+  for (const width of [320, 390, 720, 860, 1152, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(home.locator('a[href="/tags/ai/"]')).toHaveText("AI 工具实践");
+    await expect(home.locator('a[href="/tags/ai/"]')).toBeVisible();
+    await expect(home.locator('a[href="/tags/iphone/"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const broken = await home.locator("a").evaluateAll(links => links.filter(a =>
+      a.getClientRects().length > 1 || a.getBoundingClientRect().right > window.innerWidth
+    ).map(a => a.textContent));
+    expect(broken, `home links at ${width}px`).toEqual([]);
+  }
+  await page.setViewportSize({ width: 320, height: 780 });
+  const language = page.locator(".mobile-header-row .translation");
+  await language.locator("button").click();
+  await expect(language.locator('a[href="/en/"]')).toBeVisible();
+  await page.setViewportSize({ width: 860, height: 900 });
+  await page.locator('.mobile-header-row > label[for="mobile-menu-toggle"]').click();
+  await expect(page.locator('#mobile-menu-dialog a[href="/posts/"]')).toBeVisible();
+});
+
+test("iPhone and AI posts are ordinary archive entries without a column menu", async ({ page }) => {
   await page.goto("/posts/");
+  await expect(page.locator('a[href="/ios/"], a[href="/aigc/"], a[href="/posts/#columns"], #columns')).toHaveCount(0);
+  await expect(page.locator(".main-menu")).not.toContainText("专栏");
   for (const path of [...ios, mira]) {
     await expect(page.locator(`.simple-entry h2 a[href="${path}"]`)).toHaveCount(1);
   }
-  await page.locator('.nested-menu a[aria-label="专栏"]').hover();
-  await page.locator('.nested-menu a[href="/aigc/"]').click();
   await page.locator(`.simple-entry h2 a[href="${mira}"]`).click();
   await expect(page.locator("h1")).toContainText("Mira");
-  await expect(page.locator('article ol a[href="/aigc/"]').first()).toBeVisible();
+  await expect(page.locator('article ol a[href="/posts/"]').first()).toBeVisible();
+  await expect(page.locator('article ol a[href="/aigc/"]')).toHaveCount(0);
 });
 
 test("mobile iOS reading order and in-article navigation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   await page.locator('.mobile-header-row > label[for="mobile-menu-toggle"]').click();
-  await page.locator('#mobile-menu-dialog a[href="/ios/"]').click();
-  await expect(page).toHaveURL("/ios/");
+  await page.locator('#mobile-menu-dialog a[href="/posts/"]').click();
+  await expect(page).toHaveURL("/posts/");
   const entries = page.locator(".simple-entry h2 a");
   await expect.poll(async () => {
     const paths = await entries.evaluateAll(links => links.map(a => a.pathname));
@@ -37,6 +61,7 @@ test("mobile iOS reading order and in-article navigation", async ({ page }) => {
   for (const [i, path] of ios.entries()) {
     await expect(page).toHaveURL(path);
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('article ol a[href="/ios/"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
     const body = page.locator(".article-content");
     for (const other of ios.filter(url => url !== path)) {
@@ -55,20 +80,25 @@ test("long app names wrap inside the article title with wider fonts", async ({ p
   expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
-test("the original Mira URL still redirects to the AIGC article", async ({ page, request }) => {
-  // Serve the target from the local build when the alias sends the browser to production.
-  const target = "https://kubeinfo.cn" + mira;
-  await page.route(target, async route =>
-    route.fulfill({ response: await request.get(mira) })
-  );
-  await page.goto("/posts/mira-multi-agent-workspace/", { waitUntil: "commit" });
-  await expect(page).toHaveURL(target);
+test("legacy column and Mira URLs reach the current pages", async ({ page, request }) => {
+  for (const [from, to] of [
+    ["/ios/", "/tags/iphone/"],
+    ["/aigc/", "/tags/ai/"],
+    ["/posts/mira-multi-agent-workspace/", mira],
+  ]) {
+    // Serve each production redirect target from the local build.
+    const target = "https://kubeinfo.cn" + to;
+    await page.route(target, async route => route.fulfill({ response: await request.get(to) }));
+    await page.goto(from, { waitUntil: "commit" });
+    await expect(page).toHaveURL(target);
+    await expect(page.locator("h1")).toBeVisible();
+  }
   await expect(page.locator("h1")).toContainText("Mira");
 });
 
-test("column thumbnails, article covers and social images load locally", async ({ page, request }) => {
+test("tag thumbnails, article covers and social images load locally", async ({ page, request }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  for (const [section, paths] of [["/ios/", ios], ["/aigc/", [mira]]]) {
+  for (const [section, paths] of [["/tags/iphone/", ios], ["/tags/ai/", [mira]]]) {
     await page.goto(section);
     for (const path of paths) {
       const thumb = page.locator(`.column-thumbnail[href="${path}"] img`);
@@ -87,6 +117,19 @@ test("column thumbnails, article covers and social images load locally", async (
     const social = await request.get(new URL(image).pathname);
     expect(social.headers()["content-type"]).toBe("image/jpeg");
   }
+});
+
+test("Mira keeps its published image URL and serves responsive body images locally", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(mira);
+  const images = page.locator(".article-content figure img");
+  const lead = images.first();
+  await expect(lead).toHaveAttribute("src", "/article-images/120e60331b3886992be5.webp");
+  await expect(lead).toHaveAttribute("srcset", /400w.*800w.*1280w/);
+  await expect(lead).toHaveAttribute("fetchpriority", "high");
+  await expect(images.nth(1)).toHaveAttribute("loading", "lazy");
+  await expect.poll(() => lead.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await lead.evaluate(img => new URL(img.currentSrc).origin === location.origin)).toBe(true);
 });
 
 test("only the leading home cover gets high priority and thumbnails use responsive sources", async ({ page }) => {

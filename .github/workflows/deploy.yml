@@ -31,9 +31,13 @@ jobs:
           sed -i "s#cdn.staticfile.org/Swiper/#cdn.jsdelivr.net/npm/swiper@#g" $(grep -rl "cdn\.staticfile\.org" ./)
           sed -i "s#cdn.staticfile.org/layer#cdnjs.cloudflare.com/ajax/libs/layer#g" $(grep -rl "cdn\.staticfile\.org" ./)
 
+      - uses: ./.github/actions/image-sources
       - name: Build
         run: |
            hugo --gc --minify
+           # Keep existing feed subscriptions working at their original URLs.
+           cp public/tags/iphone/index.xml public/ios/index.xml
+           cp public/tags/ai/index.xml public/aigc/index.xml
       #     git clone https://github.com/smallersoup/envoy-handbook ../envoy-handbook
       #     cd ../envoy-handbook
       #     hugo --gc --minify -d ../blog/public/envoy-handbook

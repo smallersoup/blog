@@ -1,5 +1,17 @@
 # blog
 
+## 文章图片
+
+把原图上传到 `smallersoup/jsDelivr-cdn` 仓库的 `main` 分支，正文使用普通 Markdown 图片语法。新图无需登记到 `data/articleImages.json`，也无需把图片提交到博客源码仓库。
+
+```markdown
+![Mira 工作台](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/mira-intro/01-desktop-workbench-session.png)
+```
+
+Hugo 在构建时取回 JPG、JPEG、PNG、WebP 和 GIF。新增的静态图片通过站内 WebP 提供，按原图尺寸生成宽度为 400、800 和 1280 像素的候选图，不放大小图。GIF 保留原文件。历史图片沿用已发布的网址和格式，旧映射表也保留了第三方图片在图床的归档位置。其他网站的新增外链按原地址展示。
+
+正文和封面共用取图逻辑。GitHub Actions 在构建前批量读取历史原图和封面，存入 Git 忽略的 `assets/jsDelivr-cdn/`。本地可按相同目录结构缓存原图，更新同名原图时需同步刷新本地副本。缓存未命中时 Hugo 会尝试 GitHub Raw、jsDelivr 和 GitHub API。图床图片获取失败会中止构建。生成的正文图片位于 `public/article-images/`，发布时随站点写入 `gh-pages`。
+
 ## 在线工具箱
 
 工具箱入口为 `/tools/`，随博客一起通过 GitHub Pages 发布。[部署流程](.github/workflows/deploy.yml)会在推送到 `main` 后构建 Hugo 站点并发布。

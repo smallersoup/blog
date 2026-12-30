@@ -20,6 +20,7 @@ jobs:
         with:
           hugo-version: '0.165.0'
           extended: true
+      - uses: ./.github/actions/image-sources
       - run: hugo --minify
       - uses: actions/setup-python@v5
         with:

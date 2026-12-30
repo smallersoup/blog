@@ -1,0 +1,22 @@
+name: Fetch blog image sources
+description: Fetch historical originals together so Hugo only needs individual requests for new images.
+runs:
+  using: composite
+  steps:
+    - id: images
+      shell: bash
+      run: |
+        {
+          echo 'paths<<END_IMAGES'
+          echo '/blog/article/covers/'
+          jq -r 'to_entries[] | "/" + (.value.cdnRepoPath // (.key | split("@main/")[1]))' data/articleImages.json
+          echo 'END_IMAGES'
+        } >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@v4
+      with:
+        repository: smallersoup/jsDelivr-cdn
+        ref: main
+        path: assets/jsDelivr-cdn
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: ${{ steps.images.outputs.paths }}

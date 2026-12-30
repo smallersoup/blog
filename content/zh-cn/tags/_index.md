@@ -5,6 +5,7 @@ cascade:
   - target: { path: /tags/agent }
     description: 用 Mira 集中管理多个 Agent 任务，查看终端输出，在手机上处理需要人工确认的步骤。
   - target: { path: /tags/ai }
+    aliases: ["/aigc/", "/aigc/page/1/"]
     description: 从用 Mira 跟踪多个编程任务到用 Stardive 操作 iPhone，阅读 AI 工具实测记录。
   - target: { path: /tags/aws }
     description: 记录使用亚马逊云服务免费额度的经历，梳理云服务器额外扣费的原因和处理过程。
@@ -39,6 +40,7 @@ cascade:
   - target: { path: /tags/ipa }
     description: 查找 IPA 安装包、选择签名方式，了解应用共存和安装后的排错步骤。
   - target: { path: /tags/iphone }
+    aliases: ["/ios/", "/ios/page/1/"]
     description: 查看 iPhone 上的 IPA 安装、应用续签、语音操作和播放故障排查教程。
   - target: { path: /tags/java }
     description: 查看 Java 开发案例，包括 JavaMail 邮件模板、SpringMVC 路由、验证码和日志输出配置。

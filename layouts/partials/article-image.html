@@ -1,0 +1,43 @@
+{{- /* The old manifest preserves published URLs and locates archived third-party
+      images. New jsDelivr images need no manifest entry. */ -}}
+{{- $legacy := index hugo.Data.articleImages . -}}
+{{- $path := $legacy.cdnRepoPath -}}
+{{- $prefix := "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/" -}}
+{{- if hasPrefix . $prefix -}}
+  {{- $path = strings.TrimPrefix "/gh/smallersoup/jsDelivr-cdn@main/" (urls.Parse .).Path -}}
+{{- end -}}
+{{- $result := dict "src" . "variants" slice -}}
+{{- if and $path (in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") (lower (path.Ext $path))) -}}
+  {{- with partialCached "cdn-image.html" $path $path -}}
+    {{- $original := . -}}
+    {{- $full := . -}}
+    {{- $target := strings.TrimPrefix "/" ($legacy.src | default "") -}}
+    {{- $ext := lower (path.Ext $path) -}}
+    {{- if not $target -}}
+      {{- $suffix := cond (eq $ext ".gif") ".gif" ".webp" -}}
+      {{- $target = printf "article-images/%s%s" (substr (sha256 .Content) 0 20) $suffix -}}
+    {{- end -}}
+    {{- if and (eq (path.Ext $target) ".webp") (ne $ext ".webp") -}}
+      {{- $full = .Process "webp q85" -}}
+    {{- end -}}
+    {{- $full = resources.Copy $target $full -}}
+    {{- $stem := strings.TrimSuffix (path.Ext $target) $target -}}
+    {{- $variants := slice -}}
+    {{- if ne $ext ".gif" -}}
+      {{- range slice 400 800 1280 -}}
+        {{- if lt . $original.Width -}}
+          {{- $img := $original.Resize (printf "%dx webp q82" .) -}}
+          {{- $name := printf "%s-%dw.webp" $stem . -}}
+          {{- with index ($legacy.variants | default dict) (string .) -}}
+            {{- $name = printf "%s_hu_%s.webp" $stem . -}}
+          {{- end -}}
+          {{- $img = resources.Copy $name $img -}}
+          {{- $variants = $variants | append (printf "%s %dw" $img.RelPermalink $img.Width) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $variants = $variants | append (printf "%s %dw" $full.RelPermalink $full.Width) -}}
+    {{- $result = dict "src" $full.RelPermalink "width" $full.Width "height" $full.Height "variants" $variants -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

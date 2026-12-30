@@ -991,6 +991,46 @@ article { font-family: inherit; }
   margin-bottom: 1rem;
 }
 .simple-home section { max-width: 40rem; line-height: 1.9; }
+.simple-home:lang(zh) { padding-block: clamp(1rem, 3vw, 2rem) 0; }
+.simple-home:lang(zh) section { max-width: none; }
+.simple-home:lang(zh) p { text-wrap: balance; }
+.simple-home:lang(zh) a {
+  color: rgb(var(--color-primary-700));
+  word-break: normal;
+  white-space: nowrap;
+}
+.dark .simple-home:lang(zh) a { color: rgb(var(--color-primary-300)); }
+.simple-home a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.simple-home dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 1.75rem;
+  margin: 1.25rem 0 0;
+  padding-block: .75rem;
+  border-block: 1px solid rgba(var(--color-neutral-400), .28);
+  font-size: .9375rem;
+}
+.simple-home dl :is(dt, dd) { margin: 0; padding: 0; }
+.simple-home dl dt { font-weight: 600; }
+.simple-home dl dd {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 .75rem;
+  justify-items: start;
+}
+.simple-home dl a { padding-block: .35rem; }
+.simple-home dl a:not(:hover) { text-decoration: none; }
+@media (max-width: 719px) {
+  .simple-home dl {
+    grid-template-columns: 1fr 1fr;
+    column-gap: .75rem;
+    font-size: .875rem;
+  }
+  .simple-home dl dt { grid-row: 1; margin-bottom: .2rem; }
+  .simple-home dl dd { grid-template-columns: 1fr; }
+  .simple-home dl a { padding-block: .45rem; }
+}
 .simple-entry {
   padding-block: 1.5rem;
   border-bottom: 1px solid rgba(var(--color-neutral-400), .2);
@@ -1027,6 +1067,21 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 
 .main-menu .logo { width: 2.25rem; height: 2.25rem; }
 .main-menu { padding-block: 1rem; }
+.site-desktop-menu { display: none; }
+@media (min-width: 72rem) {
+  .site-desktop-menu { display: flex; }
+  .site-mobile-menu { display: none; }
+}
+@media (max-width: 420px) {
+  .mobile-header-row { gap: .75rem; }
+  .mobile-header-row .translation button > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 #main-content:has(.simple-home) > section {
   max-width: 48rem;
   margin-inline: auto;
@@ -1040,6 +1095,7 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 .dark #main-content:has(.simple-home) > section > h2 {
   color: rgb(var(--color-neutral-400));
 }
+#main-content .simple-home:lang(zh) + section > h2 { margin-block: 1.5rem 0; }
 .simple-entry, #single_header h1 { overflow-wrap: anywhere; }
 
 /* Keep the full illustration visible while trimming the blank paper margins. */

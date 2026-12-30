@@ -1,22 +1,6 @@
-{{- /* The originals live in jsDelivr-cdn. Serve resized copies with the site. */ -}}
-{{- $name := path.Base . -}}
 {{- $path := strings.TrimPrefix "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/" . -}}
-{{- $raw := printf "https://raw.githubusercontent.com/smallersoup/jsDelivr-cdn/main/%s" $path -}}
-{{- $api := printf "https://api.github.com/repos/smallersoup/jsDelivr-cdn/contents/%s" $path -}}
-{{- $cover := false -}}
-{{- range slice $raw . $api -}}
-  {{- $opts := dict -}}
-  {{- if eq . $api -}}
-    {{- $opts = dict "headers" (dict "Accept" "application/vnd.github.raw") -}}
-  {{- end -}}
-  {{- with try (resources.GetRemote . $opts) -}}
-    {{- with .Value -}}
-      {{- if eq .MediaType.MainType "image" -}}
-        {{- $cover = resources.Copy (printf "img/covers/%s" $name) . -}}
-        {{- break -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
+{{- $cover := partialCached "cdn-image.html" $path $path -}}
+{{- with $cover -}}
+  {{- $cover = resources.Copy (printf "img/covers/%s" (path.Base $path)) . -}}
 {{- end -}}
-{{- if not $cover }}{{ errorf "Cannot retrieve column cover %s from jsDelivr-cdn" $name }}{{ end -}}
 {{- return $cover -}}

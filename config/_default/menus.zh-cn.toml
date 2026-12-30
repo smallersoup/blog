@@ -5,23 +5,6 @@
   weight = 1
 
 [[main]]
-  name = "专栏"
-  url = "/posts/#columns"
-  weight = 2
-
-[[main]]
-  parent = "专栏"
-  name = "iOS"
-  pageRef = "posts/ios"
-  weight = 10
-
-[[main]]
-  parent = "专栏"
-  name = "AIGC"
-  pageRef = "posts/aigc"
-  weight = 20
-
-[[main]]
   name = "在线工具"
   url = "/tools/"
   weight = 3

@@ -38,6 +38,7 @@ jobs:
         if: github.event_name != 'workflow_run'
         with:
           node-version: 24
+      - uses: ./.github/actions/image-sources
       - name: Build site
         id: build
         run: hugo --minify

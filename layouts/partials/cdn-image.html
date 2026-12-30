@@ -1,0 +1,25 @@
+{{- /* A build can prefetch the originals into an ignored Hugo asset directory.
+      For a new URL or an empty cache, fetch only from our public image repo. */ -}}
+{{- $path := . -}}
+{{- $image := resources.Get (printf "jsDelivr-cdn/%s" $path) -}}
+{{- if not $image -}}
+  {{- $raw := printf "https://raw.githubusercontent.com/smallersoup/jsDelivr-cdn/main/%s" $path -}}
+  {{- $cdn := printf "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/%s" $path -}}
+  {{- $api := printf "https://api.github.com/repos/smallersoup/jsDelivr-cdn/contents/%s" $path -}}
+  {{- range slice $raw $cdn $api -}}
+    {{- $opts := dict -}}
+    {{- if eq . $api -}}
+      {{- $opts = dict "headers" (dict "Accept" "application/vnd.github.raw") -}}
+    {{- end -}}
+    {{- with try (resources.GetRemote . $opts) -}}
+      {{- with .Value -}}
+        {{- if eq .MediaType.MainType "image" -}}
+          {{- $image = . -}}
+          {{- break -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $image }}{{ errorf "Cannot retrieve image from smallersoup/jsDelivr-cdn: %s" $path }}{{ end -}}
+{{- return $image -}}

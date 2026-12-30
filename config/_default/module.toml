@@ -11,7 +11,3 @@
 [[mounts]]
   source = "static/tools"
   target = "assets/tools"
-
-[[mounts]]
-  source = "static/article-images"
-  target = "assets/article-images"
