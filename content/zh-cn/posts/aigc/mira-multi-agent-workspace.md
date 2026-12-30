@@ -1,6 +1,6 @@
 ---
 title: "把 8 个 AI 终端塞进 Mira，终于不用半夜盯屏幕了"
-featureimage: "img/covers/mira-intro.jpg"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/mira-intro.jpg"
 images: ["/img/covers/mira-intro.jpg"]
 showHero: true
 heroStyle: column

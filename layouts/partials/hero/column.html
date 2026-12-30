@@ -1,4 +1,4 @@
-{{ with resources.Get .Params.featureimage }}
+{{ with partialCached "column-cover.html" .Params.featureimage .Params.featureimage }}
   {{ $webp := .Resize "1080x webp q88" }}
   <picture>
     <source type="image/webp" srcset="{{ $webp.RelPermalink }}">

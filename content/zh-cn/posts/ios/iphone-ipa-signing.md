@@ -1,6 +1,6 @@
 ---
 title: "iPhone 装 IPA 要去淘宝买证书吗？全能签、万能签和巨魔怎么选"
-featureimage: "img/covers/iphone-ipa-signing.jpg"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/iphone-ipa-signing.jpg"
 images: ["/img/covers/iphone-ipa-signing.jpg"]
 showHero: true
 heroStyle: column

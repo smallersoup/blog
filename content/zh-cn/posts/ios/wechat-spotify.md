@@ -1,6 +1,6 @@
 ---
 title: "装好签名工具后去哪找包？从 PancakeRestore、微信双开到 Spotify 排错"
-featureimage: "img/covers/wechat-spotify.jpg"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/wechat-spotify.jpg"
 images: ["/img/covers/wechat-spotify.jpg"]
 showHero: true
 heroStyle: column

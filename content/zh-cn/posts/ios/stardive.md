@@ -1,6 +1,6 @@
 ---
 title: "在 iPhone 上装好 Stardive，试着说一句「打开计算器」"
-featureimage: "img/covers/stardive.jpg"
+featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/stardive.jpg"
 images: ["/img/covers/stardive.jpg"]
 showHero: true
 heroStyle: column

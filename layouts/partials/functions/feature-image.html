@@ -1,0 +1,12 @@
+{{/* Use the site's WebP rendition for column articles in Blowfish related cards. */}}
+{{ $featureImage := .Params.featureimage }}
+{{ if eq .Params.heroStyle "column" }}
+  {{ with partialCached "column-cover.html" $featureImage $featureImage }}
+    {{ $featureImage = (.Resize "600x webp q86").Permalink }}
+  {{ end }}
+{{ else if not $featureImage }}
+  {{ range .Translations }}
+    {{ with .Params.featureimage }}{{ $featureImage = . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ return $featureImage }}
