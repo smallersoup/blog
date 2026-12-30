@@ -10,7 +10,7 @@ jobs:
   deploy:
     concurrency:
       group: kubeinfo-gh-pages
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,30 @@ jobs:
       #     hugo --gc --minify -d ../blog/public/envoy-handbook
 
       - name: Check SEO, internal links and AdSense pages
-        run: python3 scripts/check-adsense-pages.py public
+        id: seo
+        shell: bash
+        run: python3 scripts/check-adsense-pages.py public 2>&1 | tee seo.log
+
+      - name: Check article images for the dashboard
+        id: images
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          python3 -m venv "$RUNNER_TEMP/images"
+          "$RUNNER_TEMP/images/bin/python" -m pip install lxml pillow requests
+          "$RUNNER_TEMP/images/bin/python" scripts/check-article-images.py public --report article-image-check.md
+
+      - name: Update build checks and retain previous site audits
+        run: |
+          python3 -B -m unittest discover -s scripts/health
+          history=toolbox-stats/health.json
+          if git cat-file -e "origin/gh-pages:$history" 2>/dev/null; then
+            git show "origin/gh-pages:$history" > "$RUNNER_TEMP/health.json"
+          else
+            git rev-parse --verify origin/gh-pages
+          fi
+          update=$(python3 scripts/health/summary.py capture --seo "${{ steps.seo.outcome }}" --images "${{ steps.images.outcome }}")
+          HEALTH_UPDATE="$update" python3 scripts/health/summary.py merge "$RUNNER_TEMP/health.json" "public/$history"
 
       - name: Build Baidu text sitemap
         run: python3 scripts/baidu-sitemap.py public

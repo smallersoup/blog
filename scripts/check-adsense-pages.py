@@ -154,8 +154,10 @@ def linked_pairs(source_prefix, target_prefix):
             and link.startswith("/" + target_prefix)}
 
 
-article_tools = linked_pairs("posts/", "tools/")
-tool_articles = {(article, tool) for tool, article in linked_pairs("tools/", "posts/")}
+article_sections = ("posts/", "ios/", "aigc/")
+article_tools = {pair for section in article_sections for pair in linked_pairs(section, "tools/")}
+tool_articles = {(article, tool) for section in article_sections
+                 for tool, article in linked_pairs("tools/", section)}
 assert article_tools and article_tools == tool_articles, f"Missing reciprocal links: {article_tools ^ tool_articles}"
 print(f"PASS: {len(article_tools)} reciprocal links between {len({p for p, _ in article_tools})} articles "
       f"and {len({t for _, t in article_tools})} tools")
@@ -166,7 +168,7 @@ for prefix in ("", "en/"):
     assert not drafts & indexed, f"Drafts in search index ({prefix}): {sorted(drafts & indexed)}"
 
 posts = [page for path, page in pages.items()
-         if path.startswith(("posts/", "en/posts/")) and page.ad_units]
+         if path.removeprefix("en/").startswith(article_sections) and page.ad_units]
 assert posts, "No article ad units found in the production build"
 ads_txt = (root / "ads.txt").read_text().strip()
 assert ads_txt == "google.com, pub-4709798421083568, DIRECT, f08c47fec0942fa0"

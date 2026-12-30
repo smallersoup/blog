@@ -2,7 +2,6 @@ import { byId, copyText, downloadFile, readText } from "./common.js";
 import { subjects, symbols, commands } from "./latex-library.js";
 import { createRenderer } from "./math-render.js";
 import { exportFormula, openPDF } from "./latex-export.js";
-import starterPreview from "./starter.json";
 
 const el = id => byId("tex-" + id);
 const workspace = el("workspace");
@@ -20,11 +19,12 @@ let pdfView;
 let pageIndex = 1;
 let compileJob;
 let errorOffset;
-const starter = subjects[0].items[0][1];
-// Allow editing immediately, even if the browser is offline or the editor chunk is still loading.
+// Hugo supplies a working textarea and the starter graphic. Keep edits and
+// selections made before the module arrived, including an already focused field.
 const field = el("plain");
-field.value = starter;
-field.setSelectionRange(0, 0);
+const starter = field.defaultValue;
+const starterSVG = output.querySelector("svg");
+const defaultHint = el("message").textContent;
 let editor;
 let composing = false;
 let basicMode = false;
@@ -32,7 +32,7 @@ field.addEventListener("compositionstart", () => { composing = true; });
 field.addEventListener("compositionend", () => { composing = false; });
 field.addEventListener("input", () => { invalidate(); position(); });
 for (const event of ["select", "click", "keyup"]) field.addEventListener(event, position);
-field.addEventListener("focus", async () => {
+async function loadEditor() {
   try {
     const modules = await import("./vendor/latex-editor.mjs");
     if (composing) {
@@ -43,7 +43,9 @@ field.addEventListener("focus", async () => {
     basicMode = true;
     if (!documentMode && !el("bottom").hasAttribute("data-error")) message(editingHint());
   }
-}, { once: true });
+}
+if (document.activeElement === field) loadEditor();
+else field.addEventListener("focus", loadEditor, { once: true });
 
 function enhance({
   EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, defaultKeymap, history,
@@ -170,7 +172,7 @@ function unwrap(text) {
 
 function editingHint() {
   if (basicMode) return "高级编辑器暂不可用，可继续编辑和预览。";
-  return "输入命令时按 Tab 补全，选择模板会替换源码。";
+  return defaultHint;
 }
 
 function invalidate() {
@@ -198,7 +200,7 @@ function invalidate() {
   if (/\\(?:documentclass|begin\s*\{document\})/.test(source())) {
     return prompt("这是完整文档，请切换到「文档编译」");
   }
-  if (display && source() === starterPreview.source) return preview();
+  if (display && source() === starter) return preview();
   timer = setTimeout(preview, 220);
 }
 
@@ -211,13 +213,21 @@ async function preview() {
   rendering = true;
   el("stage").setAttribute("aria-busy", "true");
   try {
-    const result = display && body === starterPreview.source ? starterPreview : await renderer(body, { display, reset: true });
-    if (request !== revision) return;
-    prompt("");
-    const svg = new DOMParser().parseFromString(result.svg, "image/svg+xml").documentElement;
-    svg.setAttribute("aria-label", body);
-    output.append(svg);
-    mathml = result.mathml;
+    if (display && body === starter) {
+      if (!output.contains(starterSVG)) {
+        prompt("");
+        output.append(starterSVG);
+      }
+      mathml = output.dataset.mathml;
+    } else {
+      const result = await renderer(body, { display, reset: true });
+      if (request !== revision) return;
+      prompt("");
+      const svg = new DOMParser().parseFromString(result.svg, "image/svg+xml").documentElement;
+      svg.setAttribute("aria-label", body);
+      output.append(svg);
+      mathml = result.mathml;
+    }
     setExportState(true);
   } catch (error) {
     if (request !== revision) return;
@@ -275,17 +285,20 @@ el("templates").addEventListener("change", event => {
   if (documentMode) mode(false);
   setDisplay(true);
 });
-for (const group of symbols) el("group").add(new Option(group.name, String(el("group").length)));
+for (const group of symbols.slice(1)) el("group").add(new Option(group.name, String(el("group").length)));
 function symbolStrip() {
-  el("insert").replaceChildren(...symbols[el("group").selectedIndex].items.map(([name, text]) => {
-    const button = document.createElement("button");
-    button.textContent = name;
+  const strip = el("insert");
+  const items = symbols[el("group").selectedIndex].items;
+  items.forEach(([name, text], index) => {
+    const button = strip.children[index] || document.createElement("button");
+    if (button.textContent !== name) button.textContent = name;
     button.title = text;
     button.classList.toggle("word", /[\u4e00-\u9fff]/.test(name));
     button.onclick = () => insert(text);
-    return button;
-  }));
-  el("insert").scrollLeft = 0;
+    if (!button.parentNode) strip.append(button);
+  });
+  while (strip.childElementCount > items.length) strip.lastElementChild.remove();
+  strip.scrollLeft = 0;
 }
 el("group").onchange = symbolStrip;
 symbolStrip();
@@ -419,7 +432,7 @@ document.addEventListener("keydown", e => {
     preview();
   }
 });
-workspace.hidden = false;
-resize(100);
 position();
 invalidate();
+for (const controls of workspace.querySelectorAll("[inert]")) controls.inert = false;
+workspace.removeAttribute("data-pending");

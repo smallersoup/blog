@@ -20,7 +20,7 @@ def article_images(public):
     references = 0
     for page in sorted(public.rglob("index.html")):
         article = "/" + page.parent.relative_to(public).as_posix() + "/"
-        if "/posts/" not in article:
+        if not re.match(r"^/(?:en/)?(?:posts|ios|aigc)/", article):
             continue
 
         def address(src):

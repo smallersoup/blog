@@ -1,0 +1,84 @@
+"""Run with python3 -B -m unittest discover -s scripts/health."""
+
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+import summary
+
+
+class HealthTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.output = self.root / "toolbox-stats/health.json"
+
+    def capture(self, **statuses):
+        return summary.capture(statuses, "b" * 40, 123, self.root)
+
+    def test_real_report_formats(self):
+        (self.root / "seo.log").write_text(
+            "PASS: 258 sitemap pages, unique titles and descriptions, H1, canonical and tool guides\n"
+            "PASS: 20 reciprocal links between 14 articles and 15 tools\n"
+            "PASS: 340 HTML pages; unique head loaders; policy pages without tracking\n")
+        (self.root / "article-image-check.md").write_text(
+            "# 已发布文章图片检查\n\n534 处图片引用涉及 497 个默认地址及 954 个额外响应式地址。\n"
+            "检查 1451 个不同地址，解码或读取失败 3 个，缺少有效宽高的默认地址 1 个。\n"
+            "- https://example.com/private\n")
+        (self.root / "live.md").write_text(
+            "# 线上工具箱与看板检查\n\n本地目录包含 86 个中文工具和 12 个英文工具。\n"
+            "检查 101 个页面及 19 个资源，失败 0 项。\n")
+        os.utime(self.root / "live.md", (1767225600, 1767225600))
+        data = self.capture(seo="success", images="failure", live="success", links="failure")
+        rows = data["checks"]
+        self.assertEqual(rows["seo"]["counts"], {"sitemap": 258, "html": 340, "reciprocal": 20})
+        self.assertEqual(rows["images"]["counts"],
+                         {"references": 534, "urls": 1451, "failed": 3, "missingDimensions": 1})
+        self.assertEqual(rows["images"]["status"], "failure")
+        self.assertEqual(rows["live"]["counts"], {"pages": 101, "assets": 19, "failed": 0})
+        self.assertEqual(rows["live"]["at"], "2026-01-01T08:00:00+08:00")
+        self.assertEqual(rows["links"]["counts"], {})
+        self.assertNotIn("private", json.dumps(data))
+
+    def test_incomplete_or_skipped_checks_have_no_counts(self):
+        (self.root / "seo.log").write_text("PASS: 23 sitemap pages\nERROR\n")
+        (self.root / "live.md").write_text("\n\n\n检查 101 个页面及 19 个资源，失败 0 项。\n")
+        rows = self.capture(seo="failure", live="skipped", images="failure")["checks"]
+        self.assertNotIn("links", rows)
+        self.assertTrue(all(row["counts"] == {} for row in rows.values()))
+
+    def test_release_and_weekly_updates_preserve_unrelated_and_newer_results(self):
+        audit = self.capture(links="failure", live="success", seo="failure")
+        audit["checks"]["seo"]["at"] = "2025-12-31T23:59:59+08:00"
+        summary.merge(self.output, audit, self.output)
+        release = self.capture(images="success", seo="success")
+        summary.merge(self.output, release, self.output)
+        update = self.capture(live="failure")
+        summary.merge(self.output, update, self.output)
+        summary.merge(self.output, self.capture(images="failure"), self.output)
+        summary.merge(self.output, {"version": 1, "checks": {"seo": audit["checks"]["seo"]}}, self.output)
+        rows = json.loads(self.output.read_text())["checks"]
+        self.assertEqual(rows["seo"], release["checks"]["seo"])
+        self.assertEqual(rows["images"]["status"], "failure")
+        self.assertEqual(rows["links"], audit["checks"]["links"])
+        self.assertEqual(rows["live"], update["checks"]["live"])
+
+    def test_invalid_payload_is_not_published(self):
+        valid = self.capture(links="success", live="failure")
+        summary.merge(self.output, valid, self.output)
+        for change in ({"url": "secret"}, {"runId": True}, {"at": "2026-02-29T01:00:00+08:00"},
+                       {"revision": "X" * 40}, {"status": "unknown"}, {"counts": {"raw": "private"}},
+                       {"counts": {"pages": 9, "assets": False, "failed": 1}},
+                       {"counts": {"pages": 9, "assets": 9, "failed": -1}}):
+            bad = deepcopy(valid)
+            bad["checks"]["live"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                summary.merge(self.output, bad, self.output)
+        self.assertEqual(json.loads(self.output.read_text()), valid)
+        self.output.write_text('{"version":1,"checks":{"other":{}}}')
+        with self.assertRaises(ValueError):
+            summary.merge(self.output, valid, self.output)

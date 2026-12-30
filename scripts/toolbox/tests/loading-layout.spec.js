@@ -4,9 +4,10 @@ test.use({ serviceWorkers: "block" });
 for (const [tool, workspace, width, height] of [
   ["json", "#utility", 412, 823],
   ["latex", "#tex-workspace", 1350, 940],
+  ["latex", "#tex-workspace", 390, 844],
 ]) {
   test(
-    tool + " reserves its controls and workspace on a slow connection",
+    tool + " reserves its controls and workspace on a slow connection at " + width + "px",
     async ({ page }) => {
       await page.setViewportSize({ width, height });
       let release;
@@ -23,7 +24,20 @@ for (const [tool, workspace, width, height] of [
       const layout = () =>
         page.evaluate((selector) => {
           const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const tex = {};
+          if (selector === "#tex-workspace") {
+            for (const target of [
+              selector, "#tex-templates", "#tex-group", "#tex-insert", "#tex-editor",
+              "#tex-stage", "#tex-output svg", "#tex-bottom", ".tool-tabs", ".guide",
+            ]) {
+              const { x, y, width, height } = box(
+                document.querySelector(target + "-trigger") ? target + "-trigger" : target,
+              );
+              tex[target] = { x, y, width, height };
+            }
+          }
           return {
+            tex,
             nav: box(".topbar nav").x,
             editor: box(selector).y,
             height: box(selector).height,
@@ -44,7 +58,14 @@ for (const [tool, workspace, width, height] of [
               ),
             ),
         );
-        await expect(page.locator(workspace)).toBeHidden();
+        if (tool === "latex") {
+          await expect(page.locator(workspace)).toBeVisible();
+          await expect(page.locator("#tex-output svg")).toBeVisible();
+          await expect(page.locator("#tex-plain")).toHaveValue(/\\int/);
+          await expect(page.locator("#tex-insert button")).toHaveCount(16);
+        } else {
+          await expect(page.locator(workspace)).toBeHidden();
+        }
         initial = await layout();
       } finally {
         release();
@@ -59,8 +80,10 @@ for (const [tool, workspace, width, height] of [
       expect(initial.height).toBeGreaterThan(final.height * 0.9);
       if (tool === "json")
         expect(Math.abs(initial.guide - final.guide)).toBeLessThan(8);
-      if (tool === "latex")
+      if (tool === "latex") {
         await expect(page.locator("link[rel=stylesheet]")).toHaveCount(1);
+        expect(final.tex).toEqual(initial.tex);
+      }
     },
   );
 }

@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 from lxml import etree, html
 
+from health.summary import validate as validate_health
 
 def require(condition, message):
     if not condition:
@@ -56,6 +57,7 @@ def check_page(page, path, expected):
         require(any("noindex" in rule.lower() for rule in rules), "看板缺少 noindex")
         require(page.xpath("//script[@src]"), "看板缺少脚本")
         require(page.xpath('//button[@data-tab="performance"]'), "看板缺少性能页")
+        require(page.xpath('//button[@data-tab="health"]'), "看板缺少健康页")
         return
     canonical = expected.xpath('//link[@rel="canonical"]/@href')
     require(canonical and page.xpath('//link[@rel="canonical"]/@href') == canonical, "canonical 地址不匹配")
@@ -74,7 +76,9 @@ def check_page(page, path, expected):
 def check_asset(response, path):
     mime = response.headers.get("Content-Type", "").lower()
     require(response.content.strip(), "资源为空")
-    if path == "/toolbox-stats/performance.json":
+    if path == "/toolbox-stats/health.json":
+        validate_health(response.json())
+    elif path == "/toolbox-stats/performance.json":
         data = response.json()
         require(isinstance(data, dict) and data.get("version") == 1, "性能历史格式异常")
         samples = data.get("samples")
@@ -118,7 +122,8 @@ def audit(public, base):
         except (requests.RequestException, ValueError, OSError, SyntaxError, etree.ParserError) as error:
             return set(), str(error)
 
-    assets = {"/tools/sw.js", "/toolbox-stats/performance.js", "/toolbox-stats/performance.json"}
+    assets = {"/tools/sw.js", "/toolbox-stats/performance.js?v=3", "/toolbox-stats/performance.json",
+              "/toolbox-stats/health.js?v=1", "/toolbox-stats/health.json"}
     failures = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         for paths in (pages, assets):

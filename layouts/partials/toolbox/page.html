@@ -99,11 +99,11 @@
   <main class="shell" id="main"{{ if $deferred }} data-loading{{ end }}>
   {{ if $deferred }}
     <script>
-      // Each deferred tool unhides its top-level workspace when ready.
+      // The LaTeX editor is visible while its optional controls are loading.
       document.addEventListener("DOMContentLoaded", () => {
         const main = document.getElementById("main");
         main.removeAttribute("data-loading");
-        const missing = main.querySelector(":scope > :is(form, section)[hidden]");
+        const missing = main.querySelector(":scope > :is(form, section)[hidden], :scope > #tex-workspace[data-pending]");
         if (!missing) return;
         const notice = document.createElement("p");
         notice.className = "notice";

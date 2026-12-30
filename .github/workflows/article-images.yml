@@ -9,10 +9,13 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      health: ${{ steps.health.outputs.update }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+          persist-credentials: false
       - uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: '0.165.0'
@@ -25,6 +28,12 @@ jobs:
       - name: Decode original and responsive article images
         id: images
         run: python scripts/check-article-images.py public --report article-image-check.md
+      - name: Summarize image checks
+        id: health
+        if: ${{ !cancelled() && steps.images.outcome != 'skipped' }}
+        run: |
+          update=$(python3 scripts/health/summary.py capture --images "${{ steps.images.outcome }}")
+          echo "update=$update" >> "$GITHUB_OUTPUT"
       - name: Publish image summary
         if: always()
         run: |
@@ -43,3 +52,26 @@ jobs:
           name: article-image-check
           retention-days: 30
           path: article-image-check.md
+  publish:
+    needs: check
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.check.outputs.health != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    concurrency:
+      group: kubeinfo-gh-pages
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          sparse-checkout: toolbox-stats
+      - name: Update only the dashboard health summary
+        env:
+          HEALTH_UPDATE: ${{ needs.check.outputs.health }}
+        run: bash scripts/health/publish.sh

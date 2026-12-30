@@ -1,10 +1,15 @@
 <article class="simple-entry">
   {{ if eq .Params.heroStyle "column" }}
     {{ with partialCached "column-cover.html" .Params.featureimage .Params.featureimage }}
-      {{ $thumb := .Resize "600x webp q86" }}
+      {{ $small := .Resize "240x webp q82" }}
+      {{ $medium := .Resize "400x webp q82" }}
+      {{ $thumb := .Resize "600x webp q82" }}
+      {{ $lead := and page.IsHome (eq $ (index page.Paginator.Pages 0)) }}
       <a class="column-thumbnail" href="{{ $.RelPermalink }}" aria-hidden="true" tabindex="-1">
         <img class="nozoom" src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}"
-          height="{{ $thumb.Height }}" loading="lazy" decoding="async">
+          srcset="{{ $small.RelPermalink }} 240w, {{ $medium.RelPermalink }} 400w, {{ $thumb.RelPermalink }} 600w"
+          sizes="(min-width: 640px) min(30vw, 231px), calc(100vw - 48px)"
+          height="{{ $thumb.Height }}" {{ if $lead }}fetchpriority="high" loading="eager"{{ else }}loading="lazy"{{ end }} decoding="async">
       </a>
     {{ end }}
   {{ end }}

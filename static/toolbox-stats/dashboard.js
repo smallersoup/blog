@@ -16,7 +16,11 @@ const labels = {
   "/tools/feedback/": "工具反馈",
   "/en/tools/": "工具箱首页 · EN",
 };
-const sectionOf = (path) => path?.match(/^\/(?:en\/)?(posts|tools)\//)?.[1];
+// Keep article UV deduplication in Umami, including columns with custom URLs.
+const articlesPath = /^\/(en\/)?(posts|ios|aigc)\//;
+const articleScope = "re." + articlesPath.source.replaceAll("\\/", "/");
+const sectionOf = (path) =>
+  articlesPath.test(path) ? "posts" : path?.match(/^\/(?:en\/)?(tools)\//)?.[1];
 let pending;
 function node(tag, text) {
   const element = document.createElement(tag);
@@ -230,7 +234,7 @@ const comparison = el("comparison");
 const catalog = Object.create(null);
 const pages = Object.create(null);
 let catalogReady = false;
-let tab = ["all", "tools", "posts", "performance"].includes(initial.get("tab"))
+let tab = ["all", "tools", "posts", "performance", "health"].includes(initial.get("tab"))
   ? initial.get("tab")
   : sectionOf(initial.get("path")) || "all";
 
@@ -521,36 +525,63 @@ function rankings(data, prior, path, end) {
   if (data?.length >= 500) el("zero").textContent = "排行可能截断，无法判断";
 }
 
-function interactions(events, current) {
+function interactions(events, priorEvents, current, previous, year) {
   const names = {
-    "tool-search": "工具搜索",
+    "article-end": "到达正文末尾",
     "tool-convert": "转换成功",
     "tool-copy": "复制",
     "tool-download": "发起下载",
     "tool-favorite": "新增收藏",
-    "article-end": "到达正文末尾",
+    "tool-search": "工具搜索",
   };
+  // Only a complete set of event totals can establish that an event was absent.
+  const counts = (list) =>
+    list && list.length < 500 ? new Map(list.map(({ x, y }) => [x, y])) : null;
+  const now = counts(events),
+    before = counts(priorEvents);
+  const keys = Object.keys(names).filter(
+    (key) =>
+      (tab === "all" || (key === "article-end" ? "posts" : "tools") === tab) &&
+      (now?.has(key) || before?.has(key)),
+  );
   rows(
     "events",
-    events
-      ?.filter((r) => Object.hasOwn(names, r.x))
-      .map((r) => ({ x: names[r.x], y: r.y })),
+    now && keys.map((key) => ({ x: names[key], y: format(now.get(key) ?? 0) })),
   );
   el("event-note").textContent =
     tab === "tools"
       ? "首页收藏归入工具箱首页。"
       : "到达正文末尾每次打开最多记录一次，无法据此判断是否读完全文。";
-  const counts = new Map(events?.map(({ x, y }) => [x, y]));
-  const perHundred = events
-    ?.filter((r) => Object.hasOwn(names, r.x))
-    .map(({ x, y }) => ({
-      x: names[x],
-      y:
-        current?.pageviews > 0
-          ? ((100 * y) / current.pageviews).toFixed(1)
-          : "不可用",
-    }));
-  rows("frequency", perHundred);
+  function result(label, value, prior, delta) {
+    const row = node("div", "");
+    row.className = "row";
+    const name = node("span", label),
+      amount = node("b", value);
+    if (prior !== undefined) {
+      name.append(node("small", (year ? "去年同期 " : "上期 ") + prior));
+      amount.append(node("small", (year ? "同比 " : "环比 ") + delta));
+    }
+    row.append(name, amount);
+    return row;
+  }
+  const perHundred = (map, views, key) =>
+    map && valid(views) && views > 0
+      ? (100 * (map.get(key) ?? 0)) / views
+      : null;
+  const display = (n) => (valid(n) ? n.toFixed(1) : "不可用");
+  const frequency = el("frequency");
+  frequency.replaceChildren();
+  if (!now) frequency.append(node("p", "事件数据不完整，无法计算"));
+  else if (!keys.length) frequency.append(node("p", "此时段暂无记录"));
+  else
+    for (const key of keys) {
+      const rate = perHundred(now, current?.pageviews, key),
+        prior = perHundred(before, previous?.pageviews, key);
+      frequency.append(
+        result(names[key], display(rate), display(prior), change(rate, prior)),
+      );
+    }
+
   const outcomes = el("outcomes");
   outcomes.replaceChildren();
   for (const [prefix, label] of [
@@ -564,27 +595,34 @@ function interactions(events, current) {
       continue;
     const panel = node("div", "");
     panel.append(node("h3", label));
-    const [opened, empty, dismiss] = ["open", "empty", "dismiss"].map(
-      (name) => counts.get(prefix + "-search-" + name) ?? 0,
-    );
-    const total = opened + empty + dismiss;
-    if (!events || events.length >= 500)
-      panel.append(node("p", "事件数据不完整，无法计算"));
+    const searches = (map) => {
+      const [opened, empty, dismiss] = ["open", "empty", "dismiss"].map(
+        (name) => map?.get(prefix + "-search-" + name) ?? 0,
+      );
+      return { opened, empty, dismiss, total: opened + empty + dismiss };
+    };
+    const { opened, empty, dismiss, total } = searches(now);
+    if (!now) panel.append(node("p", "事件数据不完整，无法计算"));
     else if (!total) panel.append(node("p", "此时段还没有搜索结果记录"));
-    else
-      for (const [name, n] of [
-        ["打开结果", opened],
-        ["无匹配", empty],
-        ["有结果未打开", dismiss],
-      ]) {
-        const row = node("div", "");
-        row.className = "row";
-        row.append(
-          node("span", name),
-          node("b", format(n) + " · " + ((100 * n) / total).toFixed(1) + "%"),
-        );
-        panel.append(row);
-      }
+    else {
+      const value = (n) => format(n) + " · " + display((100 * n) / total) + "%";
+      const old = searches(before);
+      const prior = old.total ? (100 * old.empty) / old.total : null;
+      const rate = (100 * empty) / total;
+      const delta = valid(prior)
+        ? (rate > prior ? "+" : "") + (rate - prior).toFixed(1) + " 个百分点"
+        : "不可用";
+      panel.append(
+        result("打开结果", value(opened)),
+        result(
+          "无匹配",
+          value(empty),
+          valid(prior) ? display(prior) + "%" : "不可用",
+          delta,
+        ),
+        result("有结果未打开", value(dismiss)),
+      );
+    }
     outcomes.append(panel);
   }
 }
@@ -606,13 +644,23 @@ async function refresh() {
   const timer = setTimeout(() => controller.abort(), 20000);
   el("report").hidden = true;
   el("performance").hidden = true;
+  el("health").hidden = true;
   el("status").textContent =
     tab === "performance" ? "正在读取性能数据…" : "正在读取 Umami…";
   try {
+    if (tab === "health") {
+      if (location.protocol !== "file:")
+        history.replaceState(null, "", "?tab=health");
+      el("status").textContent = "各项检查独立更新，显示最近一次结果。";
+      const { showHealth } = await import("./health.js?v=1");
+      if (pending !== controller) return;
+      el("health").hidden = false;
+      return await showHealth(signal, () => pending === controller);
+    }
     const range = interval();
     const { start, end, baseline, baselineEnd, hourly, year } = range;
     const path = tools.value;
-    const filter = path || (tab === "all" ? "" : "c./" + tab + "/");
+    const filter = path || (tab === "posts" ? articleScope : tab === "tools" ? "c./tools/" : "");
     const params = new URLSearchParams({
       tab,
       path,
@@ -621,11 +669,15 @@ async function refresh() {
     });
     if (period.value === "custom")
       for (const id of ["from", "to"]) params.set(id, el(id).value);
-    if (tab === "performance") params.delete("comparison");
+    if (tab === "performance") {
+      params.delete("comparison");
+      if (new URLSearchParams(location.search).get("device") === "desktop")
+        params.set("device", "desktop");
+    }
     if (location.protocol !== "file:")
       history.replaceState(null, "", "?" + params);
     if (tab === "performance") {
-      const { showPerformance } = await import("./performance.js?v=2");
+      const { showPerformance } = await import("./performance.js?v=3");
       if (pending !== controller) return;
       el("status").textContent =
         date(start) +
@@ -700,6 +752,7 @@ async function refresh() {
       articles,
       utilities,
       events,
+      priorEvents,
       refs,
       ...groups
     ] = await Promise.all([
@@ -710,9 +763,10 @@ async function refresh() {
       get("path"),
       get("path", filter, true),
       get("stats", ""),
-      get("stats", "c./posts/"),
+      get("stats", articleScope),
       get("stats", "c./tools/"),
       get("event"),
+      get("event", filter, true),
       get("referrer"),
       get("country"),
       get("browser"),
@@ -743,7 +797,7 @@ async function refresh() {
         ),
       ),
     );
-    interactions(events, current);
+    interactions(events, priorEvents, current, previous, year);
     const span = (a, b) => date(a) + " 至 " + clock(b);
     el("status").textContent =
       span(start, end) +
@@ -756,7 +810,9 @@ async function refresh() {
   } catch (error) {
     if (pending === controller) {
       el("report").hidden = true;
-      el("status").textContent = error.message.startsWith("请选择")
+      el("status").textContent = tab === "health"
+        ? "巡检模块加载失败，请检查网络后刷新。"
+        : error.message.startsWith("请选择")
         ? error.message
         : tab === "performance"
           ? "性能模块加载失败，请检查网络后刷新。"
@@ -766,10 +822,24 @@ async function refresh() {
     clearTimeout(timer);
   }
 }
-function selectTab(id, path = "") {
+let ready;
+async function selectTab(id, path = "") {
   tab = id;
   for (const b of document.querySelectorAll("[data-tab]"))
     b.setAttribute("aria-pressed", String(b.dataset.tab === id));
+  document.querySelector("form").hidden = id === "health";
+  if (id === "health") {
+    el("range").hidden = true;
+    return refresh();
+  }
+  if (!ready) {
+    pending?.abort();
+    el("health").hidden = true;
+    el("status").textContent = "正在读取页面目录…";
+    ready = init();
+  }
+  await ready;
+  if (tab !== id) return;
   tools.replaceChildren(
     new Option(
       {
@@ -832,8 +902,8 @@ async function init() {
     el("from").onchange =
     el("to").onchange =
       refresh;
-  for (const b of document.querySelectorAll("[data-tab]"))
-    b.onclick = () => selectTab(b.dataset.tab);
-  selectTab(tab, initial.get("path"));
 }
-init();
+for (const b of document.querySelectorAll("[data-tab]"))
+  b.onclick = () => selectTab(b.dataset.tab);
+el("retry-health").onclick = refresh;
+selectTab(tab, initial.get("path"));

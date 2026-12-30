@@ -1,37 +1,40 @@
-<noscript><p class="notice">请启用 JavaScript 以编辑和预览公式。</p></noscript>
-<section id="tex-workspace" aria-label="LaTeX 工作区" hidden>
-  <div class="tex-bar">
+{{- $starter := resources.Get "tools/starter.json" | transform.Unmarshal -}}
+<noscript><style>#tex-workspace{display:none}</style><p class="notice">请启用 JavaScript 以编辑和预览公式。</p></noscript>
+<section id="tex-workspace" aria-label="LaTeX 工作区" data-pending>
+  <div class="tex-bar" inert>
     <div class="tex-switch" role="group" aria-label="编辑模式">
       <button id="tex-live" aria-pressed="true">公式预览</button>
       <button id="tex-document" aria-pressed="false">文档编译</button>
     </div>
     <div class="tex-options">
       <label class="visually-hidden" for="tex-templates">学科模板</label>
-      <select id="tex-templates"><option value="" disabled selected>选择学科模板</option></select>
+      <select id="tex-templates"><option value="" disabled selected>学科模板</option></select>
       <button id="tex-focus" aria-pressed="false" title="切换全屏编辑">
         <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg>
         <span>全屏</span>
       </button>
     </div>
   </div>
-  <div class="tex-symbols">
+  <div class="tex-symbols" inert>
     <label class="visually-hidden" for="tex-group">符号分组</label>
-    <select id="tex-group"></select>
-    <div id="tex-insert" role="group" aria-label="插入符号"></div>
+    <select id="tex-group"><option value="0">常用</option></select>
+    <div id="tex-insert" role="group" aria-label="插入符号">
+      {{ range slice "a⁄b" "√" "ⁿ√" "x²" "xₙ" "∑" "∫" "lim" "( )" "∞" "±" "×" "≠" "≤" "≥" "≈" }}<button>{{ . }}</button>{{ end }}
+    </div>
   </div>
   <div class="tex-panes">
     <section class="tex-pane" aria-labelledby="tex-label">
       <div class="tex-head">
         <h2 id="tex-label">LaTeX 源码</h2>
-        <div class="tex-actions">
+        <div class="tex-actions" inert>
           <button id="tex-example" hidden>示例文档</button>
           <label class="tex-file">打开 .tex<input class="visually-hidden" type="file" id="tex-file" accept=".tex,.txt,text/plain"></label>
           <button id="tex-clear">清空</button>
         </div>
       </div>
-      <div id="tex-editor"><textarea id="tex-plain" aria-labelledby="tex-label" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea></div>
-      <div class="tex-foot">
-        <span id="tex-position"></span>
+      <div id="tex-editor"><textarea id="tex-plain" aria-labelledby="tex-label" spellcheck="false" autocorrect="off" autocapitalize="off">{{ $starter.source }}</textarea></div>
+      <div class="tex-foot" inert>
+        <span id="tex-position">行 1 · 列 1</span>
         <div class="tex-actions">
           <button id="tex-save">保存 .tex</button>
           <button id="tex-copy">复制源码</button>
@@ -41,17 +44,17 @@
     <section class="tex-pane" aria-labelledby="tex-preview-label">
       <div class="tex-head">
         <h2 id="tex-preview-label">实时预览</h2>
-        <div class="tex-actions" id="tex-view">
+        <div class="tex-actions" id="tex-view" inert>
           <button id="tex-display" aria-pressed="true">行间</button>
           <button id="tex-inline" aria-pressed="false">行内</button>
         </div>
         <button class="button primary" id="tex-compile" type="button" hidden>编译 PDF</button>
       </div>
       <div id="tex-stage" tabindex="0" aria-label="预览区域">
-        <div id="tex-output"></div>
-        <p id="tex-prompt" role="status">正在加载公式引擎…</p>
+        <div id="tex-output" data-mathml="{{ $starter.mathml }}">{{ replace $starter.svg "<svg " (printf "<svg aria-label=\"%s\" " (htmlEscape $starter.source)) | safeHTML }}</div>
+        <p id="tex-prompt" role="status" hidden></p>
       </div>
-      <div class="tex-foot">
+      <div class="tex-foot" inert>
         <div class="tex-actions" id="tex-zoom">
           <button id="tex-smaller" aria-label="缩小">−</button>
           <button id="tex-scale" title="还原缩放">100%</button>
@@ -71,7 +74,7 @@
   </div>
   <div id="tex-bottom">
     <span id="tex-engine">MathJax 4</span>
-    <span id="tex-message" role="status"></span>
+    <span id="tex-message" role="status">输入命令时按 Tab 补全，选择模板会替换源码。</span>
     <button id="tex-locate" hidden>定位错误</button>
   </div>
 </section>

@@ -75,7 +75,7 @@ jobs:
       contents: write
     concurrency:
       group: kubeinfo-gh-pages
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v4
         with:

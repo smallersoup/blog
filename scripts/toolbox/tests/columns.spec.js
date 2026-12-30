@@ -88,3 +88,16 @@ test("column thumbnails, article covers and social images load locally", async (
     expect(social.headers()["content-type"]).toBe("image/jpeg");
   }
 });
+
+test("only the leading home cover gets high priority and thumbnails use responsive sources", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const covers = page.locator(".column-thumbnail img");
+  const count = await covers.count();
+  expect(count).toBeGreaterThan(0);
+  const first = await page.locator(".simple-entry").first().locator(".column-thumbnail img").count();
+  await expect(page.locator('.column-thumbnail img[fetchpriority="high"][loading="eager"]')).toHaveCount(first);
+  await expect(page.locator('.column-thumbnail img[loading="lazy"]')).toHaveCount(count - first);
+  await expect(covers.first()).toHaveAttribute("srcset", /240w.*400w.*600w/);
+  await expect.poll(() => covers.first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+});

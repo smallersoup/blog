@@ -3,16 +3,30 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '25 2 * * 1'
+  workflow_run:
+    workflows: ["github pages"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+env:
+  EXPECTED_RELEASE: ${{ github.event.workflow_run.head_sha }}
 jobs:
   audit:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    outputs:
+      health: ${{ steps.health.outputs.update }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: recursive
+          persist-credentials: false
       - uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: '0.165.0'
@@ -21,6 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
+        if: github.event_name != 'workflow_run'
         with:
           node-version: 24
       - name: Build site
@@ -28,17 +43,24 @@ jobs:
         run: hugo --minify
       - name: Check SEO, internal links and AdSense
         id: seo
+        if: github.event_name != 'workflow_run'
         shell: bash
         run: python3 scripts/check-adsense-pages.py public 2>&1 | tee seo.log
+      - name: Wait for the release to go live
+        id: released
+        if: github.event_name == 'workflow_run'
+        run: bash scripts/health/verify-live.sh 30
       - name: Check deployed tools, dashboard and PWA
         id: live
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: >-
+          !cancelled() && steps.build.outcome == 'success' &&
+          (github.event_name != 'workflow_run' || steps.released.outcome == 'success')
         run: |
           python -m pip install lxml requests
           python scripts/check-live-site.py public --report live.md
       - name: Measure production pages
         id: lighthouse
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && github.event_name != 'workflow_run' }}
         run: |
           failed=0
           for page in tools/ tools/latex/ posts/pod-pending/; do
@@ -48,17 +70,32 @@ jobs:
           exit "$failed"
       - name: Check published article links
         id: links
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && github.event_name != 'workflow_run' }}
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --root-dir "${{ github.workspace }}/public" --exclude-all-private --max-concurrency 4 --timeout 15 --no-progress 'public/posts/**/index.html'
+          args: >-
+            --root-dir "${{ github.workspace }}/public" --exclude-all-private
+            --max-concurrency 4 --timeout 15 --no-progress
+            'public/posts/**/index.html' 'public/ios/**/index.html' 'public/aigc/**/index.html'
           output: links.md
           fail: true
+      - name: Summarize completed audits
+        id: health
+        if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            bash scripts/health/verify-live.sh 1
+            args=(--revision "$EXPECTED_RELEASE")
+          else
+            args=(--seo "${{ steps.seo.outcome }}" --links "${{ steps.links.outcome }}")
+          fi
+          update=$(python3 scripts/health/summary.py capture --live "${{ steps.live.outcome }}" "${args[@]}")
+          echo "update=$update" >> "$GITHUB_OUTPUT"
       - name: Publish audit summary
         if: always()
         run: |
           {
-            echo '## 每周站点巡检'
+            echo '## 站点巡检'
             echo
             echo '| 构建 | SEO 与内链 | 线上验收 | Lighthouse | 文章链接 |'
             echo '|---|---|---|---|---|'
@@ -80,3 +117,26 @@ jobs:
             performance.md
             lh-*.json
             links.md
+  publish:
+    needs: audit
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.audit.outputs.health != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    concurrency:
+      group: kubeinfo-gh-pages
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          sparse-checkout: toolbox-stats
+      - name: Update only the dashboard health summary
+        env:
+          HEALTH_UPDATE: ${{ needs.audit.outputs.health }}
+        run: bash scripts/health/publish.sh
