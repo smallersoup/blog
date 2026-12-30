@@ -130,26 +130,7 @@ function mount() {
   const copy = byId("copy-result"),
     save = byId("save-result"),
     sample = byId("sample");
-  const fields = [];
-  function field(name, type, value) {
-    const label = document.createElement("label");
-    label.append(name);
-    const el = document.createElement(type === "select" ? "select" : "input");
-    el.id = "option-" + fields.length;
-    if (type === "select") for (const v of value) el.add(new Option(v, v));
-    else if (type === "checkbox") {
-      el.type = type;
-      el.checked = value;
-      label.className = "check";
-    } else {
-      el.type = type;
-      el.value = value;
-    }
-    label.append(el);
-    byId("fields").append(label);
-    fields.push(el);
-    return el;
-  }
+  const fields = Array.from(byId("fields").querySelectorAll("input, select"));
   if (examples[key]) {
     source.placeholder = examples[key];
     sample.onclick = () => {
@@ -157,41 +138,6 @@ function mount() {
       clear();
       source.focus();
     };
-  } else sample.hidden = byId("source-label").hidden = true;
-  if (key === "chmod") {
-    for (const who of t(
-      ["所有者", "用户组", "其他"],
-      ["Owner", "Group", "Other"],
-    )) {
-      for (const [i, right] of t(
-        ["读", "写", "执行"],
-        ["read", "write", "execute"],
-      ).entries()) {
-        field(who + " " + right, "checkbox", !i || fields.length === 1);
-      }
-    }
-  }
-  if (key === "cron-builder") {
-    const labels = t(
-      ["分钟", "小时", "日期", "月份", "星期 (0 = 周日)"],
-      ["Minute", "Hour", "Day", "Month", "Weekday (0 = Sun)"],
-    );
-    [60, 24, 31, 12, 7].forEach((n, i) => {
-      const options = Array.from(
-        { length: n },
-        (_, k) => k + Number(i === 2 || i === 3),
-      );
-      if (!i) options.unshift("*/5", "*/10", "*/15", "*/30");
-      if (i === 4) options.unshift("1-5", "0,6");
-      field(labels[i], "select", ["*", ...options]);
-    });
-  }
-  if (key === "curl-code")
-    field(t("语言", "Language"), "select", ["Python", "Go", "Java"]);
-  if (key === "image-kb") {
-    field(t("静态图片", "Still image"), "file", "").accept =
-      "image/png,image/jpeg,image/webp";
-    field(t("目标 KB", "Target KB"), "number", 100).min = 1;
   }
   let revision = 0,
     blob;
@@ -302,6 +248,7 @@ function mount() {
           t("请检查输入 · ", "Check input · ") + error.message;
     }
   };
+  form.querySelector('button[type="submit"]').disabled = false;
   copy.onclick = async () => {
     try {
       if (key === "wechat-md") {
