@@ -131,3 +131,36 @@ test("home omits unused files and zoom works on an article", async ({
   await page.keyboard.press("Escape");
   await expect(page.locator(".medium-zoom-image--opened")).toHaveCount(0);
 });
+
+test("workbench options are ready before JS and keep early selections in both languages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const lang of ["", "/en"]) {
+    let resume;
+    const pending = new Promise((resolve) => {
+      resume = resolve;
+    });
+    const bundle = /\/workbench\.bundle\./;
+    await page.route(bundle, async (route) => {
+      await pending;
+      await route.continue();
+    });
+    const submit = page.locator("#bench button[type=submit]");
+    try {
+      await page.goto(lang + "/tools/cron-builder/", { waitUntil: "commit" });
+      await expect(page.locator("#fields select")).toHaveCount(5);
+      await expect(submit).toBeDisabled();
+      await expect(page.locator("#source-label")).toBeHidden();
+      await page.selectOption("#option-0", "*/10");
+      await page.selectOption("#option-4", "1-5");
+    } finally {
+      resume();
+    }
+    await page.waitForLoadState("domcontentloaded");
+    await page.unroute(bundle);
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.locator("#result")).toHaveValue(/\*\/10 \* \* \* 1-5/);
+  }
+});

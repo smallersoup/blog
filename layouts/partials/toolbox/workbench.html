@@ -1,13 +1,14 @@
 {{ $en := eq .Language.Lang "en" }}
+{{ $noText := in (slice "chmod" "cron-builder" "image-kb") .Params.tool }}
 <form class="panel utility" id="bench" autocomplete="off" {{ if eq .Params.tool "mermaid" }}data-renderer="{{ partialCached "toolbox/asset-url.html" "tools/vendor/mermaid.min.js" "tools/vendor/mermaid.min.js" }}"{{ end }}>
-<div class="utility-options" id="fields"></div>
+<div class="utility-options" id="fields">{{ partial "toolbox/workbench-fields.html" . }}</div>
 <div class="utility-grid">
-<label id="source-label">{{ cond $en "Input" "输入" }}<textarea id="source" rows="12" spellcheck="false"></textarea></label>
+<label id="source-label"{{ if $noText }} hidden{{ end }}>{{ cond $en "Input" "输入" }}<textarea id="source" rows="12" spellcheck="false"></textarea></label>
 <label>{{ cond $en "Result" "结果" }}<textarea readonly id="result" rows="12" spellcheck="false"></textarea></label>
 </div>
 <div class="actions">
-<button class="button primary" type="submit">{{ cond $en "Run" "运行" }}</button>
-<button class="button outline" type="button" id="sample">{{ cond $en "Example" "填入示例" }}</button>
+<button class="button primary" type="submit" disabled>{{ cond $en "Run" "运行" }}</button>
+<button class="button outline" type="button" id="sample"{{ if $noText }} hidden{{ end }}>{{ cond $en "Example" "填入示例" }}</button>
 <button class="button outline" type="button" id="copy-result" disabled>{{ cond $en "Copy" "复制结果" }}</button>
 <button class="button outline" type="button" id="save-result" disabled>{{ cond $en "Download" "下载结果" }}</button>
 </div>

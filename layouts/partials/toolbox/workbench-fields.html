@@ -1,0 +1,30 @@
+{{- $en := eq .Language.Lang "en" -}}
+{{- if eq .Params.tool "chmod" -}}
+  {{- $people := cond $en (slice "Owner" "Group" "Other") (slice "所有者" "用户组" "其他") -}}
+  {{- $rights := cond $en (slice "read" "write" "execute") (slice "读" "写" "执行") -}}
+  {{- range $group, $person := $people -}}
+    {{- range $bit, $right := $rights -}}
+      {{- $index := add (mul $group 3) $bit -}}
+      <label class="check">{{ $person }} {{ $right }}<input type="checkbox" id="option-{{ $index }}"{{ if or (eq $bit 0) (eq $index 1) }} checked{{ end }}></label>
+    {{- end -}}
+  {{- end -}}
+{{- else if eq .Params.tool "cron-builder" -}}
+  {{- $names := cond $en (slice "Minute" "Hour" "Day" "Month" "Weekday (0 = Sun)") (slice "分钟" "小时" "日期" "月份" "星期 (0 = 周日)") -}}
+  {{- range $i, $last := slice 59 23 31 12 6 -}}
+    {{- $first := cond (or (eq $i 2) (eq $i 3)) 1 0 -}}
+    <label>{{ index $names $i }}<select id="option-{{ $i }}">
+      <option>*</option>
+      {{- if eq $i 0 -}}
+        <option>*/5</option><option>*/10</option><option>*/15</option><option>*/30</option>
+      {{- else if eq $i 4 -}}
+        <option>1-5</option><option>0,6</option>
+      {{- end -}}
+      {{- range seq $first $last }}<option>{{ . }}</option>{{ end -}}
+    </select></label>
+  {{- end -}}
+{{- else if eq .Params.tool "curl-code" -}}
+  <label>{{ cond $en "Language" "语言" }}<select id="option-0"><option>Python</option><option>Go</option><option>Java</option></select></label>
+{{- else if eq .Params.tool "image-kb" -}}
+  <label>{{ cond $en "Still image" "静态图片" }}<input id="option-0" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>{{ cond $en "Target KB" "目标 KB" }}<input id="option-1" type="number" min="1" value="100"></label>
+{{- end -}}

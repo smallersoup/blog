@@ -388,6 +388,9 @@ kbd {
 #key-guide button { font-size: 1.2rem; }
 #key-guide p { padding: .7rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
 
+/* Keep native controls aligned when the searchable menu takes over. */
+#fields select:not(.visually-hidden) { min-height: 44px; }
+[data-tool="curl-code"] #fields label { min-width: min(10rem, 100%); }
 select.visually-hidden { width: 1px; padding: 0; border: none; }
 .choice-trigger {
   width: 100%;
