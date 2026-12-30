@@ -339,7 +339,7 @@ test("compare and merge text", async ({ page }) => {
   await page.getByRole("button", { name: "采用右侧", exact: true }).click();
   assert.equal(await page.locator("#merged-content").inputValue(), "A\nB\nR\n");
 });
-test("compare folders and download merged archive", async ({ page }) => {
+test("compare folders and download merged archive", async ({ page, browserName }) => {
   const temp = test.info().outputPath("folders");
   await fs.mkdir(temp, { recursive: true });
   for (const side of ["left", "right"]) {
@@ -352,8 +352,29 @@ test("compare folders and download merged archive", async ({ page }) => {
   for (const side of ["left", "right"]) {
     const input = page.locator("#side-" + side);
     await expect(input).toBeVisible();
-    await input.setInputFiles(temp + "/" + side, { timeout: 15000 });
-    await expect.poll(() => input.evaluate(el => el.files.length)).toBe(3);
+    // On Linux WebKit, directory selection can fire before Playwright installs
+    // its own input listener. Observe the native events before starting the upload.
+    if (browserName === "webkit") {
+      await input.evaluate(el => {
+        el.uploadEvents = [];
+        for (const type of ["input", "change"]) {
+          el.addEventListener(type, e => {
+            if (e.isTrusted) el.uploadEvents.push(e.type);
+          }, { once: true });
+        }
+      });
+    }
+    try {
+      await input.setInputFiles(temp + "/" + side, { timeout: browserName === "webkit" ? 8000 : 15000 });
+    } catch (error) {
+      if (browserName !== "webkit" || error.name !== "TimeoutError") throw error;
+      expect(await input.evaluate(el => el.uploadEvents)).toEqual(["input", "change"]);
+      test.info().annotations.push({ type: "WebKit", description: side + " directory events preceded upload acknowledgement" });
+    }
+    const paths = ["same.txt", "change.txt", side + ".txt"].map(name => side + "/" + name).sort();
+    await expect.poll(() => input.evaluate(el =>
+      Array.from(el.files, file => file.webkitRelativePath).sort()
+    )).toEqual(paths);
   }
   await page.locator("#files-run").click();
   await page.locator("#file-results").waitFor({ state: "visible" });
