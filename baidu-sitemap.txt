@@ -1,6 +1,5 @@
 https://kubeinfo.cn/
 https://kubeinfo.cn/about/
-https://kubeinfo.cn/aigc/
 https://kubeinfo.cn/aigc/mira-multi-agent-workspace/
 https://kubeinfo.cn/categories/
 https://kubeinfo.cn/categories/ai-%E5%B7%A5%E5%85%B7/
@@ -34,7 +33,6 @@ https://kubeinfo.cn/en/tools/nginx-format/
 https://kubeinfo.cn/en/tools/promql/
 https://kubeinfo.cn/en/tools/wechat-md/
 https://kubeinfo.cn/examples/
-https://kubeinfo.cn/ios/
 https://kubeinfo.cn/ios/iphone-ipa-signing/
 https://kubeinfo.cn/ios/stardive/
 https://kubeinfo.cn/ios/wechat-spotify/
