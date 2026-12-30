@@ -96,6 +96,11 @@ class MeasureTest(unittest.TestCase):
 
     def test_diagnostics_only_use_fixed_labels(self):
         report = example()
+        report["environment"] = {"hostUserAgent": "HeadlessChrome/159.0 private"}
+        report["audits"]["network-requests"]["details"]["items"].extend([
+            {"url": measure.SITE + "/secret.css", "resourceType": "Stylesheet", "statusCode": 404},
+            {"url": "https://private.example/script.js", "resourceType": "Script", "statusCode": 500},
+        ])
         report["audits"]["long-tasks"] = {"details": {"items": [
             {"url": "https://kubeinfo.cn/tools/", "duration": 55},
             {"url": "https://private.example/path?q=secret", "duration": 321},
@@ -106,7 +111,9 @@ class MeasureTest(unittest.TestCase):
         row = measure.extract(report, "/tools/", "mobile")
         notes = measure.diagnostic_summary(report, row)
         self.assertIn("最长任务 321 ms（第三方资源）", notes)
-        self.assertIn("最大位移涉及说明区", notes)
+        self.assertIn("最大位移涉及说明区（0.6000）", notes)
+        self.assertIn("Chrome 159", notes)
+        self.assertIn("站内脚本和样式请求失败 1 次", notes)
         self.assertNotRegex(notes, r"private|secret|https|selector")
 
     def test_window_and_latest_same_day(self):

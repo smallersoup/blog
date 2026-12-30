@@ -31,3 +31,11 @@ Chromium 中分别推迟公共脚本、页面脚本和两者一起推迟，延�
 Hugo 生产构建、360 项 Playwright 测试以及 8 项性能采集与归档测试通过。Chromium 和 WebKit 运行于 macOS ARM64，Firefox 运行于本机 Lima 内的 Linux ARM64 容器。图片解码复查 1451 个地址，页面验收 101 个页面和 19 项资源，均未发现失败。
 
 上线后的测量见[性能看板](https://kubeinfo.cn/toolbox-stats/?tab=performance)和[每日检测记录](https://github.com/smallersoup/blog/actions/workflows/performance.yml)。每页同一设备同一天仅保留最后一次成功测量。
+
+## 线上复测与发布期间的缓存
+
+12 月 30 日 10 时 22 分开始的 GitHub Actions 检测中，首页移动端从 41 次请求、434937 字节降至 35 次、392365 字节，TBT 从 670 降至 239 毫秒。JSON 移动端 CLS 从 0.6133 降至 0。LaTeX 桌面端连续两轮分别为 0.0004 和 0.4041。当天下午本地 Lighthouse 访问线上站点，测得首页移动端 TBT 为 0 毫秒，JSON 移动端和 LaTeX 桌面端 CLS 分别为 0.0016 和 0.0004。
+
+发布期间曾从缓存的 JSON 工具页请求到已删除的旧样式表，返回 HTTP 404。在 LaTeX 桌面端模拟样式表返回 404，测得 CLS 为 0.3715 至 0.3804。缺少当次线上请求明细，无法据此认定 LaTeX 波动的原因。后续 Actions 摘要会记录 Chrome 主版本、站内脚本和样式请求失败次数、最大位移分数与涉及的页面区域。
+
+发布前运行 `scripts/performance/retain_assets.py`，从最近三次更新版本标记的发布中，按 HTML 和搜索索引的实际引用补回带内容指纹的资源。文件写入前检查 SHA-256 或 SHA-512。旧搜索分片的每个网址与正文都必须仍存在于新构建中。旧网页、索引、Service Worker 和看板数据不由该脚本复制。每天的检测提交不占用保留次数。用三次发布记录和全新构建试跑，补回 8 份资源，其中包括报错的旧样式表。Cloudflare 缓存规则保持原样。

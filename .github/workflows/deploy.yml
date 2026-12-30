@@ -82,6 +82,9 @@ jobs:
           python3 scripts/performance/merge.py "$RUNNER_TEMP/previous.json" "static/$history" "public/$history"
           printf '%s\n' "$GITHUB_SHA" > public/toolbox-stats/release.txt
 
+      - name: Keep fingerprinted assets used by cached pages and search indexes
+        run: python3 scripts/performance/retain_assets.py public
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:

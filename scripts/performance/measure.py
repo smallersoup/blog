@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -129,6 +130,14 @@ def diagnostic_summary(report, row):
     """Use fixed labels in Actions. Do not publish request URLs, DOM text or raw traces."""
     audits = report["audits"]
     notes = [f"TBT {row['tbt']} ms", f"CLS {row['cls']}"]
+    chrome = re.search(r"Chrome/([0-9]{1,4})\.", report.get("environment", {}).get("hostUserAgent", ""))
+    if chrome:
+        notes.append("Chrome " + chrome[1])
+    requests = audits["network-requests"]["details"]["items"]
+    failures = sum(1 for req in requests if req.get("url", "").startswith(SITE + "/")
+                   and req.get("resourceType") in ("Script", "Stylesheet")
+                   and (req.get("statusCode", 0) == 0 or req["statusCode"] >= 400))
+    notes.append(f"站内脚本和样式请求失败 {failures} 次")
     tasks = audits.get("long-tasks", {}).get("details", {}).get("items", [])
     if tasks:
         longest = max(tasks, key=lambda task: task.get("duration", 0))
@@ -152,7 +161,7 @@ def diagnostic_summary(report, row):
             ".tex-": "公式工作区", ".simple-home": "首页介绍", ".article-content": "文章正文",
         }
         region = next((label for key, label in regions.items() if key in selector), "其他区域")
-        notes.append("最大位移涉及" + region)
+        notes.append(f"最大位移涉及{region}（{largest.get('score', 0):.4f}）")
     return " · ".join(notes)
 
 
