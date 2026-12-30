@@ -1,5 +1,9 @@
 ---
 title: "在 iPhone 上装好 Stardive，试着说一句「打开计算器」"
+featureimage: "img/covers/stardive.jpg"
+images: ["/img/covers/stardive.jpg"]
+showHero: true
+heroStyle: column
 linkTitle: "第2篇 · 安装 Stardive"
 url: /ios/stardive/
 date: 2026-12-30T20:00:00+08:00

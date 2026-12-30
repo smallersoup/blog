@@ -1042,6 +1042,28 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 }
 .simple-entry, #single_header h1 { overflow-wrap: anywhere; }
 
+/* Keep the full illustration visible while trimming the blank paper margins. */
+.column-cover, .column-thumbnail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.35;
+  object-fit: cover;
+  border-radius: .75rem;
+  border: 1px solid rgba(var(--color-neutral-400), .22);
+}
+.column-cover { max-width: 38rem; margin-top: 1.5rem; }
+.column-thumbnail { display: block; margin-bottom: 1rem; }
+@media (min-width: 640px) {
+  .simple-entry:has(.column-thumbnail) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30%;
+    column-gap: 1.25rem;
+  }
+  .column-thumbnail { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }
+  .column-thumbnail img { aspect-ratio: 1.65; }
+}
+
 /* Keep the artwork outside the original WeChat code. */
 .article-wechat {
   position: relative;

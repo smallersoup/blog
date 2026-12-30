@@ -54,3 +54,37 @@ test("long app names wrap inside the article title with wider fonts", async ({ p
   await expect(heading).toContainText("PancakeRestore");
   expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test("the original Mira URL still redirects to the AIGC article", async ({ page, request }) => {
+  // Serve the target from the local build when the alias sends the browser to production.
+  const target = "https://kubeinfo.cn" + mira;
+  await page.route(target, async route =>
+    route.fulfill({ response: await request.get(mira) })
+  );
+  await page.goto("/posts/mira-multi-agent-workspace/", { waitUntil: "commit" });
+  await expect(page).toHaveURL(target);
+  await expect(page.locator("h1")).toContainText("Mira");
+});
+
+test("column thumbnails, article covers and social images load locally", async ({ page, request }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const [section, paths] of [["/ios/", ios], ["/aigc/", [mira]]]) {
+    await page.goto(section);
+    for (const path of paths) {
+      const thumb = page.locator(`.column-thumbnail[href="${path}"] img`);
+      await thumb.scrollIntoViewIfNeeded();
+      await expect.poll(() => thumb.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+  for (const path of [...ios, mira]) {
+    await page.goto(path);
+    const cover = page.locator("img.column-cover");
+    await expect(cover).toBeVisible();
+    await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    const image = "https://kubeinfo.cn" + (await cover.getAttribute("src"));
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", image);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image);
+    const social = await request.get(new URL(image).pathname);
+    expect(social.headers()["content-type"]).toBe("image/jpeg");
+  }
+});

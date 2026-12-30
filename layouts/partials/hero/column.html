@@ -1,0 +1,8 @@
+{{ with resources.Get .Params.featureimage }}
+  {{ $webp := .Resize "1080x webp q88" }}
+  <picture>
+    <source type="image/webp" srcset="{{ $webp.RelPermalink }}">
+    <img class="column-cover nozoom" src="{{ .RelPermalink }}" alt=""
+      width="{{ .Width }}" height="{{ .Height }}" fetchpriority="high">
+  </picture>
+{{ end }}
