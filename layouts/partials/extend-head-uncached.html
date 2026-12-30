@@ -1,9 +1,24 @@
-{{/* Blowfish normally includes both zoom scripts on every page, even lists with only a logo. */}}
-{{ if and .IsPage (or (eq .Section "posts") (in .Content "<img")) }}
-  {{ $style := resources.Get "lib/zoom/style.css" }}
-  {{ $zoom := slice (resources.Get "lib/zoom/zoom.min.umd.js") (resources.Get "js/medium-zoom.js") | resources.Concat "js/article-zoom.js" | minify | fingerprint "sha256" }}
-  <style>{{ $style.Content | safeCSS }}</style>
-  <script defer src="{{ $zoom.RelPermalink }}" integrity="{{ $zoom.Data.Integrity }}"></script>
+{{/* Only request the deferred controls that this page uses. */}}
+{{ if .IsPage }}
+  {{ $scripts := slice }}
+  {{ if or site.Params.enableA11y (.Params.showZenMode | default site.Params.article.showZenMode) }}
+    {{ $scripts = $scripts | append (resources.Get "js/zen-mode.js") }}
+  {{ end }}
+  {{ if eq .Section "posts" }}
+    {{ $scripts = $scripts | append (resources.Get "js/article-reading.js") }}
+  {{ end }}
+  {{ if or (eq .Section "posts") (in .Content "<img") }}
+    {{ $style := resources.Get "lib/zoom/style.css" }}
+    <style>{{ $style.Content | safeCSS }}</style>
+    {{ $scripts = $scripts | append (resources.Get "lib/zoom/zoom.min.umd.js") (resources.Get "js/medium-zoom.js") }}
+  {{ end }}
+  {{ with $scripts }}
+    {{ $names := slice }}
+    {{ range . }}{{ $names = $names | append (path.BaseName .Name) }}{{ end }}
+    {{ $target := printf "js/%s.js" (delimit $names "-") }}
+    {{ $bundle := . | resources.Concat $target | minify | fingerprint "sha256" }}
+    <script defer src="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}"></script>
+  {{ end }}
 {{ end }}
 
 {{/* Keep advertising out of redirect, policy, search and taxonomy pages. */}}

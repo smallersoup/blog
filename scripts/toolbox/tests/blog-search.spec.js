@@ -118,3 +118,30 @@ test("blog search records only one outcome per completed dialog and no terms", a
   await page.keyboard.press("Escape");
   expect(await page.evaluate(()=>window.results)).toEqual([["site-search-open"],["site-search-dismiss"],["site-search-empty"]]);
 });
+
+test("the blog loads Fuse only on demand and can retry without refetching the index", async ({ page }) => {
+  let engines = 0, indexes = 0;
+  await page.route("**/js/fuse.min.*.js", route => {
+    engines++;
+    return engines === 1 ? route.fulfill({status: 503}) : route.continue();
+  });
+  await page.route("**/index.json", route => {
+    indexes++;
+    return route.continue();
+  });
+  await page.goto("/");
+  expect(engines).toBe(0);
+  expect(indexes).toBe(0);
+  await page.keyboard.press("/");
+  const input = page.locator("#search-query");
+  await expect(page.locator("#search-results")).toContainText("重试");
+  await input.press("Enter");
+  await input.fill("Pending");
+  await expect(page.locator('#search-results a[href="/posts/pod-pending/"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("/");
+  await input.fill("JSON");
+  await expect(page.locator('#search-results a[href="/tools/json/"]')).toBeVisible();
+  expect(engines).toBe(2);
+  expect(indexes).toBe(1);
+});

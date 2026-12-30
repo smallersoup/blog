@@ -177,3 +177,27 @@ test("blocking saved positions still permits progress", async ({ page }) => {
     "100",
   );
 });
+
+test("blog theme, zen mode and zoom work without blocking external scripts", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("appearance")) localStorage.setItem("appearance", "light");
+  });
+  await page.goto("/");
+  const blocking = page.locator("head script[src]:not([async]):not([defer]):not([type=module])");
+  await expect(blocking).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator("img.logo").first()).toHaveAttribute("srcset", /1x, .* 2x/);
+  await page.locator("#appearance-switcher").click();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+  await page.goto("/posts/kubernetes-1-38-in-place-pod-resize/");
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(blocking).toHaveCount(0);
+  const zen = page.locator("#zen-mode-button");
+  await zen.click();
+  await expect(page.locator("body")).toHaveClass(/zen-mode-enable/);
+  await zen.click();
+  await expect(page.locator("body")).not.toHaveClass(/zen-mode-enable/);
+  await expect(page.locator(".article-content img.medium-zoom-image").first()).toBeAttached();
+  await expect(page.locator("#article-progress")).toBeAttached();
+});

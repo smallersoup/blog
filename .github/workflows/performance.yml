@@ -27,13 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Wait for the deployed revision
-        if: github.event_name == 'workflow_run'
+      - name: Identify the live revision and wait for deployment
         env:
-          REVISION: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED: ${{ github.event.workflow_run.head_sha }}
         run: |
           for attempt in {1..30}; do
-            if curl -fsSL --max-time 10 "https://kubeinfo.cn/toolbox-stats/release.txt?rev=$REVISION" | grep -Fxq "$REVISION"; then
+            url="https://kubeinfo.cn/toolbox-stats/release.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+            if revision=$(curl -fsSL --max-time 10 "$url") &&
+               [[ "$revision" =~ ^[0-9a-f]{40}$ && ( -z "$EXPECTED" || "$revision" == "$EXPECTED" ) ]]; then
+              echo "LIVE_REVISION=$revision" >> "$GITHUB_ENV"
               exit 0
             fi
             sleep 15
@@ -44,12 +46,21 @@ jobs:
         id: capture
         continue-on-error: true
         run: |
-          python3 scripts/performance/measure.py --reports "$RUNNER_TEMP/lighthouse" --output daily.json | tee results.txt
+          python3 scripts/performance/measure.py --revision "$LIVE_REVISION" --reports "$RUNNER_TEMP/lighthouse" --output daily.json | tee results.txt
         shell: bash
       - name: Summarize measurements
         run: |
           echo '### Lighthouse · kubeinfo.cn' >> "$GITHUB_STEP_SUMMARY"
+          echo "发布版本 $LIVE_REVISION" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/- /' results.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Reject measurements spanning two deployments
+        run: |
+          url="https://kubeinfo.cn/toolbox-stats/release.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-end"
+          if ! revision=$(curl -fsSL --retry 2 --max-time 10 "$url") || [[ "$revision" != "$LIVE_REVISION" ]]; then
+            echo "::error::检测期间站点版本变化或无法核对版本，本轮数据不写入历史"
+            echo '未能确认检测前后版本一致，本轮数据不写入历史。' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: daily-performance

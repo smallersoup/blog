@@ -37,6 +37,7 @@ MEASUREMENTS = {
 SIZES = {"bytes": "total", "js": "script", "css": "stylesheet", "images": "image"}
 ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError, OverflowError,
           subprocess.SubprocessError)
+REVISION = re.compile(r"[0-9a-f]{40}")
 
 
 def timestamp(value):
@@ -47,9 +48,14 @@ def timestamp(value):
 
 
 def validate(row):
-    if set(row) != {"date", "at", "path", "device", "score", "requests", "tips",
-                    *MEASUREMENTS, *SIZES}:
+    if set(row) - {"revision", "retried"} != {
+        "date", "at", "path", "device", "score", "requests", "tips", *MEASUREMENTS, *SIZES
+    }:
         raise ValueError("unexpected sample schema")
+    if "revision" in row and not (isinstance(row["revision"], str) and REVISION.fullmatch(row["revision"])):
+        raise ValueError("invalid release revision")
+    if "retried" in row and row["retried"] is not True:
+        raise ValueError("invalid retry marker")
     if row["path"] not in PAGES or row["device"] not in DEVICES:
         raise ValueError("unexpected measurement target")
     at = timestamp(row["at"])
@@ -69,6 +75,28 @@ def validate(row):
         raise ValueError("unexpected audit suggestion")
 
 
+class AssetFailure(ValueError):
+    """A broken first-party asset can make a score misleadingly high or low."""
+
+
+def asset_failures(network):
+    failures = 0
+    for item in network:
+        url = item.get("url", "")
+        if not url.startswith(SITE + "/"):
+            continue
+        # Failed requests may not have a resource type in a Lighthouse report.
+        if item.get("resourceType") not in ("Script", "Stylesheet") and not (
+            url.partition("?")[0].endswith((".css", ".js", ".mjs"))
+        ):
+            continue
+        status = item.get("statusCode") or 0
+        if (status < 200 or status >= 400 or item.get("finished") is False
+                or item.get("mimeType") == "text/html"):
+            failures += 1
+    return failures
+
+
 def extract(report, path, device):
     url = SITE + path
     if report.get("runtimeError") or report["lighthouseVersion"] != VERSION:
@@ -79,9 +107,12 @@ def extract(report, path, device):
         raise ValueError("wrong device, page or redirect")
     audits = report["audits"]
     network = audits["network-requests"]["details"]["items"]
-    if not any(item["url"] == url and item["resourceType"] == "Document"
-               and item["statusCode"] == 200 for item in network):
+    if not any(item.get("url") == url and item.get("resourceType") == "Document"
+               and item.get("statusCode") == 200 for item in network):
         raise ValueError("no successful document response")
+    failures = asset_failures(network)
+    if failures:
+        raise AssetFailure(f"站内脚本和样式请求失败 {failures} 次")
     sizes = {item["resourceType"]: item for item in audits["resource-summary"]["details"]["items"]}
     at = timestamp(report["fetchTime"])
     score = report["categories"]["performance"]["score"]
@@ -115,9 +146,11 @@ def read_history(output):
 def save_history(output, samples, today):
     first_day = (today - timedelta(days=89)).isoformat()
     merged = {}
-    for row in sorted(samples, key=lambda r: r["at"]):
+    for row in samples:
         if first_day <= row["date"] <= today.isoformat():
-            merged[row["date"], row["path"], row["device"]] = row
+            key = row["at"], row["path"], row["device"]
+            # A legacy copy in the static seed may lack the release metadata.
+            merged[key] = {**merged.get(key, {}), **row}
     payload = {"version": 1, "samples": [merged[key] for key in sorted(merged)]}
     output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(mode="w", dir=output.parent, encoding="utf-8", delete=False) as tmp:
@@ -134,9 +167,7 @@ def diagnostic_summary(report, row):
     if chrome:
         notes.append("Chrome " + chrome[1])
     requests = audits["network-requests"]["details"]["items"]
-    failures = sum(1 for req in requests if req.get("url", "").startswith(SITE + "/")
-                   and req.get("resourceType") in ("Script", "Stylesheet")
-                   and (req.get("statusCode", 0) == 0 or req["statusCode"] >= 400))
+    failures = asset_failures(requests)
     notes.append(f"站内脚本和样式请求失败 {failures} 次")
     tasks = audits.get("long-tasks", {}).get("details", {}).get("items", [])
     if tasks:
@@ -194,8 +225,11 @@ def main(argv=None):
     parser.add_argument("--reports", type=Path, required=True, help="Private raw report directory")
     parser.add_argument("--page", choices=PAGES, action="append")
     parser.add_argument("--device", choices=DEVICES)
+    parser.add_argument("--revision", help="Verified release.txt commit for this production run")
     parser.add_argument("--from-reports", action="store_true", help="Reuse saved production reports")
     args = parser.parse_args(argv)
+    if args.revision is not None and not REVISION.fullmatch(args.revision):
+        parser.error("invalid revision")
     try:
         previous = read_history(args.output)
         args.reports.mkdir(parents=True, exist_ok=True)
@@ -206,12 +240,25 @@ def main(argv=None):
     failed = False
     for path in dict.fromkeys(args.page or PAGES):
         for device in ([args.device] if args.device else DEVICES):
-            try:
-                row = measure(path, device, args.reports, args.from_reports)
+            # Saved reports describe one fixed run. Only a live capture can be retried.
+            for attempt in range(2):
+                try:
+                    row = measure(path, device, args.reports, args.from_reports)
+                except ERRORS as exc:
+                    reason = str(exc) if isinstance(exc, AssetFailure) else type(exc).__name__
+                    if not attempt and not args.from_reports:
+                        print(f"{device} {path} 检测异常（{reason}），自动复测一次", flush=True)
+                        continue
+                    print(f"{device} {path} 检测失败（{reason}），保留原有记录", flush=True)
+                    failed = True
+                    break
+                if args.revision:
+                    row["revision"] = args.revision
+                if attempt:
+                    row["retried"] = True
+                    print(f"{device} {path} 复测通过，已采用复测结果", flush=True)
                 successes.append(row)
-            except ERRORS as exc:
-                print(f"Failed {device} {path} ({type(exc).__name__})", file=sys.stderr)
-                failed = True
+                break
     if successes:
         save_history(args.output, previous + successes, datetime.now(SHANGHAI).date())
     return int(failed)

@@ -46,5 +46,3 @@
   #article-resume button:hover { text-decoration:underline; }
   @media print { #article-progress, #article-resume:not([hidden]) { display:none; } }
 </style>
-{{- $reading := resources.Get "js/article-reading.js" | minify | fingerprint "sha256" -}}
-<script src="{{ $reading.RelPermalink }}" defer></script>

@@ -119,3 +119,98 @@ test("no field samples, partial or failed requests cannot appear as 100% good", 
   await page.locator("#period-options").getByText("近 90 天").click();
   await expect(page).toHaveURL(/period=90/);
 });
+
+test("historical bars and same-day selections update the entire lab report", async ({
+  page,
+}) => {
+  const revision = "1234567890abcdef".repeat(2) + "12345678";
+  const earlier = sample("2025-03-01", "mobile", 90, {
+    at: "2025-03-01T13:00:00+08:00",
+    lcp: 1260,
+    cls: 0.0014,
+    tbt: 18,
+    requests: 15,
+    bytes: 94000,
+    tips: ["按显示尺寸提供压缩图片"],
+    revision,
+    retried: true,
+  });
+  await mock(page, metrics, [
+    earlier,
+    sample("2025-03-03", "mobile", 75, { revision: "../not-a-commit" }),
+    samples[0],
+    samples[2],
+  ]);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(pageURL);
+  const days = page.locator(".lab-days button");
+  const detail = page.locator(".lab-detail");
+  const picker = page.getByRole("combobox", { name: "检测时间" });
+  await expect(days).toHaveCount(2);
+  await expect(picker.locator("option")).toHaveCount(3);
+  await expect(detail).toContainText("评分下降 15 分");
+  await expect(detail.locator("a")).toHaveCount(0);
+  await days.last().press("ArrowLeft");
+  await expect(days.first()).toBeFocused();
+  await expect(days.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(detail).toContainText("13:00:00 · 90 分");
+  await expect(detail).toContainText("评分下降 6 分");
+  await expect(detail).toContainText("自动复测通过");
+  await expect(detail).toContainText("按显示尺寸");
+  await expect(detail).not.toContainText("精简首屏");
+  await expect(detail.locator("a")).toHaveAttribute(
+    "href",
+    "https://github.com/smallersoup/blog/commit/" + revision,
+  );
+  for (const value of ["1.26 秒", "18 毫秒", "0.0014", "15 次", "91.8 KiB"])
+    await expect(detail.locator(".lab-metrics")).toContainText(value);
+  await picker.selectOption({ label: "2025-03-01 06:00:00 · 96 分" });
+  await picker.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(days.first()).toBeFocused();
+  await expect(detail).toContainText("06:00:00 · 96 分");
+  await expect(page.locator(".lab-history output")).toContainText("96 分");
+  await expect(detail).not.toContainText("上次检测");
+  await expect(detail).not.toContainText("自动复测通过");
+  await expect(detail.locator("a")).toHaveCount(0);
+  await days.last().click();
+  await expect(detail).toContainText("评分下降 15 分");
+  await expect(picker.locator("option:checked")).toHaveText(
+    "2025-03-03 06:00:00 · 75 分",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("INP and CLS use snapshots independently and never mix them with final ratings", async ({
+  page,
+}) => {
+  const snapshots = [
+    { x: "snapshot-inp-good", y: 3 },
+    { x: "snapshot-inp-poor", y: 1 },
+    { x: "snapshot-cls-needs-improvement", y: 8 },
+    { x: "snapshot-lcp-good", y: 12 },
+  ];
+  await mock(page, [...snapshots, { x: "vital-cls-good", y: 2 }]);
+  await page.goto(pageURL);
+  const inp = page.locator(".vital").filter({ hasText: "INP" });
+  const cls = page.locator(".vital").filter({ hasText: "CLS" });
+  await expect(inp).toContainText("页面内快照");
+  await expect(inp).toContainText("75.0% 良好");
+  await expect(inp).toContainText("4 次");
+  await expect(cls).not.toContainText("页面内快照");
+  await expect(cls).toContainText("100.0% 良好");
+  await expect(cls).toContainText("2 次");
+  await expect(page.locator(".vital").filter({ hasText: "LCP" })).toContainText(
+    "暂无样本",
+  );
+  await mock(page, [...snapshots, { x: "vital-inp-poor", y: 1 }]);
+  await page.reload();
+  await expect(cls).toContainText("页面内快照");
+  await expect(cls).toContainText("需改进 8");
+  await expect(inp).not.toContainText("页面内快照");
+  await expect(inp).toContainText("0.0% 良好");
+  await expect(inp).toContainText("1 次");
+});

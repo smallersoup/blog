@@ -1,5 +1,6 @@
 """Run with python3 -B -m unittest discover -s scripts/performance."""
 
+import io
 import json
 import tempfile
 import unittest
@@ -47,23 +48,26 @@ class MeasureTest(unittest.TestCase):
         self.output = self.root / "public" / "history.json"
         self.args = ["--reports", str(self.root), "--output", str(self.output), "--page", "/tools/"]
 
-    def test_release_preserves_newer_daily_samples(self):
+    def test_release_preserves_all_runs_and_deduplicates_static_seed(self):
         daily = self.root / "daily.json"
         today = datetime.now(measure.SHANGHAI).replace(hour=9)
         report = example()
         report["fetchTime"] = today.isoformat()
         old = measure.extract(report, "/tools/", "mobile")
         measure.save_history(self.output, [old], today.date())
-        new = {**old, "at": today.replace(hour=10).isoformat(timespec="seconds"), "score": 85}
-        measure.save_history(daily, [new], today.date())
+        new = {**old, "at": today.replace(hour=10).isoformat(timespec="seconds"),
+               "score": 85, "revision": "a" * 40, "retried": True}
+        measure.save_history(daily, [old, new], today.date())
         merge(self.output, daily, self.output)
-        self.assertEqual(measure.read_history(self.output), [new])
+        self.assertEqual(measure.read_history(self.output), [old, new])
+        legacy = {k: v for k, v in new.items() if k not in ("revision", "retried")}
+        measure.save_history(daily, [legacy], today.date())
         merge(self.output, daily, daily)
-        self.assertEqual(measure.read_history(daily), [new])
+        self.assertEqual(measure.read_history(daily), [old, new])
         daily.write_text("bad")
         with self.assertRaises(ValueError):
             merge(self.output, daily, self.output)
-        self.assertEqual(measure.read_history(self.output), [new])
+        self.assertEqual(measure.read_history(self.output), [old, new])
 
     def test_extract(self):
         report = example()
@@ -96,6 +100,7 @@ class MeasureTest(unittest.TestCase):
 
     def test_diagnostics_only_use_fixed_labels(self):
         report = example()
+        row = measure.extract(report, "/tools/", "mobile")
         report["environment"] = {"hostUserAgent": "HeadlessChrome/159.0 private"}
         report["audits"]["network-requests"]["details"]["items"].extend([
             {"url": measure.SITE + "/secret.css", "resourceType": "Stylesheet", "statusCode": 404},
@@ -108,7 +113,6 @@ class MeasureTest(unittest.TestCase):
         report["audits"]["layout-shifts"] = {"details": {"items": [
             {"node": {"selector": "main > section.guide", "nodeLabel": "private"}, "score": 0.6},
         ]}}
-        row = measure.extract(report, "/tools/", "mobile")
         notes = measure.diagnostic_summary(report, row)
         self.assertIn("最长任务 321 ms（第三方资源）", notes)
         self.assertIn("最大位移涉及说明区（0.6000）", notes)
@@ -116,7 +120,7 @@ class MeasureTest(unittest.TestCase):
         self.assertIn("站内脚本和样式请求失败 1 次", notes)
         self.assertNotRegex(notes, r"private|secret|https|selector")
 
-    def test_window_and_latest_same_day(self):
+    def test_window_and_all_runs_same_day(self):
         samples = []
         today = datetime.now(measure.SHANGHAI).replace(hour=12)
         for day in [0, 89, 90, 1]:
@@ -126,9 +130,75 @@ class MeasureTest(unittest.TestCase):
         older = {**samples[0], "score": 20, "at": today.replace(hour=1).isoformat(timespec="seconds")}
         measure.save_history(self.output, samples + [older], today.date())
         saved = measure.read_history(self.output)
-        self.assertEqual(len(saved), 3)
+        self.assertEqual(len(saved), 4)
+        self.assertEqual(saved[-2], older)
         self.assertEqual(saved[-1], samples[0])
         self.assertEqual(saved[0], samples[1])
+
+    def test_validate_metadata_and_first_party_assets(self):
+        row = measure.extract(example(), "/tools/", "mobile")
+        for extra in [{"revision": "private"}, {"revision": None}, {"revision": "Z" * 40}, {"retried": 1},
+                      {"retried": False}, {"url": "private"}]:
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                measure.validate({**row, **extra})
+        for request in [
+            {"resourceType": "Script", "statusCode": 0},
+            {"resourceType": "Stylesheet", "statusCode": 404},
+            {"resourceType": "Script", "statusCode": 200, "finished": False},
+            {"resourceType": "Script", "statusCode": 200, "mimeType": "text/html"},
+            {"url": measure.SITE + "/failed.js?query=private"},
+        ]:
+            report = example()
+            report["audits"]["network-requests"]["details"]["items"].append(
+                {"url": measure.SITE + "/asset", **request})
+            with self.subTest(request=request), self.assertRaises(measure.AssetFailure):
+                measure.extract(report, "/tools/", "mobile")
+        report = example()
+        report["audits"]["network-requests"]["details"]["items"].extend([
+            {"url": "https://private.example/test.js", "resourceType": "Script", "statusCode": 404},
+            {"url": measure.SITE + "/logo.png", "resourceType": "Image", "statusCode": 404},
+        ])
+        self.assertEqual(measure.extract(report, "/tools/", "mobile")["score"], 93)
+
+    @patch("sys.stdout", new_callable=io.StringIO)
+    @patch("measure.subprocess.run")
+    def test_retry_keeps_only_recovered_results_and_previous_valid_samples(self, run, log):
+        broken = {"url": measure.SITE + "/secret.css", "resourceType": "Stylesheet", "statusCode": 404}
+        previous = measure.extract(example("desktop"), "/tools/", "desktop")
+        measure.save_history(self.output, [previous], datetime.now(measure.SHANGHAI).date())
+
+        def produce(command, **kwargs):
+            device = "desktop" if "--preset=desktop" in command else "mobile"
+            report = example(device)
+            if run.call_count != 2:
+                report["audits"]["network-requests"]["details"]["items"].append(broken)
+                report["categories"]["performance"]["score"] = 1.0
+            path = next(s.split("=", 1)[1] for s in command if s.startswith("--output-path="))
+            Path(path).write_text(json.dumps(report))
+
+        run.side_effect = produce
+        self.assertEqual(measure.main(self.args + ["--revision", "a" * 40]), 1)
+        self.assertEqual(run.call_count, 4)
+        saved = measure.read_history(self.output)
+        self.assertEqual(len(saved), 2)
+        self.assertIn(previous, saved)
+        recovered = next(row for row in saved if row["device"] == "mobile")
+        self.assertEqual(recovered["score"], 93)
+        self.assertEqual(recovered["revision"], "a" * 40)
+        self.assertIs(recovered["retried"], True)
+        self.assertIn("mobile /tools/ 复测通过", log.getvalue())
+        self.assertIn("desktop /tools/ 检测失败", log.getvalue())
+        self.assertNotIn("secret", log.getvalue())
+
+    @patch("measure.subprocess.run")
+    def test_replay_broken_report_never_starts_a_live_capture(self, run):
+        report = example()
+        report["audits"]["network-requests"]["details"]["items"].append(
+            {"url": measure.SITE + "/bad.js", "statusCode": 404})
+        (self.root / "lh-mobile-tools.json").write_text(json.dumps(report))
+        self.assertEqual(measure.main(self.args + ["--device", "mobile", "--from-reports"]), 1)
+        run.assert_not_called()
+        self.assertFalse(self.output.exists())
 
     def test_partial_and_total_failure(self):
         args = self.args + ["--from-reports"]

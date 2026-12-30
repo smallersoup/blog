@@ -48,17 +48,48 @@
     output.replaceChildren(status);
   }
 
-  // Only one request per page can be in flight, even across close/reopen.
+  // Fetch the engine and index in parallel on first use. Keep a successful
+  // half across closing, reopening, or retrying the other request.
+  let engineRequest, indexRequest;
+  function loadEngine() {
+    if (engineRequest) return engineRequest;
+    const assets = document.getElementById("script-bundle").dataset;
+    engineRequest = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = assets.fuse;
+      script.integrity = assets.fuseIntegrity;
+      script.onload = () => typeof window.Fuse === "function" ? resolve() : reject();
+      script.onerror = () => {
+        script.remove();
+        reject();
+      };
+      document.head.appendChild(script);
+    }).catch((error) => {
+      engineRequest = null;
+      throw error;
+    });
+    return engineRequest;
+  }
+
+  async function fetchIndex() {
+    const base = wrapper.dataset.url.replace(/\/?$/, "/");
+    const response = await fetch(base + "index.json");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Invalid search index");
+    return data;
+  }
+
   async function loadIndex() {
     showStatus(isChinese ? "正在加载搜索索引…" : "Loading search index…");
     if (loading) return;
     loading = true;
     try {
-      const base = wrapper.dataset.url.replace(/\/?$/, "/");
-      const response = await fetch(base + "index.json");
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
-      if (!Array.isArray(data)) throw new Error("Invalid search index");
+      indexRequest ||= fetchIndex().catch((error) => {
+        indexRequest = null;
+        throw error;
+      });
+      const [data] = await Promise.all([indexRequest, loadEngine()]);
       entries = data;
       options = {
         shouldSort: true,

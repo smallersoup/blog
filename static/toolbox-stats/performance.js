@@ -36,9 +36,13 @@ function showVitals(events) {
   const counts = new Map(events.map(({ x, y }) => [x, y]));
   const rows = [];
   for (const [code, label, threshold] of measures) {
-    const parts = grades.map(
-      (g) => counts.get("vital-" + code.toLowerCase() + "-" + g) || 0,
-    );
+    const ratings = (prefix) =>
+      grades.map(
+        (g) => counts.get(prefix + "-" + code.toLowerCase() + "-" + g) || 0,
+      );
+    let parts = ratings("vital");
+    const fallback = (code === "CLS" || code === "INP") && !parts.some(Boolean);
+    if (fallback) parts = ratings("snapshot");
     const total = parts.reduce((a, b) => a + b);
     const row = element("div", "", "vital");
     const title = element("div");
@@ -46,6 +50,8 @@ function showVitals(events) {
       element("b", code + " · " + label),
       element("small", "良好 " + threshold),
     );
+    if (fallback && total)
+      title.append(element("small", "页面内快照", "snapshot"));
     row.append(title);
     if (!total) {
       row.append(
@@ -93,8 +99,21 @@ const seconds = (n) => (n / 1000).toFixed(2) + " 秒";
 const size = (n) => (n / 1024).toFixed(1) + " KiB";
 const badge = (score) =>
   score >= 90 ? "good" : score >= 50 ? "middle" : "poor";
+const measuredAt = (r) => r.at.slice(0, 19).replace("T", " ");
+
 function details(now, previous) {
   const box = element("div", "", "lab-detail");
+  const meta = element("div", "", "lab-meta");
+  meta.append(element("b", measuredAt(now) + " · " + now.score + " 分"));
+  if (typeof now.revision === "string" && /^[a-f0-9]{40}$/.test(now.revision)) {
+    const link = element("a", "版本 " + now.revision.slice(0, 9));
+    link.href = "https://github.com/smallersoup/blog/commit/" + now.revision;
+    link.rel = "noreferrer";
+    link.target = "_blank";
+    meta.append(link);
+  }
+  if (now.retried === true) meta.append(element("small", "自动复测通过"));
+  box.append(meta);
   const metrics = element("div", "", "lab-metrics");
   for (const [label, value] of [
     ["LCP", seconds(now.lcp)],
@@ -113,62 +132,114 @@ function details(now, previous) {
   }
   box.append(metrics);
   if (previous) {
-    const diff = previous.score - now.score;
+    const diff = now.score - previous.score;
     const growth = now.bytes - previous.bytes;
-    const warnings = [];
-    if (diff >= 10) warnings.push("评分下降 " + diff + " 分");
-    if (growth >= 30 * 1024 && growth >= previous.bytes * 0.2)
-      warnings.push("传输量增加 " + size(growth));
-    if (warnings.length)
-      box.append(
-        element(
-          "p",
-          "较 " +
-            previous.date +
-            " 的上次检测，" +
-            warnings.join("，") +
-            "。建议复测。",
-          "alert",
-        ),
-      );
+    const slower = now.lcp - previous.lcp;
+    const warn =
+      diff <= -10 || (growth >= 30 * 1024 && growth >= previous.bytes * 0.2);
+    const changes = [
+      diff
+        ? "评分" + (diff > 0 ? "提高 " : "下降 ") + Math.abs(diff) + " 分"
+        : "评分持平",
+      slower
+        ? "LCP " + (slower > 0 ? "延长 " : "缩短 ") + Math.abs(slower) + " 毫秒"
+        : "LCP 持平",
+      growth
+        ? "传输量" +
+          (growth > 0 ? "增加 " : "减少 ") +
+          Math.abs(growth).toLocaleString("zh-CN") +
+          " 字节"
+        : "传输量持平",
+    ];
+    box.append(
+      element(
+        "p",
+        "较上次检测（" +
+          measuredAt(previous) +
+          "），" +
+          changes.join("，") +
+          (warn ? "。建议复测。" : "。"),
+        warn ? "alert" : "",
+      ),
+    );
   }
   if (now.tips.length)
     box.append(element("p", "优化建议　" + now.tips.join("、") + "。"));
   return box;
 }
 
-function historyChart(rows, start, end) {
+function historyChart(rows, start, end, detail) {
   const panel = element("div", "", "lab-history");
   const chart = element("div", "", "lab-days");
   const readout = element("output");
-  const index = new Map(rows.map((r) => [r.date, r]));
-  const latest = rows.at(-1);
+  // Each bar represents the last successful run of a day. The picker also
+  // exposes earlier runs, including releases just minutes apart.
+  const daily = new Map(rows.map((r, i) => [r.date, i]));
+  const buttons = new Map();
+  const picker = element("select");
+  picker.setAttribute("aria-label", "检测时间");
+  for (let i = rows.length - 1; i >= 0; i--)
+    picker.add(
+      new Option(measuredAt(rows[i]) + " · " + rows[i].score + " 分", i),
+    );
+  picker.onchange = () => select(Number(picker.value));
   const describe = (r) =>
     r.date + " · " + r.score + " 分 · LCP " + seconds(r.lcp);
-  readout.textContent = describe(latest);
+  function select(i) {
+    const row = rows[i];
+    picker.value = String(i);
+    readout.textContent = describe(row);
+    for (const [date, button] of buttons) {
+      const active = date === row.date;
+      button.setAttribute("aria-pressed", String(active));
+      button.tabIndex = active ? 0 : -1;
+    }
+    detail.replaceChildren(details(row, rows[i - 1]));
+  }
   for (let ms = start; ms <= end; ms += day) {
-    const r = index.get(localDate(ms));
+    const i = daily.get(localDate(ms));
+    const r = rows[i];
     const cell = element(r ? "button" : "span");
     if (r) {
       const fill = element("i", "", badge(r.score));
       fill.style.height = Math.max(1, r.score) + "%";
-      cell.setAttribute("aria-label", describe(r));
-      cell.onfocus =
-        cell.onpointerenter =
-        cell.onclick =
-          () => {
-            readout.textContent = describe(r);
-          };
+      cell.title = describe(r);
+      cell.setAttribute("aria-label", cell.title);
+      cell.onfocus = () => {
+        // Returning from the time picker must preserve an earlier run on this day.
+        if (rows[Number(picker.value)].date !== r.date) select(i);
+      };
+      cell.onclick = () => select(i);
+      buttons.set(r.date, cell);
       cell.append(fill);
     }
     chart.append(cell);
   }
+  chart.onkeydown = (event) => {
+    const days = [...buttons.values()];
+    const index = days.indexOf(event.target);
+    const next = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: days.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    days[next]?.focus();
+  };
   const dates = element("div", "", "perf-heading");
   dates.append(
     element("small", localDate(start)),
     element("small", localDate(end)),
   );
   panel.append(readout, chart, dates);
+  if (rows.length > 1) {
+    const label = element("label", "检测时间", "lab-picker");
+    label.append(picker);
+    panel.append(label);
+  }
+  select(rows.length - 1);
   return panel;
 }
 
@@ -235,14 +306,10 @@ function showLab(data, { start, end, path, labels }) {
     const rows = groups.get(selected),
       now = rows.at(-1);
     const view = element("div", "", "lab-plot");
+    const detail = element("div");
     view.append(
       element("h3", name(now) + " · 评分趋势"),
-      element(
-        "small",
-        "最近检测 " +
-          now.at.slice(0, 16).replace("T", " ") +
-          " · 空白表示当天没有记录",
-      ),
+      element("small", "柱形显示每天最后一次成绩，空白表示当天没有记录"),
       historyChart(
         rows,
         Math.max(
@@ -250,11 +317,12 @@ function showLab(data, { start, end, path, labels }) {
           Date.parse(localDate(end) + "T00:00:00+08:00") - 89 * day,
         ),
         end,
+        detail,
       ),
     );
     const body = element("div", "", "lab-body");
     body.append(list, view);
-    lab.replaceChildren(body, details(now, rows.at(-2)));
+    lab.replaceChildren(body, detail);
     if (end - Date.parse(now.at) > 2 * day)
       lab.prepend(
         element("p", "该页最近一次成功检测距所选结束时间已超过两天。", "alert"),

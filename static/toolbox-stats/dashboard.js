@@ -625,7 +625,7 @@ async function refresh() {
     if (location.protocol !== "file:")
       history.replaceState(null, "", "?" + params);
     if (tab === "performance") {
-      const { showPerformance } = await import("./performance.js?v=1");
+      const { showPerformance } = await import("./performance.js?v=2");
       if (pending !== controller) return;
       el("status").textContent =
         date(start) +

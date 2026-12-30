@@ -153,6 +153,7 @@ section>.perf-heading{margin-bottom:14px}
 .grades span:last-child::before,.distribution i:last-child,.lab-days i.poor{background:var(--poor)}
 .vital{display:grid;align-items:center;grid-template-columns:180px 1fr 124px;gap:14px;padding:9px 0;border-top:1px solid var(--line)}
 .vital small,.lab-metrics small{display:block;font-size:12px}
+.vital .snapshot{color:var(--mid);font-weight:600}
 .vital>div:nth-child(3){text-align:right}
 .distribution{display:flex;gap:0;height:10px;border-radius:4px;overflow:hidden;background:var(--hover);margin:5px 0}
 #lab-device{display:flex;gap:4px}
@@ -172,9 +173,14 @@ section>.perf-heading{margin-bottom:14px}
 .lab-history output{display:block;min-height:24px;font-size:14px;color:var(--accent)}
 .lab-days{height:150px;display:flex;align-items:end;gap:1px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 29px,var(--hover) 29px 30px)}
 .lab-days>*{flex:1;height:100%;min-width:0;padding:0;border:0;background:none;display:flex;align-items:end;justify-content:center}
-.lab-days button:hover{background:var(--hover)}
+.lab-days button:hover,.lab-days button[aria-pressed=true]{background:var(--hover)}
+.lab-days button[aria-pressed=true] i{outline:2px solid var(--accent);outline-offset:1px}
 .lab-days i{display:block;width:100%;max-width:28px;border-radius:3px 3px 0 0}
-.lab-metrics{border-top:1px solid var(--line);padding-top:14px;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px 8px;font-size:14px}
+.lab-picker,.lab-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px}
+.lab-picker select{min-width:0;flex:1 1 210px;background:var(--surface);border-color:var(--line);padding:7px}
+.lab-meta{border-top:1px solid var(--line);padding-top:14px}
+.lab-meta a,.lab-meta small{color:var(--accent);text-underline-offset:3px}
+.lab-metrics{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px 8px;font-size:14px}
 @media(max-width:760px){
   .lab-body{grid-template-columns:minmax(0,1fr);gap:16px}
   .vital{grid-template-columns:1fr auto;gap:6px;font-size:14px}
@@ -210,7 +216,8 @@ section>.perf-heading{margin-bottom:14px}
       <div class="grades"><span>良好</span><span>需改进</span><span>较差</span></div>
     </div>
     <div id="vitals" role="status"></div>
-    <p>按 Umami 收到的各指标分级事件计算。浏览器支持、交互和页面离开时机都会影响记录数。样本可能包含自动化访问。</p>
+    <p>按 Umami 收到的分级事件计算。浏览器支持、交互和页面离开时机都会影响记录数，样本可能包含自动化访问。</p>
+    <p>INP 或 CLS 缺少正式分级时，单独展示该指标的页面内快照，仅供参考。浏览器报告首次内容绘制后，页面连续可见 10 秒时采集快照。INP 需要有效交互，若首次交互更晚，约 1 秒后采集。</p>
   </section>
   <section>
     <div class="perf-heading"><h2>线上模拟检测 <small>Lighthouse</small></h2>
@@ -219,7 +226,7 @@ section>.perf-heading{margin-bottom:14px}
       </div>
     </div>
     <div id="lab" role="status"></div>
-    <p>每天检测 6 个代表页面，保留最近 90 天。每个页面同日同设备只保留最近一次成功结果。分数会随网络、缓存和测试环境波动。</p>
+    <p>每天和发布后检测 6 个代表页面，保留最近 90 天的成功记录。可选择日期或检测时间查看详情，与所选范围内同页、同设备的上次检测比较。分数会随网络、缓存和测试环境波动。</p>
   </section>
   <footer><a href="https://github.com/smallersoup/blog/actions/workflows/performance.yml" rel="noreferrer">查看每日检测记录</a> · 时间均为北京时间</footer>
 </div>
@@ -256,4 +263,4 @@ section>.perf-heading{margin-bottom:14px}
 <small>日期均为北京时间。环比对照前一段相同天数，同比对照上年相同起止日期，2 月 29 日对应 2 月 28 日。栏目按路径包含匹配。排行只统计当前目录，含英文页面。搜索引擎依据常见来源域名识别。趋势中未返回的时间点按 0 显示。操作按发生页面归属，重复操作累计。新增事件仅从埋点上线后开始统计。</small></footer>
 </div>
 </main>
-<script src="./dashboard.js?v=5"></script></html>
+<script src="./dashboard.js?v=6"></script></html>

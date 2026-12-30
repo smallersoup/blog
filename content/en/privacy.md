@@ -34,7 +34,9 @@ The toolbox uses Umami to count page views, searches, favorites, conversions, co
 
 Umami also counts visits that reach the end of an article and search outcomes such as opening a result, finding no matches or dismissing the panel. These events omit scroll positions and search terms.
 
-On pages with Umami, supported browsers measure loading speed, visual stability and responsiveness. Each Web Vitals event name contains only the metric and its rating (good, needs improvement or poor). These events use the existing Umami page context with URL queries and fragments removed. They include no exact timings, page elements, form inputs or additional user identifiers. The public dashboard displays aggregate results.
+On pages with Umami, supported browsers measure loading speed, visual stability and responsiveness. Web Vitals event names contain the sample type, metric and rating (good, needs improvement or poor). After about 10 seconds of continuous visibility, the browser may also record one interim rating each for layout stability and responsiveness. A responsiveness rating requires a qualifying interaction. We keep interim ratings separate from ratings collected when the page becomes hidden.
+
+These events use the existing Umami page context with URL queries and fragments removed. They include no exact timings, page elements, form inputs or additional user identifiers. The public dashboard displays aggregate results.
 
 The privacy, about and contact pages do not load the site's configured advertising or analytics tracking scripts.
 
