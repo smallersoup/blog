@@ -37,11 +37,20 @@ test("mobile iOS reading order and in-article navigation", async ({ page }) => {
   for (const [i, path] of ios.entries()) {
     await expect(page).toHaveURL(path);
     await expect(page.locator("h1")).toHaveCount(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
     const body = page.locator(".article-content");
     for (const other of ios.filter(url => url !== path)) {
       await expect(body.locator(`a[href="${other}"]`)).toBeVisible();
     }
     if (ios[i + 1]) await body.locator(`a[href="${ios[i + 1]}"]`).click();
   }
+});
+
+test("long app names wrap inside the article title with wider fonts", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/ios/wechat-spotify/");
+  await page.addStyleTag({ content: "#single_header h1 { font-family: monospace; }" });
+  const heading = page.locator("#single_header h1");
+  await expect(heading).toContainText("PancakeRestore");
+  expect(await heading.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

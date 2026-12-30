@@ -1040,7 +1040,7 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 .dark #main-content:has(.simple-home) > section > h2 {
   color: rgb(var(--color-neutral-400));
 }
-.simple-entry { overflow-wrap: anywhere; }
+.simple-entry, #single_header h1 { overflow-wrap: anywhere; }
 
 /* Keep the artwork outside the original WeChat code. */
 .article-wechat {
