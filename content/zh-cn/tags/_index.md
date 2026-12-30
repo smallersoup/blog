@@ -5,7 +5,7 @@ cascade:
   - target: { path: /tags/agent }
     description: 用 Mira 集中管理多个 Agent 任务，查看终端输出，在手机上处理需要人工确认的步骤。
   - target: { path: /tags/ai }
-    description: 阅读 AI 辅助开发实践，了解多任务并行时如何跟踪各个终端的进度和待办事项。
+    description: 从用 Mira 跟踪多个编程任务到用 Stardive 操作 iPhone，阅读 AI 工具实测记录。
   - target: { path: /tags/aws }
     description: 记录使用亚马逊云服务免费额度的经历，梳理云服务器额外扣费的原因和处理过程。
   - target: { path: /tags/beego }
@@ -36,6 +36,10 @@ cascade:
     description: 查找 Grafana 多数据源示例，了解怎样把不同查询结果放在一个监控面板里。
   - target: { path: /tags/ingress-nginx }
     description: 跟随部署记录在 Kubernetes 中配置 ingress-nginx，了解集群入口和负载均衡相关资源。
+  - target: { path: /tags/ipa }
+    description: 查找 IPA 安装包、选择签名方式，了解应用共存和安装后的排错步骤。
+  - target: { path: /tags/iphone }
+    description: 查看 iPhone 上的 IPA 安装、应用续签、语音操作和播放故障排查教程。
   - target: { path: /tags/java }
     description: 查看 Java 开发案例，包括 JavaMail 邮件模板、SpringMVC 路由、验证码和日志输出配置。
   - target: { path: /tags/jwt }
@@ -46,6 +50,8 @@ cascade:
     description: 从 Linux 环境安装到部署物联网项目，查看 Apache、MySQL 和 PHP 的配置笔记。
   - target: { path: /tags/linux }
     description: 查找 Linux 系统安装、软件源配置、虚拟机网络和 Shell 脚本中的常见问题。
+  - target: { path: /tags/livecontainer }
+    description: 跟着实机操作安装 LiveContainer，了解证书导入、应用运行和续签流程。
   - target: { path: /tags/mira }
     description: 了解 Mira 如何汇集多个 AI 终端的进度与提醒，查看跨设备跟进任务的使用体验。
   - target: { path: /tags/mysql }
@@ -56,10 +62,16 @@ cascade:
     description: 回顾学习 OpenResty 过程中遇到的 Nginx 配置问题，跟踪现象、原因和解决过程。
   - target: { path: /tags/shell }
     description: 从特殊字符处理到批量调用接口，查看 Shell 脚本的编写、调试和排错实例。
+  - target: { path: /tags/sidekite }
+    description: 用 SideKite Pair 配对 iPhone，完成个人签名并配置续签快捷指令。
   - target: { path: /tags/slf4j }
     description: 梳理 Java 项目使用 SLF4J 打印日志时涉及的依赖包，排查日志无法正常输出的问题。
+  - target: { path: /tags/spotify }
+    description: 遇到 Spotify 歌单全部变灰，逐一检查客户端、账号地区和网络连接。
   - target: { path: /tags/springmvc }
     description: 通过 SpringMVC 实现邮件发送，结合实际案例排查请求返回 404 的原因。
+  - target: { path: /tags/stardive }
+    description: 在 iPhone 上设置 Stardive 和 Runner，测试普通话指令并排查语音识别问题。
   - target: { path: /tags/towhee }
     description: 使用 Towhee 提取图片特征，将向量写入数据库，并通过相似度查询找回相关图片。
   - target: { path: /tags/typora }
@@ -68,6 +80,8 @@ cascade:
     description: 按步骤在 VMware 虚拟机中安装 Linux，查看安装流程和操作界面记录。
   - target: { path: /tags/windows }
     description: 查找 Windows 网络连接问题和桌面工具推荐，包括 VPN、文件管理、终端和剪贴板。
+  - target: { path: /tags/xcode }
+    description: 在 Mac 上用 Xcode 从源码编译 Stardive 和 Runner，并安装到 iPhone 真机测试。
   - target: { path: /tags/xyplorer }
     description: 了解 XYplorer 文件管理器的常用功能和界面，改进 Windows 下浏览和整理文件的体验。
   - target: { path: /tags/yum }
@@ -78,6 +92,8 @@ cascade:
     description: 了解申请免费云服务器时需要留意的计费项目，参考 AWS 账单排查的实际经历。
   - target: { path: /tags/工具 }
     description: 浏览 Cmder、Ditto 和 Markdown 编辑器等开发工具的介绍、使用示例与操作技巧。
+  - target: { path: /tags/微信 }
+    description: 了解 iPhone 上微信多开版与官替版的区别，评估消息推送限制和账号风险。
   - target: { path: /tags/日志 }
     description: 查看 Java 和 Go 应用日志文件的转储与压缩实现，了解日志归档的处理流程。
   - target: { path: /tags/服务器 }

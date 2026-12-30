@@ -1,0 +1,13 @@
+{{ define "main" }}
+  {{ .Scratch.Set "scope" "list" }}
+  <header>
+    <h1 class="mt-5 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
+  </header>
+  <section id="columns" class="prose dark:prose-invert my-5">{{ .Content }}</section>
+  <section class="space-y-10 w-full">
+    {{ range (.Paginate .RegularPagesRecursive).Pages }}
+      {{ partial "article-link/simple.html" . }}
+    {{ end }}
+  </section>
+  {{ partial "pagination.html" . }}
+{{ end }}

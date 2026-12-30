@@ -1,5 +1,8 @@
 ---
 title: "把 8 个 AI 终端塞进 Mira，终于不用半夜盯屏幕了"
+url: /aigc/mira-multi-agent-workspace/
+aliases:
+  - /posts/mira-multi-agent-workspace/
 description: "一边跑 Claude Code 改后端，一边让 Codex 写单测，顺手在手机上接着给它们派活，实测 Mira 多智能体工作台。"
 featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/mira-intro.jpg"
 date: 2026-12-20T01:50:00+08:00

@@ -1,0 +1,47 @@
+const { test, expect } = require("@playwright/test");
+
+const ios = ["/ios/iphone-ipa-signing/", "/ios/stardive/", "/ios/wechat-spotify/"];
+const mira = "/aigc/mira-multi-agent-workspace/";
+
+test.beforeEach(async ({ page, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  await page.route("**/*", route =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
+  );
+});
+
+test("columns are reachable from the menu and their posts remain in the archive", async ({ page }) => {
+  await page.goto("/posts/");
+  for (const path of [...ios, mira]) {
+    await expect(page.locator(`.simple-entry h2 a[href="${path}"]`)).toHaveCount(1);
+  }
+  await page.locator('.nested-menu a[aria-label="专栏"]').hover();
+  await page.locator('.nested-menu a[href="/aigc/"]').click();
+  await page.locator(`.simple-entry h2 a[href="${mira}"]`).click();
+  await expect(page.locator("h1")).toContainText("Mira");
+  await expect(page.locator('article ol a[href="/aigc/"]').first()).toBeVisible();
+});
+
+test("mobile iOS reading order and in-article navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  await page.locator('.mobile-header-row > label[for="mobile-menu-toggle"]').click();
+  await page.locator('#mobile-menu-dialog a[href="/ios/"]').click();
+  await expect(page).toHaveURL("/ios/");
+  const entries = page.locator(".simple-entry h2 a");
+  await expect.poll(async () => {
+    const paths = await entries.evaluateAll(links => links.map(a => a.pathname));
+    return paths.filter(path => ios.includes(path));
+  }).toEqual(ios);
+  await page.locator(`.simple-entry h2 a[href="${ios[0]}"]`).click();
+  for (const [i, path] of ios.entries()) {
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("h1")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    const body = page.locator(".article-content");
+    for (const other of ios.filter(url => url !== path)) {
+      await expect(body.locator(`a[href="${other}"]`)).toBeVisible();
+    }
+    if (ios[i + 1]) await body.locator(`a[href="${ios[i + 1]}"]`).click();
+  }
+});

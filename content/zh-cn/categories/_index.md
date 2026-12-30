@@ -9,6 +9,8 @@ cascade:
   - target: { path: /categories/grafana }
     title: Grafana 专题
     description: 在 Grafana 的同一面板中配置多个数据源，查看查询配置步骤和面板展示效果。
+  - target: { path: /categories/ios }
+    description: 浏览 iPhone 实机操作记录，了解应用签名、语音控制和第三方客户端常见问题。
   - target: { path: /categories/kubernetes }
     title: Kubernetes 专题
     description: 从日常集群操作到控制器源码，按场景查找 Kubernetes 实战、资源管理和问题排查文章。
