@@ -10,7 +10,14 @@ const checks = [
     c => c.references + " 处引用 · " + c.urls + " 个地址 · 失败 " + c.failed + " · 缺宽高 " + c.missingDimensions],
   ["live", "线上验收", "site-audit", ["pages", "assets", "failed"],
     c => c.pages + " 个页面 · " + c.assets + " 项资源 · 失败 " + c.failed],
-  ["links", "文章链接", "site-audit", [], () => "详细链接报告见周检附件"],
+  ["links", "文章链接", "site-audit", ["urls", "failed", "missing", "sharing", "forbidden", "timeouts"],
+    c => {
+      const other = c.failed - c.missing - c.sharing - c.forbidden - c.timeouts;
+      if (!c.failed) return c.urls + " 个不同地址 · 未发现异常";
+      return c.urls + " 个不同地址 · " + c.failed + " 处异常（含重复引用）" +
+        " · 404/410 共 " + c.missing + " 处 · Reddit 分享按钮 403 共 " + c.sharing +
+        " 处 · 其他 403 共 " + c.forbidden + " 处 · 超时 " + c.timeouts + " 处 · 其他异常 " + other + " 处";
+    }],
 ];
 
 function tag(name, text, style = "") {
@@ -52,11 +59,12 @@ function audit(data) {
         actions + "workflows/" + workflow + ".yml", "查看任务")];
     }
     const stale = Date.now() - ms > 8 * day;
-    const complete = fields.every(k => count(r.counts?.[k]));
+    const complete = fields.every(k => count(r.counts?.[k])) && (key !== "links" ||
+      (r.counts.urls > 0 && r.counts.missing + r.counts.sharing + r.counts.forbidden + r.counts.timeouts <= r.counts.failed));
     const failed = r.status === "failure" || (complete && (r.counts?.failed || r.counts?.missingDimensions));
     const state = failed ? "failed" : stale || !complete || r.status !== "success" ? "pending" : "passed";
     const label = failed ? "失败" : stale ? "已过期" : !complete && r.status === "success" ? "缺少明细" : statuses[r.status];
-    const summary = complete ? describe(r.counts) : "暂无可用的统计明细";
+    const summary = complete ? describe(r.counts) : key === "links" ? "详细链接报告见周检附件" : "暂无可用的统计明细";
     return [state === "failed" ? 0 : state === "pending" ? 1 : 2,
       row(label, state, title, summary, actions + "runs/" + r.runId, "查看记录",
         stamp(ms) + " · " + r.revision.slice(0, 9) + (stale ? " · 已过期" : ""))];

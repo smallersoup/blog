@@ -652,7 +652,7 @@ async function refresh() {
       if (location.protocol !== "file:")
         history.replaceState(null, "", "?tab=health");
       el("status").textContent = "各项检查独立更新，显示最近一次结果。";
-      const { showHealth } = await import("./health.js?v=1");
+      const { showHealth } = await import("./health.js?v=2");
       if (pending !== controller) return;
       el("health").hidden = false;
       return await showHealth(signal, () => pending === controller);
