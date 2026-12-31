@@ -38,7 +38,7 @@ https://stackoverflow.com/questions/31535863/error-when-sending-email-via-java-m
 
 ## 发送带图片的 HTML 邮件
 
-2、[使用javamail发送内嵌图片的html格式邮件](http://outofmemory.cn/code-snippet/1194/usage-javamail-send-neiqian-tupian-html-format-email)
+2、参考资料《使用 JavaMail 发送内嵌图片的 HTML 格式邮件》原载于 outofmemory.cn，原页面已无法访问。下方保留了示例代码。
 
 要在邮件中包含图片简单办法是使用image标签，src指向服务器上图片的位置。
 ```java

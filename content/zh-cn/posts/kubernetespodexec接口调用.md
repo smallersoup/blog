@@ -51,7 +51,7 @@ curl -k \
 3、kubernetes开源社区维护了各种语言版本与k8s apiserver交互的client库，比如java库地址如下：
 https://github.com/kubernetes-client/java
 其中提供了调用pod的exec接口代码示例：
-https://github.com/kubernetes-client/java/blob/master/examples/src/main/java/io/kubernetes/client/examples/ExecExample.java
+[ExecExample.java（Java 客户端 4.0.0）](https://github.com/kubernetes-client/java/blob/client-java-parent-4.0.0/examples/src/main/java/io/kubernetes/client/examples/ExecExample.java)
 需要先依赖：
 ```xml
 <dependency>

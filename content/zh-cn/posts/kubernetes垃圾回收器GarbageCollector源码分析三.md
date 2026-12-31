@@ -42,7 +42,7 @@ type ObjectMeta struct {
 通过 OrphanFinalizer 我们能够在删除一个 Kubernetes 对象时保留它的全部依赖，为使用者提供一种更灵活的办法来保留和删除对象。
 
 **同时，也希望可以看一下"垃圾回收"官网文档**：
-[垃圾收集](https://kubernetes.io/zh/docs/concepts/workloads/controllers/garbage-collection/)
+[垃圾收集](https://kubernetes.io/zh-cn/docs/concepts/architecture/garbage-collection/)
 
 ## attemptToDelete队列
 来到代码$GOPATH\src\k8s.io\kubernetes\pkg\controller\garbagecollector\garbagecollector.go中：

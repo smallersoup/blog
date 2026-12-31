@@ -61,7 +61,7 @@ HTTPPort = 8081
 
 经查阅资料，发现这是beego1.6.1版本的bug，issue见：
 
-***https://github.com/astaxie/beego/issues/1831***
+***[Beego 议题 #1831](https://github.com/beego/beego/issues/1831)***
 
 有兴趣可以看看各位大佬激烈的讨论。
 

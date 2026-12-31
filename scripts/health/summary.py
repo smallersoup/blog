@@ -1,6 +1,8 @@
 """Publish only the latest status and aggregate counts of each site check."""
 
 import argparse
+from collections import Counter
+import csv
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -9,16 +11,67 @@ import re
 
 SHANGHAI = timezone(timedelta(hours=8))
 STATUSES = ("success", "failure", "skipped", "cancelled")
-REPORTS = {"seo": "seo.log", "images": "article-image-check.md", "live": "live.md"}
+REPORTS = {"seo": "seo.log", "images": "article-image-check.md", "live": "live.md", "links": "links.md"}
 FIELDS = {
     "seo": ("sitemap", "html", "reciprocal"),
     "images": ("references", "urls", "failed", "missingDimensions"),
     "live": ("pages", "assets", "failed"),
-    "links": (),
+    "links": ("urls", "failed", "missing", "sharing", "forbidden", "timeouts"),
 }
 
 
-def counts(name, status, directory):
+def link_counts(report, review=None):
+    # Lychee counts occurrences, including cached errors. Keep those counts
+    # separate from the number of distinct URLs and from sharing widgets.
+    totals = {}
+    issues = []
+    source = ""
+    for line in report:
+        if line.startswith("### "):
+            page = re.fullmatch(r"### Errors in public/(.+/)index\.html", line.strip())
+            source = "https://kubeinfo.cn/" + page[1] if page else ""
+        field = re.fullmatch(r"\|[^|]*?\b(Unique|Errors|Timeouts)\s*\|\s*(\d+)\s*\|", line.strip())
+        if field:
+            totals[field[1]] = int(field[2])
+        issue = re.match(r"^\* \[([A-Z0-9][A-Z0-9_-]*)\] <([^>]+)>", line)
+        if issue:
+            issues.append((*issue.groups(), source))
+    if set(totals) != {"Unique", "Errors", "Timeouts"} or not totals["Unique"]:
+        return {}
+    if len(issues) != totals["Errors"] + totals["Timeouts"]:
+        return {}
+    categories = Counter()
+    rows = []
+    labels = {"missing": "404 或 410", "sharing": "Reddit 分享按钮", "forbidden": "其他访问受限",
+              "timeouts": "超时", "other": "其他异常"}
+    for code, url, article in issues:
+        if code == "403" and url.startswith("https://reddit.com/submit/?url=https://kubeinfo.cn/"):
+            category = "sharing"
+        elif code in ("404", "410"):
+            category = "missing"
+        elif code == "403":
+            category = "forbidden"
+        elif code == "TIMEOUT":
+            category = "timeouts"
+        else:
+            category = "other"
+        categories[category] += 1
+        # Never export arbitrary report text as a spreadsheet formula.
+        target = url if url.startswith(("https://", "http://")) else "见 links.md"
+        rows.append((labels[category], code, target, article))
+    if categories["timeouts"] != totals["Timeouts"]:
+        return {}
+    if review:
+        with review.open("w", encoding="utf-8-sig", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(("分类", "状态", "待核查地址", "引用页面", "引用次数"))
+            for row, number in sorted(Counter(rows).items()):
+                writer.writerow((*row, number))
+    return {"urls": totals["Unique"], "failed": len(issues),
+            **{key: categories[key] for key in labels if key != "other"}}
+
+
+def counts(name, status, directory, review=None):
     if name not in REPORTS or status not in ("success", "failure"):
         return {}
     path = directory / REPORTS[name]
@@ -26,6 +79,8 @@ def counts(name, status, directory):
         return {}
     # Ignore diagnostic lines, including URLs and error messages from third parties.
     with path.open(encoding="utf-8", errors="replace") as report:
+        if name == "links":
+            return link_counts(report, review)
         lines = [report.readline().strip() for _ in range(4)]
     if name == "seo":
         matches = [re.match(rf"PASS: ([0-9]+) {label}\b", line) for line, label in zip(
@@ -70,13 +125,15 @@ def validate(data):
                 or any(type(n) is not int or not 0 <= n < 2**53 for n in values.values())
                 or values and row["status"] in ("skipped", "cancelled")):
             raise ValueError("invalid health counts")
+        if name == "links" and values and sum(values[k] for k in ("missing", "sharing", "forbidden", "timeouts")) > values["failed"]:
+            raise ValueError("invalid link breakdown")
     return data["checks"]
 
 
-def capture(statuses, revision, run_id, directory):
+def capture(statuses, revision, run_id, directory, review=None):
     rows = {}
     for name, status in statuses.items():
-        values = counts(name, status, directory)
+        values = counts(name, status, directory, review)
         # The link checker may finish long after SEO and the live checks.
         at = datetime.now(SHANGHAI)
         if values:
@@ -105,12 +162,13 @@ if __name__ == "__main__":
     for check in FIELDS:
         collect.add_argument("--" + check, choices=STATUSES)
     collect.add_argument("--revision", default=os.getenv("GITHUB_SHA"))
+    collect.add_argument("--review", type=Path)
     combine = commands.add_parser("merge")
     combine.add_argument("previous", type=Path)
     combine.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.command == "capture":
         selected = {name: getattr(args, name) for name in FIELDS if getattr(args, name)}
-        print(json.dumps(capture(selected, args.revision, int(os.environ["GITHUB_RUN_ID"]), Path.cwd())))
+        print(json.dumps(capture(selected, args.revision, int(os.environ["GITHUB_RUN_ID"]), Path.cwd(), args.review)))
     else:
         merge(args.previous, json.loads(os.environ["HEALTH_UPDATE"]), args.output)

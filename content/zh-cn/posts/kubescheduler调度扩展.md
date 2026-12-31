@@ -37,7 +37,7 @@ Kubernetes 自带了一个默认调度器kube-scheduler，其内置了很多节�
 
 可以参考：
 
-<https://github.com/kubernetes/community/blob/master/contributors/design-proposals/scheduling/scheduler_extender.md> 
+[Scheduler Extender 设计提案（官方归档）](https://github.com/kubernetes/design-proposals-archive/blob/main/scheduling/scheduler_extender.md)
 
 
 
@@ -236,7 +236,7 @@ spec:
 从而可以通过编写扩展调度程序，对默认调度器的预选和优选算法进行扩展。
 
 **参考**
-<https://github.com/kubernetes/community/blob/master/contributors/design-proposals/scheduling/scheduler_extender.md> 
+[Scheduler Extender 设计提案（官方归档）](https://github.com/kubernetes/design-proposals-archive/blob/main/scheduling/scheduler_extender.md)
 
 <https://github.com/smallersoup/k8s-scheduler-extender-example> 
 

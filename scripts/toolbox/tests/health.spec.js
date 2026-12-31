@@ -76,3 +76,21 @@ test("one sample, duplicates and stale data never establish consecutive failures
   await expect(page.locator("#checks [data-state=passed]")).toHaveCount(0);
   await expect(page.locator("#checks a[href*=invalid]")).toHaveCount(0);
 });
+
+test("link audit separates missing URLs and sharing refusals without exposing raw report fields", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  const counts = { urls: 3623, failed: 120, missing: 14, sharing: 80, forbidden: 5, timeouts: 1 };
+  await mock(page, { links: { ...run(counts, "failure"), raw: "private.example" } }, []);
+  await page.goto(url);
+  const links = page.locator("#checks .row").filter({ hasText: "文章链接" });
+  await expect(links).toContainText("404/410 共 14 处");
+  await expect(links).toContainText("分享按钮 403 共 80 处");
+  await expect(links).toContainText("其他异常 20 处");
+  await expect(links).not.toContainText("private.example");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await mock(page, { links: run({ ...counts, failed: 0 }) }, []);
+  await page.click("#retry-health");
+  await expect(links).toContainText("缺少明细");
+  await expect(links).not.toContainText("未发现异常");
+});

@@ -1,6 +1,7 @@
 """Run with python3 -B -m unittest discover -s scripts/health."""
 
 from copy import deepcopy
+import csv
 import json
 import os
 from pathlib import Path
@@ -50,6 +51,35 @@ class HealthTest(unittest.TestCase):
         rows = self.capture(seo="failure", live="skipped", images="failure")["checks"]
         self.assertNotIn("links", rows)
         self.assertTrue(all(row["counts"] == {} for row in rows.values()))
+
+    def test_link_occurrences_are_distinct_from_urls_and_share_buttons(self):
+        report = self.root / "links.md"
+        report.write_text(
+            "| 🔗 Unique      | 13  |\n| ⏳ Timeouts | 1 |\n| 🚫 Errors | 5 |\n"
+            "### Errors in public/posts/demo/index.html\n"
+            "* [403] <https://reddit.com/submit/?url=https://kubeinfo.cn/posts/demo/>\n"
+            "* [404] <https://example.org/lost> (cached)\n"
+            "* [404] <https://example.org/lost>\n* [403] <https://example.org/private>\n"
+            "* [ERROR] <=unsafe>\n* [TIMEOUT] <https://example.org/slow>\n")
+        review = self.root / "link-review.csv"
+        data = summary.capture({"links": "failure"}, "b" * 40, 123, self.root, review)
+        self.assertEqual(data["checks"]["links"]["counts"], {
+            "urls": 13, "failed": 6, "missing": 2, "sharing": 1, "forbidden": 1, "timeouts": 1})
+        self.assertNotIn("example.org", json.dumps(data))
+        with review.open(encoding="utf-8-sig", newline="") as file:
+            rows = list(csv.DictReader(file))
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(rows[0]["引用次数"], "2")
+        self.assertEqual(rows[0]["引用页面"], "https://kubeinfo.cn/posts/demo/")
+        self.assertNotIn("=unsafe", review.read_text())
+        report.write_text(report.read_text().replace("Errors | 5", "Errors | 7"))
+        self.assertEqual(self.capture(links="failure")["checks"]["links"]["counts"], {})
+
+    def test_link_counts_must_add_up(self):
+        data = self.capture(links="failure")
+        data["checks"]["links"]["counts"] = dict(urls=5, failed=1, missing=1, sharing=1, forbidden=0, timeouts=0)
+        with self.assertRaises(ValueError):
+            summary.validate(data)
 
     def test_release_and_weekly_updates_preserve_unrelated_and_newer_results(self):
         audit = self.capture(links="failure", live="success", seo="failure")

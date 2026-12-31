@@ -664,7 +664,7 @@ func (rco *RedisClusterOperator) processNextWorkItem() bool {
 ![设置owner](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/0db4d1bcaeeb9ec9705e8179280b8463.png)
 
 参考：
-k8s垃圾收集：[https://kubernetes.io/zh/docs/concepts/workloads/controllers/garbage-collection/](https://kubernetes.io/zh/docs/concepts/workloads/controllers/garbage-collection/)
+k8s垃圾收集：[Kubernetes 官方文档](https://kubernetes.io/zh-cn/docs/concepts/architecture/garbage-collection/)
 
 Kubernetes之Garbage Collection：[https://blog.csdn.net/dkfajsldfsdfsd/article/details/81130786](https://blog.csdn.net/dkfajsldfsdfsd/article/details/81130786)
 
@@ -822,9 +822,7 @@ operator-manager-86d785b5fc-sszj2实例一直在竞争尝试获取锁：
 ![slave实例获取到锁，开始处理业务并renew锁](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/d906fee46d8c017ea2118200c899812f.png)
 故可以通过反亲和性防止两个operator-manager实例调度到同一主机上，达到主备高可用。
 
-最后附上源码地址：
-
-[https://github.com/smallersoup/middleware-operator-manager](https://github.com/smallersoup/middleware-operator-manager)
+原仓库 `smallersoup/middleware-operator-manager` 已无法公开访问。可查看[第三方仓库保存的源码快照](https://github.com/zjcbit/middleware-operator-manager/tree/dbb7bb13106e806facdae9c81dfa55228eb82189)，对应提交 `dbb7bb1`。快照中部分示例的域名与本文不同。
 
 
 参考：

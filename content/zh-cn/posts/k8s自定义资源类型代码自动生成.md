@@ -24,8 +24,9 @@ F0910 19:18:35.552948   12153 main.go:82] Error: Failed making a parser: unable 
         D:/Program Files/Go/go103/src/github.com/openshift-evangelist/crd-code-generation/pkg/client (from $GOROOT)
         D:/SoftwareAndProgram/program/Go/Development/src/github.com/openshift-evangelist/crd-code-generation/pkg/client (from $GOPATH)
 ```
-这个问题可以参考[issue](https://github.com/kubernetes/code-generator/issues/55)
-![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/3e85f552280469d10d0c15bffe25a066.png)
+这个报错曾在 `kubernetes/code-generator#55` 中讨论。仓库已停用 Issues，下图保留了当时的报错和提问者的回复。
+
+![code-generator 第 55 号讨论中解析器创建失败的报错与回复](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/3e85f552280469d10d0c15bffe25a066.png)
 
 可以参考这个文章：
 https://medium.com/@trstringer/create-kubernetes-controllers-for-core-and-custom-resources-62fc35ad64a3
@@ -42,8 +43,9 @@ F1104 02:57:44.419529      35 main.go:82] Error: Failed executing generator: som
 type "k8s.io/apimachinery/pkg/runtime.Object" in k8s:deepcopy-gen:interfaces tag of type k8s.io/apimachinery/pkg/runtime.Object is not an interface, but: ""
 goroutine 1 [running]:
 ```
-这个报错是因为k8s.io/apimachinery这个包目录结构不对，放到vendor目录下找不到，必须放到$GOPATH下的src/k8s.io/apimachinery，具体参考[issue](https://github.com/kubernetes/code-generator/issues/21)
-![image.png](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/50de8ae6550e0e380954bbfb58ee2a3e.png)
+在本文使用的版本中，生成器找不到只放在 `vendor` 目录下的 `k8s.io/apimachinery`。将这个包放到 `$GOPATH/src/k8s.io/apimachinery` 后即可解决。下图是原讨论 `kubernetes/code-generator#21` 的截图，也可参考 [Kubernetes 仓库中引用该讨论的解决方法](https://github.com/kubernetes/kubernetes/issues/79149#issuecomment-504128650)。
+
+![code-generator 第 21 号讨论中关于 apimachinery 目录位置的说明](https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/imgconvert-csdnimg/50de8ae6550e0e380954bbfb58ee2a3e.png)
 
 > 我解决了这个问题 。这不起作用，除非k8s.io/apimachinery在GOPATH中，如果它只是在vendor目录下，那么deepcopy无法找到它。至少，这需要在某处记录。如果在vendor目录下也能正常工作，那将会很棒。
 

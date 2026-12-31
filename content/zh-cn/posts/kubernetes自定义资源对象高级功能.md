@@ -743,7 +743,7 @@ https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/
 
 CustomResourceDefinition中文文档：
 
-https://kubernetes.feisky.xyz/cha-jian-kuo-zhan/api/customresourcedefinition
+[CustomResourceDefinition · Kubernetes 指南](https://kubernetes.feisky.xyz/extension/api/customresourcedefinition)
 
 swagger和openAPI: 数据类型：
 

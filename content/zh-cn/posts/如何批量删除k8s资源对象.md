@@ -182,6 +182,6 @@ DeleteCollection(options *metav1.DeleteOptions, listOptions metav1.ListOptions) 
 ## 参考
 k8s官方API文档：
 
-https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.10/#delete-collection-524
+[批量删除 PersistentVolume（现行 API 文档）](https://kubernetes.io/docs/reference/kubernetes-api/core/persistent-volume-v1/#delete-delete-collection)
 
 --------
