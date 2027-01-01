@@ -27,8 +27,8 @@ def link_counts(report, review=None):
     issues = []
     source = ""
     for line in report:
-        if line.startswith("### "):
-            page = re.fullmatch(r"### Errors in public/(.+/)index\.html", line.strip())
+        if line.startswith("#"):
+            page = re.fullmatch(r"### (?:Errors|Timeouts) in (?:\./)?public/(.+/)index\.html", line.strip())
             source = "https://kubeinfo.cn/" + page[1] if page else ""
         field = re.fullmatch(r"\|[^|]*?\b(Unique|Errors|Timeouts)\s*\|\s*(\d+)\s*\|", line.strip())
         if field:

@@ -60,7 +60,9 @@ class HealthTest(unittest.TestCase):
             "* [403] <https://reddit.com/submit/?url=https://kubeinfo.cn/posts/demo/>\n"
             "* [404] <https://example.org/lost> (cached)\n"
             "* [404] <https://example.org/lost>\n* [403] <https://example.org/private>\n"
-            "* [ERROR] <=unsafe>\n* [TIMEOUT] <https://example.org/slow>\n")
+            "* [ERROR] <=unsafe>\n"
+            "## Timeouts per input\n### Timeouts in public/posts/中文示例/index.html\n"
+            "* [TIMEOUT] <https://example.org/slow> (at 512:1254) | Request timed out\n")
         review = self.root / "link-review.csv"
         data = summary.capture({"links": "failure"}, "b" * 40, 123, self.root, review)
         self.assertEqual(data["checks"]["links"]["counts"], {
@@ -71,9 +73,28 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(len(rows), 5)
         self.assertEqual(rows[0]["引用次数"], "2")
         self.assertEqual(rows[0]["引用页面"], "https://kubeinfo.cn/posts/demo/")
+        timeout = next(row for row in rows if row["状态"] == "TIMEOUT")
+        self.assertEqual(timeout["引用页面"], "https://kubeinfo.cn/posts/中文示例/")
         self.assertNotIn("=unsafe", review.read_text())
         report.write_text(report.read_text().replace("Errors | 5", "Errors | 7"))
         self.assertEqual(self.capture(links="failure")["checks"]["links"]["counts"], {})
+
+    def test_timeout_sources_are_grouped_by_page_and_checked_against_totals(self):
+        report = [
+            "| Unique | 2 |", "| Errors | 0 |", "| Timeouts | 3 |",
+            "### Timeouts in public/posts/one/index.html",
+            "* [TIMEOUT] <https://example.org/slow>",
+            "* [TIMEOUT] <https://example.org/slow> (cached)",
+            "### Timeouts in ./public/posts/two/index.html",
+            "* [TIMEOUT] <https://example.org/slow>",
+        ]
+        review = self.root / "link-review.csv"
+        self.assertEqual(summary.link_counts(report, review)["timeouts"], 3)
+        with review.open(encoding="utf-8-sig", newline="") as file:
+            self.assertEqual([(r["引用页面"], r["引用次数"]) for r in csv.DictReader(file)], [
+                ("https://kubeinfo.cn/posts/one/", "2"), ("https://kubeinfo.cn/posts/two/", "1")])
+        report[-1] = "* [ERROR] <https://example.org/slow>"
+        self.assertEqual(summary.link_counts(report), {})
 
     def test_link_counts_must_add_up(self):
         data = self.capture(links="failure")
