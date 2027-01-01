@@ -1,4 +1,5 @@
 import { byId, copyText, downloadFile } from "./common.js";
+import { mountFullscreen } from "./fullscreen.js";
 import { jwt, struct, check, compose, format, curl } from "./workbench-data.js";
 const en = document.documentElement.lang === "en";
 const t = (zh, english) => (en ? english : zh);
@@ -284,3 +285,4 @@ function mount() {
     );
 }
 mount();
+if (en) mountFullscreen(byId("tool-fullscreen"));

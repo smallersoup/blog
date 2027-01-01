@@ -1,9 +1,13 @@
 import "./install.js";
+import { mountFullscreen } from "./fullscreen.js";
 import { mountFlow } from "./flow.js";
 document.addEventListener("DOMContentLoaded", mountFlow);
 import { mountPreferences } from "./catalog-preferences.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (!document.querySelector("main > :is(form, section)[hidden]")) {
+    mountFullscreen(document.getElementById("tool-fullscreen"));
+  }
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
   const themeColor = document.querySelector('meta[name="theme-color"]');
