@@ -113,4 +113,4 @@ iPhone 辨认两个软件是不是同一个应用，靠的是底层的 Bundle ID
 
 [Spotify 官方的播放排查帮助](https://support.spotify.com/tw/article/spotify-not-playing/)里，也把网络连接和地区曲库排在了最前面。要是那天早点拿同一首歌试两条不同线路，我就不用白白卸载重装好几遍软件了。
 
-这个系列的前两篇是 [全能签、万能签、巨魔和 SideKite 怎么选](/ios/iphone-ipa-signing/) 和 [在 iPhone 上安装 Stardive](/ios/stardive/)。
+这个系列的前两篇是 [全能签、万能签、巨魔和 SideKite 怎么选](/ios/iphone-ipa-signing/) 和 [如何安装 Stardive，操作 iOS 桌面自动化](/ios/stardive/)。

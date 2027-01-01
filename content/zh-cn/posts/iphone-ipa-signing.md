@@ -8,8 +8,8 @@ linkTitle: "第1篇 · 选签名工具"
 invertPagination: true
 url: /ios/iphone-ipa-signing/
 date: 2026-12-30T20:00:00+08:00
-description: "对照机型和 iOS 版本，了解全能签、万能签、巨魔的适用条件，以及用 SideKite 和 LiveContainer 安装 IPA、设置七天续签的步骤。"
-summary: "从机型和系统版本入手，选签名工具，再用 SideKite 和 LiveContainer 安装应用、设置续签。"
+description: "按机型和系统版本选择签名工具。学会用 SideKite 在 iPhone 上签名安装 IPA、从软件源下载应用，再用 LiveContainer 导入运行，检查七天续签。"
+summary: "想在桌面上直接打开应用，用 SideKite 签名安装。名额不够时，把 IPA 存到「文件」，再从 LiveContainer 导入运行。"
 categories: ["iOS"]
 tags: ["iPhone", "IPA", "SideKite", "LiveContainer"]
 ---
@@ -20,10 +20,12 @@ tags: ["iPhone", "IPA", "SideKite", "LiveContainer"]
 
 决定你能走哪条路的，是手里的机器。打开 **设置 → 通用 → 关于本机**，记下机型名称和 iOS 版本，这两行字比记住十几个软件名管用得多。
 
-拿我这次折腾的 iPhone 17 来说，系统是 iOS 27.2.1。网上常说的蓝巨魔、白巨魔和多巴胺，这台机器全都用不上。绕开这些旧工具以后，真正能走的路其实只剩两条。
+拿我这次折腾的 iPhone 17 来说，系统是 iOS 27.2.1。网上常说的蓝巨魔、白巨魔和多巴胺，这台机器全都用不上。我主要考虑了两种办法。
 
-- **手头没有电脑，想直接在手机上安装**，买一份个人证书配合全能签或万能签。
-- **手边有电脑，愿意每七天续一次签**，用免费 Apple ID 搭 SideKite，想装超过三个应用再套一个 LiveContainer。
+- **有适用于这台手机的证书和描述文件**，可以用全能签、万能签或 SideKite 在手机上签名安装。
+- **想用免费 Apple ID**，可以先借电脑装好 SideKite，以后在手机上签名和续签。iOS 27 上已有 SideKite 的读者也可以直接[在手机上配对](#sidekite-phone)。
+
+手里已经有 IPA 和配好对的 SideKite，可以直接看[怎么装到桌面](#sidekite-install)或[怎么装进 LiveContainer](#livecontainer-install)。还没下载 IPA，可以先看[怎么在 SideKite 里加软件源](#sidekite-source)。
 
 ## 全能签和万能签，买一个就能装吗？
 
@@ -47,7 +49,7 @@ tags: ["iPhone", "IPA", "SideKite", "LiveContainer"]
 如果买到独立文件，卖家通常会发来 **`.p12` 证书文件**、**证书密码** 和 **`.mobileprovision` 描述文件**。现在淘宝上更常见的是自助发卡流程，拿我这次自己买到的证书来说，卖家发来一串激活码、一个专用网页和一套图文教程，实际操作分成拿证和签名两步。
 
 1. **先用苹果自带的 Safari 浏览器打开卖家链接**，按提示允许安装配置描述文件，填好激活码完成设备绑定，再去 **设置 → 隐私与安全性** 滑到最下面打开 **开发者模式**。很多新手装完工具打不开，往往就是漏了最下面这个开关。
-2. **下载签名工具并导入证书**。像我这次打开的教程页里，除了全能签，下面还列着轻松签和万能签，顺序上得先装好全能签，再点下面两个工具的下载入口。装好工具后别忘了在页面里单独点下载证书，导进全能签时输入卖家给的默认密码（我这份默认是 `123456`），如果全能签弹出提示说需要先获取设备 UDID，照着教程补完这一步就能签自己的 IPA 了。
+2. **下载签名工具并导入证书**。像我这次打开的教程页里，除了全能签，下面还列着轻松签和万能签，顺序上得先装好全能签，再点下面两个工具的下载入口。装好工具后别忘了在页面里单独点下载证书，导入全能签时输入卖家提供的证书密码。如果全能签弹出提示说需要先获取设备 UDID，照着教程补完这一步就能签自己的 IPA 了。
 
 整个过程里只需要输入那份 `.p12` 证书的密码，注意看清店铺的客服在线时间（比如早 8 点到晚 24 点）以及激活后不退的规则，付款后先确认好自己系统的需求再动手输激活码。不管卖家怎么说，别把 Apple ID 密码和短信验证码交出去，也不要为了装一个软件去同意陌生机构远程管理你的手机。
 
@@ -59,7 +61,7 @@ tags: ["iPhone", "IPA", "SideKite", "LiveContainer"]
 
 网上说蓝巨魔支持到 iOS 17.0，这句话特别容易让人踩空。比如 16.6.1 和 17.0 都在列表里，夹在中间的 **16.7 正式版却不支持**，只有版本号为 `20H18` 的 16.7 候选版 RC 能装，到了 17.0.1 漏洞就被彻底堵上了。旧手机动工前，最好先核对 [TrollStore 兼容表](https://ios.cfw.guide/installing-trollstore/)。
 
-**多巴胺（Dopamine）** 是正经的越狱工具，采用 rootless 半越狱。想用 Sileo 或 Zebra 装越狱插件，才会需要它。半越狱的意思是手机一旦关机重启，越狱状态就会退掉，得再点开多巴胺激活一次。很多人会先用蓝巨魔装上多巴胺，图的不是别的，就是让多巴胺这个引导软件本身不用每周续签。
+**多巴胺（Dopamine）** 是越狱工具，采用 rootless 半越狱。想用 Sileo 或 Zebra 装越狱插件，才会需要它。手机关机重启后，越狱状态会退掉，得再点开多巴胺激活一次。有人先用蓝巨魔装上多巴胺，这样多巴胺本身就不用每周续签了。
 
 它的支持范围不仅看系统，还看芯片。按 [Dopamine 项目页](https://ellekit.space/dopamine/)的说明，A14 到 A17 系列以及 M1、M2 设备支持 iOS 或 iPadOS 15.0 到 17.3.1；A8 到 A13 老设备能覆盖 15.0 到 18.7.1，另外还有 26.0 和 26.0.1。至于具体某台机器能刷到哪个版本，还得结合机型本身来看。
 
@@ -69,54 +71,73 @@ tags: ["iPhone", "IPA", "SideKite", "LiveContainer"]
 
 ## 不买证书，用 SideKite 和 LiveContainer 怎么装？
 
-如果你的手机和我手头这台 iPhone 17 一样，系统太新、既不能用巨魔也没法越狱，又不想去淘宝花钱赌证书，可以走免费个人苹果账号这条路。
+想从主屏幕点图标打开应用，就用 SideKite 给它签名安装。要试好几个应用，又怕名额不够，可以先装一个 LiveContainer，把兼容的 IPA 导进去，以后从容器的列表里打开。
 
-我在一台跑着 iOS 27.2.1 的 iPhone 11 上完整走通了这套方案，一共用到三个工具，分工很清楚。
+按 [Apple 的个人团队说明](https://developer.apple.com/help/account/basics/about-your-developer-account)，一台设备同时最多装三个免费开发签名的应用，描述文件有效期为七天。SideKite 和独立版 LiveContainer 各占一个名额，容器里的应用由 LiveContainer 加载，不再逐个占用系统安装名额。App Store 下载的应用也不占这三个位置。
 
-- **SideKite** 装在 iPhone 上，负责用你的免费 Apple ID 给应用签名和续签。
-- **SideKite Pair** 装在电脑上，负责和手机配对，并把第一次签好的工具传到手机里。
-- **LiveContainer** 是个装在手机上的容器，用来绕开免费账号的应用数量上限。
+### 先让 SideKite 在手机上跑起来 {#sidekite-setup}
 
-为什么需要第三步？[Apple 的免费个人开发账号](https://developer.apple.com/support/compare-memberships/)有两条死规矩。第一，每台手机最多只能同时装三个自己签名的应用（从 App Store 下的正常软件不占名额）；第二，签出来的描述文件七天就过期。
+**手机上已经能打开 SideKite，就跳过首次安装。** 没装过的读者，先看自己手里有什么。
 
-当时我手机里已经装了 SideKite、LiveContainer 和一个自动化组件 Runner，三个名额正好占满。后来想再装语音控制工具 Stardive，系统直接拦住不让进。我把 Stardive 丢进 LiveContainer 里运行，相当于用容器这一个名额包住了里面的所有软件，照样能说话发指令，唯一少掉的是锁屏界面上的实时活动条。
+- **只有免费 Apple ID**。从 [SideKite 下载页](https://sidekite.zhosix.com/download/)获取官方 IPA，先给这台 iPhone 签名。如果用官网的「Apple ID 签」，要核对目标设备的 UDID 和个人团队，签完选「下载已签名 IPA」。这是第三方服务，使用前先评估账号风险。在 Mac 或 Windows 上打开 [SideKite Pair](https://sidekite.zhosix.com/pair/)，用 USB 连上解锁的 iPhone，点「信任」。在 Pair 里点 **安装已签名 IPA**，选签好的文件和目标设备，等它核验安装结果。Pair 会保留原有签名，直接选未签名的原包会卡在这里。
+- **已有可在这台 iPhone 上直接安装的签名方式**。可以用手机里已有的签名工具签好官方 IPA 并安装。如果用 [SideKite 官网安装页](https://sidekite.zhosix.com/install/)，只有签名支持在线安装时，才能在 Safari 里点 **安装到此设备**。网页只提供下载时，拿到的仍是文件。把含私钥的证书交给在线服务前，先确认你信任它。
 
-如果你平时就想多装一两个特定应用，三个名额够用，装个 SideKite 直接签完就完事，连容器都不用碰。想把手里十来个 IPA 都塞进手机试试，再按下面的步骤把 LiveContainer 搭起来。
+用开发签名安装后，按系统提示到 **设置 → 隐私与安全性 → 开发者模式** 开启并重启确认。若提示「未受信任的开发者」，到 **设置 → 通用 → VPN 与设备管理** 核对并信任自己的开发者账号。打开 SideKite，进入 **管理 → Apple ID 与续签 → 添加 Apple ID**，登录准备用来签名的账号。
 
-### 先让 SideKite 在手机上跑起来
+### iOS 27 上直接用手机配对 {#sidekite-phone}
 
-我测试的环境是 Mac 配 SideKite 2.3.1 和 SideKite Pair 1.0.7。因为电脑上刚好装了 Xcode，我第一次是用 Xcode 顺手给 SideKite 做了个人签名装进手机。平时不用 Xcode 的人，可以直接看 [SideKite 下载页](https://sidekite.zhosix.com/download/)提供的签名办法，只要注意普通 IPA 必须先签过名，SideKite Pair 才能往手机里装。
+[SideKite 2.1.7](https://github.com/zhosix/sidekite/releases/tag/v2.1.7) 加入了本机自我配对功能。已经配好对、能正常安装应用的读者可以直接跳到[签名安装](#sidekite-install)。
 
-1. 在电脑上打开 [SideKite Pair](https://sidekite.zhosix.com/pair/)，用数据线连好 iPhone 并解锁，手机弹出是否信任电脑时点 **信任**。
-2. 如果手里已经有签好名的 SideKite 安装包，在 Pair 里点 **安装已签名 IPA**，选好文件和目标手机装进去，随后按手机提示开启开发者模式。已经用 Xcode 装好 SideKite 的可以跳过这一步。
-3. 在手机上打开 SideKite，登录准备用来签名的 Apple ID。保持它停留在前台，回到电脑的 **设备配对** 选中这台 iPhone，生成并自动导入配对文件。
+1. 让 iPhone 连上 Wi-Fi，保持解锁，允许 SideKite 访问本地网络。在 SideKite 的 **设置 → 高级设备管理** 里找到 **本地回环配对**，选 **本机自我配对 → 开始配对**。
+2. 切到系统 **设置 → 隐私与安全性 → 开发者模式**，选 **与 SideKite 配对**。输入实时活动里显示的配对码。没看到码就切回 SideKite 看一眼，再回设置输入。
+3. 看到 **已配对并保存** 后，连接本地回环 VPN，让 SideKite 能和本机的安装服务通信。用 Apple ID 签名安装的 SideKite 如果用不了内置回环，可以从 App Store 安装 [LocalDevVPN](https://apps.apple.com/app/localdevvpn/id6755608044)，打开并连接，再回 SideKite。
 
-我当初卡在了最后这一步。数据线明明插着，电脑却提示找不到精确匹配的 SideKite，转头在手机里装应用时又弹出连接设备失败、请检查回环的报错。
+### 用电脑配对，或解决「请检查回环」的提示
 
-折腾一圈才搞明白原因。我重签 SideKite 时改过它的应用标识符，电脑按默认标识符去找，自然认不出来。
+我这次用的是 iOS 27.2.1、SideKite 2.3.1 和 Mac 上的 SideKite Pair 1.0.7。第一次用 Xcode 给 SideKite 签了名，安装 LiveContainer 时却一直报「连接设备失败，请检查回环」。问题出在我重签时改了应用标识符，Pair 没找到匹配的 SideKite，配对文件没传进去。
 
-绕过去的办法并不复杂，改成手动导一次就行。在 SideKite Pair 里勾选免 VPN 直连配对选项，生成后点 **保存本地备份 → 继续保存**，把电脑导出的 `SideKite-Pairing.plist` 隔空投送到手机并存进文件应用。然后打开 **SideKite → 设置 → 高级设备管理 → 免 VPN 直连配对**，手动选中这个文件。前面自动导入成功，这一步不用重复做。
+1. 连上数据线，让手机上的 SideKite 留在前台。在电脑端 Pair 的 **设备配对** 里选这台 iPhone，生成包含「免 VPN 直连」的配对文件，等它自动导入。看到导入成功就可以装软件了。
+2. 如果和我一样遇到「未安装精确匹配的 SideKite」，点 **保存本地备份 → 继续保存**，把 `SideKite-Pairing.plist` 隔空投送到自己的 iPhone，存到「文件」。
+3. 回到 **SideKite → 设置 → 高级设备管理 → 免 VPN 直连配对**，导入这个文件。装应用时如果让你选连接方式，选 **免 VPN 直连**。这种配对和上面的本地回环配对选一种就行。
 
-### 再把 LiveContainer 装进手机
+### 用 SideKite 从软件源下载 IPA {#sidekite-source}
 
-配对通了以后，从 [LiveContainer 发布页](https://github.com/LiveContainer/LiveContainer/releases)下载 `LiveContainer.ipa`，导入 SideKite，选刚才登录的 Apple ID 签名并安装。如果安装界面让你挑连接方式，直接选 **免 VPN 直连**。
+在 Safari 里已经下载好 IPA 的，可以跳过这一节。要从软件源下载，我用易安源举个例子。
 
-装好后回到桌面打开 LiveContainer，点页面上的加号，这时选的才是你真正想装进来的第三方 IPA。
+1. 打开 **SideKite → 应用**，在顶栏切到 **软件源**，点右上角 **＋**，粘贴 `https://ios.iosr.cn/appstore` 并确认。
+2. 进入刚添加的源，搜索应用，核对名称和版本，点右边的下载按钮。如果只想下载 IPA，按钮却显示「安装」，先到 **设置 → 高级安装** 关掉「开启高级安装」，再回来下载。
+3. 打开底部 **文件 → 下载**，找到刚才的 IPA。想装到桌面，点文件旁的 **签名**。想放进容器，长按文件，选 **分享 → 存储到“文件”**，记住保存位置，接着去 [LiveContainer 导入](#livecontainer-install)。
 
-从 iOS 26 开始，第一次在容器里导应用时，画面大概率会拦住你，提示需要开启 JIT-Less 模式。别慌，这是在提醒你给容器做一次身份核对。回到 SideKite，找到刚才给 LiveContainer 签名的那张证书，把包含私钥的完整 `.p12` 文件导出来存进手机文件里，顺手记下自己设的导出密码。接着打开 **LiveContainer → Settings → JIT-Less → Import Certificate**，选刚才导出的 `.p12` 文件并输完密码，再回首页就能正常导入应用了。
+我也试过把易安源直接加到 LiveContainer，能添加，列表却是空的。当时这份目录里的条目缺少 LiveContainer 读取的 `bundleIdentifier` 字段。碰到同样的情况，用 SideKite 下载，再从「文件」导入就行。能下载只说明链接可用，涉及支付和重要账号的应用尽量走官方渠道。
 
-这两个容易搞混的文件可以这样分。带 `.plist` 后缀的设备配对文件交给 SideKite，带 `.p12` 后缀的证书文件交给 LiveContainer，两个都包含你的凭据，自己留着别外传。万一遇到提示证书不匹配，照着 [LiveContainer 的诊断说明](https://livecontainer.github.io/docs/faq/jit-less-mode-setup)核对一下两边是不是用了同一个 Apple ID 签的名。
+### 用 SideKite 把 IPA 装到桌面 {#sidekite-install}
 
-### 第七天到期了怎么办？
+下面以 `LiveContainer.ipa` 为例。只想独立装一个普通应用，就把这一步选的文件换成它自己的 IPA，打开成功后直接看[怎么续签](#renew)。
 
-免费签名只有七天寿命，懒得每周拿手机出来点，可以配一条自动续签流程。
+1. 从 [LiveContainer 发布页](https://github.com/LiveContainer/LiveContainer/releases)的 **Assets** 下载独立版 `LiveContainer.ipa`，存到 iPhone 的「文件」。同页的 `LiveContainer+SideStore.ipa` 是另一种打包方式。
+2. 打开 **SideKite → 文件 → ＋ → 导入文件**，选刚下载的 IPA。已经在 SideKite 下载列表里的文件可以直接用。
+3. 点 IPA 右侧的 **签名**，或长按文件选 **签名**。在 **证书与 Apple ID** 里选自己的账号和团队，保留描述文件。用免费账号时把安装模式选为 **iDevice**，点 **签名并安装**。
+4. 等安装完成，回到主屏幕或 App 资源库，点开 LiveContainer。只看到「签名完成」却找不到图标时，回 SideKite 的 **文件 → 已签名**，找到刚生成的包，点 **安装**。
 
-入口藏得有点深，我最初一直在 SideKite 的设置里翻，找了半天没找着，后来才发现它放在 **SideKite → 管理 → Apple ID 与续签** 里面，名字叫 **添加续签快捷指令**。
+如果提示名额不足，先看清是「设备安装名额」还是「App ID」。前者要腾出一个已安装应用的位置，后者还会受扩展注册数量影响。删掉「文件」里的 IPA 对这两个名额都没用。具体区别见 [SideKite 常见问题](https://sidekite.zhosix.com/faq/)。
 
-点进去先看一眼续签应用列表，确认 LiveContainer 在不在里面，顺便记下它的到期日。像我当初用 Xcode 顺手装进来的 SideKite 和 Runner，也得逐个看清它们有没有进列表，没列进去的软件到期还得自己另行重签。确认完以后，在设置里打开后台任务和后台签名开关，回到管理页添加续签快捷指令，手动点跑一次，观察最近一次续签结果是不是都成功了。
+### 用 LiveContainer 导入并打开应用 {#livecontainer-install}
 
-想让它每天自动跑，就打开苹果自带的 **快捷指令 → 自动化 → 加号 → 特定时间**，选一个每天手机通常连着网的时间点，设为每天和立即运行，动作就选刚才测好的续签指令。因为后台调度由 iOS 系统自己决定，我目前只跑通了设置入口和手动执行，连续几天自动续签会不会被系统拦截或漏掉，还没有做过跨周期验证。
+第一次用 LiveContainer，先[把它装到桌面](#sidekite-install)，再按下面的前两步配置签名。已经能从容器里打开应用的，直接从第 3 步开始。
 
-**第一次快满七天的时候，记得回来瞄一眼到期日期有没有往后顺延。** 确认日期真延后了，后面才算省心。
+1. 回到 **SideKite → 管理 → Apple ID 与续签**，找到给 LiveContainer 签名的账号和证书，点 **导出 P12**，设置导出密码，把包含私钥的 `.p12` 存到本机。只有证书、没有匹配私钥时，无法导出完整文件。
+2. 打开 **LiveContainer → Settings → JIT-Less → Import Certificate**，从文件选中刚才的 `.p12`，输入导出密码。到 **JIT-Less Mode Diagnose** 里点 **Test JIT-Less Mode**。测试没通过就按[诊断说明](https://livecontainer.github.io/docs/faq/jit-less-mode-setup)检查证书、密码和签名团队。
+3. 在 LiveContainer 的应用列表里点右上角 **＋ → 通过 IPA 文件安装**，选你想用的应用。用 Safari 下载的 IPA 通常在「下载项」里，用 [SideKite 软件源](#sidekite-source)下载的就去刚才存文件的位置找。这里不用再选 `LiveContainer.ipa`。
+4. 等应用名称出现在列表里，点它启动。提示重新打开时，退出再打开 LiveContainer。以后也从这个列表进，主屏幕默认只多出 LiveContainer 的图标。
 
-下一篇写怎么在这套环境里装好 Stardive 让 AI 动手点屏幕，请看 [在 iPhone 上安装 Stardive](/ios/stardive/)，也可以直接去看 [微信双开与 Spotify 歌曲变灰](/ios/wechat-spotify/)。
+[LiveContainer 的独立版教程](https://livecontainer.github.io/docs/installation/standalone)用的是 AltStore 或 SideStore。这里用的是 SideKite 导出的证书，所以选从文件导入。配对用的 `.plist` 留给 SideKite，签名用的 `.p12` 才交给容器，两份文件都别外传。
+
+### 七天到期前，怎么检查续签？ {#renew}
+
+打开 **SideKite → 管理 → Apple ID 与续签 → 续签应用**。直接装在主屏幕上的应用，逐个看名称旁的到期日。装在容器里的应用，只需查 LiveContainer 的到期日。别漏了 SideKite 自己。用 Xcode 安装的应用如果没列在这里，还得回到 Xcode 续签。
+
+想让手机自动处理，在 SideKite 设置里开启「后台任务」和「后台签名」，回到 **管理 → Apple ID 与续签**，点 **添加续签快捷指令**。先手动运行一次，查看「最近一次续签」里每个应用的结果。
+
+再打开系统 **快捷指令 → 自动化 → ＋ → 特定时间**，挑一个每天通常联网的时段，选「每天」和「立即运行」，指定刚才的续签指令。后台调度由 iOS 决定，我还没验证过连续多个周期的自动续签。**快满七天时，记得检查到期日有没有往后延。**
+
+下一篇《[如何安装 Stardive，操作 iOS 桌面自动化](/ios/stardive/)》会讲到为什么主程序能放进容器，Runner 却要单独装。只想找安装包的读者，可以接着看[微信双开与 Spotify 歌曲变灰](/ios/wechat-spotify/)。
