@@ -2,12 +2,18 @@
 const actions = "https://github.com/smallersoup/blog/actions/";
 const day = 86400000;
 const count = n => Number.isSafeInteger(n) && n >= 0;
+const coverFields = ["coverReferences", "coverUrls", "coverErrors"];
+function validCovers(c) {
+  return !coverFields.some(k => k in c) ||
+    (coverFields.every(k => count(c[k])) && c.coverErrors <= c.coverReferences);
+}
 const stamp = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 16).replace("T", " ");
 const checks = [
   ["seo", "SEO 与内链", "deploy", ["sitemap", "html", "reciprocal"],
     c => c.html + " 个页面 · 站点地图 " + c.sitemap + " 项 · " + c.reciprocal + " 对互链"],
   ["images", "文章图片", "article-images", ["references", "urls", "failed", "missingDimensions"],
-    c => c.references + " 处引用 · " + c.urls + " 个地址 · 失败 " + c.failed + " · 缺宽高 " + c.missingDimensions],
+    c => "正文 " + c.references + " 处引用 · " + c.urls + " 个地址 · 失败 " + c.failed + " · 缺宽高 " + c.missingDimensions +
+      (count(c.coverReferences) ? " · 相关文章封面 " + c.coverReferences + " 处 · " + c.coverUrls + " 个地址 · 异常 " + c.coverErrors : "")],
   ["live", "线上验收", "site-audit", ["pages", "assets", "failed"],
     c => c.pages + " 个页面 · " + c.assets + " 项资源 · 失败 " + c.failed],
   ["links", "文章链接", "site-audit", ["urls", "failed", "missing", "sharing", "forbidden", "timeouts"],
@@ -59,9 +65,9 @@ function audit(data) {
         actions + "workflows/" + workflow + ".yml", "查看任务")];
     }
     const stale = Date.now() - ms > 8 * day;
-    const complete = fields.every(k => count(r.counts?.[k])) && (key !== "links" ||
+    const complete = fields.every(k => count(r.counts?.[k])) && (key !== "images" || validCovers(r.counts)) && (key !== "links" ||
       (r.counts.urls > 0 && r.counts.missing + r.counts.sharing + r.counts.forbidden + r.counts.timeouts <= r.counts.failed));
-    const failed = r.status === "failure" || (complete && (r.counts?.failed || r.counts?.missingDimensions));
+    const failed = r.status === "failure" || (complete && (r.counts.failed || r.counts.missingDimensions || r.counts.coverErrors));
     const state = failed ? "failed" : stale || !complete || r.status !== "success" ? "pending" : "passed";
     const label = failed ? "失败" : stale ? "已过期" : !complete && r.status === "success" ? "缺少明细" : statuses[r.status];
     const summary = complete ? describe(r.counts) : key === "links" ? "详细链接报告见周检附件" : "暂无可用的统计明细";

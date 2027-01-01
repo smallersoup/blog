@@ -45,6 +45,21 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(rows["links"]["counts"], {})
         self.assertNotIn("private", json.dumps(data))
 
+    def test_related_cover_counts_are_separate_and_optional(self):
+        report = self.root / "article-image-check.md"
+        report.write_text("# 图片\n\n534 处图片引用涉及 497 个默认地址及 954 个额外响应式地址。\n"
+                          "检查 1451 个不同地址，解码或读取失败 0 个，缺少有效宽高的默认地址 0 个。\n"
+                          "另查相关文章封面 430 处，涉及 225 个站内地址，异常 2 处。\n")
+        data = self.capture(images="failure")
+        values = data["checks"]["images"]["counts"]
+        self.assertEqual(values, dict(references=534, urls=1451, failed=0, missingDimensions=0,
+                                      coverReferences=430, coverUrls=225, coverErrors=2))
+        values.pop("coverErrors")
+        with self.assertRaises(ValueError):
+            summary.validate(data)
+        report.write_text(report.read_text().replace("异常 2", "异常 431"))
+        self.assertEqual(self.capture(images="failure")["checks"]["images"]["counts"], {})
+
     def test_incomplete_or_skipped_checks_have_no_counts(self):
         (self.root / "seo.log").write_text("PASS: 23 sitemap pages\nERROR\n")
         (self.root / "live.md").write_text("\n\n\n检查 101 个页面及 19 个资源，失败 0 项。\n")

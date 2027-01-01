@@ -12,6 +12,7 @@ import re
 SHANGHAI = timezone(timedelta(hours=8))
 STATUSES = ("success", "failure", "skipped", "cancelled")
 REPORTS = {"seo": "seo.log", "images": "article-image-check.md", "live": "live.md", "links": "links.md"}
+COVER_FIELDS = ("coverReferences", "coverUrls", "coverErrors")
 FIELDS = {
     "seo": ("sitemap", "html", "reciprocal"),
     "images": ("references", "urls", "failed", "missingDimensions"),
@@ -81,7 +82,7 @@ def counts(name, status, directory, review=None):
     with path.open(encoding="utf-8", errors="replace") as report:
         if name == "links":
             return link_counts(report, review)
-        lines = [report.readline().strip() for _ in range(4)]
+        lines = [report.readline().strip() for _ in range(5)]
     if name == "seo":
         matches = [re.match(rf"PASS: ([0-9]+) {label}\b", line) for line, label in zip(
             lines, ("sitemap pages", "reciprocal links", "HTML pages"))]
@@ -95,7 +96,13 @@ def counts(name, status, directory, review=None):
             references, default, extra = map(int, refs.groups())
             urls, failed, missing = map(int, summary.groups())
             if default + extra == urls and failed <= urls and missing <= default:
-                return dict(zip(FIELDS[name], (references, urls, failed, missing)))
+                result = dict(zip(FIELDS[name], (references, urls, failed, missing)))
+                if lines[4].startswith("另查相关文章封面"):
+                    covers = re.fullmatch(r"另查相关文章封面 ([0-9]+) 处，涉及 ([0-9]+) 个站内地址，异常 ([0-9]+) 处。", lines[4])
+                    if not covers or int(covers[3]) > int(covers[1]):
+                        return {}
+                    result.update(zip(COVER_FIELDS, map(int, covers.groups())))
+                return result
     elif name == "live":
         summary = re.fullmatch(r"检查 ([0-9]+) 个页面及 ([0-9]+) 个资源，失败 ([0-9]+) 项。", lines[3])
         if summary:
@@ -121,10 +128,16 @@ def validate(data):
             raise ValueError("invalid health check")
         datetime.fromisoformat(row["at"])
         values = row["counts"]
-        if (not isinstance(values, dict) or values and set(values) != set(FIELDS[name])
+        fields = set(FIELDS[name])
+        # Accept pre-upgrade reports, but never publish a partial set of cover counts.
+        if name == "images" and isinstance(values, dict) and not values.keys().isdisjoint(COVER_FIELDS):
+            fields.update(COVER_FIELDS)
+        if (not isinstance(values, dict) or values and set(values) != fields
                 or any(type(n) is not int or not 0 <= n < 2**53 for n in values.values())
                 or values and row["status"] in ("skipped", "cancelled")):
             raise ValueError("invalid health counts")
+        if name == "images" and values.get("coverErrors", 0) > values.get("coverReferences", 0):
+            raise ValueError("invalid cover breakdown")
         if name == "links" and values and sum(values[k] for k in ("missing", "sharing", "forbidden", "timeouts")) > values["failed"]:
             raise ValueError("invalid link breakdown")
     return data["checks"]

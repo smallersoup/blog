@@ -94,3 +94,18 @@ test("link audit separates missing URLs and sharing refusals without exposing ra
   await expect(links).toContainText("缺少明细");
   await expect(links).not.toContainText("未发现异常");
 });
+
+test("related cover failures are visible independently of body images", async ({ page }) => {
+  const images = { ...data.images.counts, failed: 0, coverReferences: 430, coverUrls: 225, coverErrors: 2 };
+  await mock(page, { images: run(images) }, []);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(url);
+  const row = page.locator("#checks .row").filter({ hasText: "文章图片" });
+  await expect(row.locator(".state")).toHaveAttribute("data-state", "failed");
+  await expect(row).toContainText("正文 534 处引用 · 1451 个地址 · 失败 0");
+  await expect(row).toContainText("相关文章封面 430 处 · 225 个地址 · 异常 2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  delete images.coverErrors;
+  await page.click("#retry-health");
+  await expect(row).toContainText("缺少明细");
+});

@@ -123,7 +123,7 @@ def audit(public, base):
             return set(), str(error)
 
     assets = {"/tools/sw.js", "/toolbox-stats/performance.js?v=3", "/toolbox-stats/performance.json",
-              "/toolbox-stats/health.js?v=2", "/toolbox-stats/health.json"}
+              "/toolbox-stats/health.js?v=3", "/toolbox-stats/health.json"}
     failures = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         for paths in (pages, assets):
