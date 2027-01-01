@@ -2,10 +2,10 @@
   "version": 1,
   "checks": {
     "seo": {
-      "at": "2027-01-01T15:28:52+08:00",
+      "at": "2027-01-01T15:36:40+08:00",
       "status": "success",
       "revision": "d256938df2d06cbe63fdb85a27aedc6b667da01d",
-      "runId": 53106831980,
+      "runId": 53107620699,
       "counts": {
         "sitemap": 256,
         "html": 340,
@@ -25,10 +25,10 @@
       }
     },
     "live": {
-      "at": "2027-01-01T15:35:10+08:00",
+      "at": "2027-01-01T15:36:46+08:00",
       "status": "success",
       "revision": "d256938df2d06cbe63fdb85a27aedc6b667da01d",
-      "runId": 53107501661,
+      "runId": 53107620699,
       "counts": {
         "pages": 101,
         "assets": 21,
@@ -36,17 +36,17 @@
       }
     },
     "links": {
-      "at": "2026-12-31T11:23:43+08:00",
+      "at": "2027-01-01T15:38:41+08:00",
       "status": "failure",
-      "revision": "8f48f02de08eb19bfdd2b3cab6c7163a928aba7c",
-      "runId": 52893054185,
+      "revision": "d256938df2d06cbe63fdb85a27aedc6b667da01d",
+      "runId": 53107620699,
       "counts": {
         "urls": 3612,
-        "failed": 106,
+        "failed": 116,
         "missing": 0,
         "sharing": 80,
-        "forbidden": 5,
-        "timeouts": 1
+        "forbidden": 15,
+        "timeouts": 0
       }
     }
   }
