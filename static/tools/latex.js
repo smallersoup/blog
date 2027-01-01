@@ -1,4 +1,5 @@
 import { byId, copyText, downloadFile, readText } from "./common.js";
+import { mountFullscreen } from "./fullscreen.js";
 import { subjects, symbols, commands } from "./latex-library.js";
 import { createRenderer } from "./math-render.js";
 import { exportFormula, openPDF } from "./latex-export.js";
@@ -417,16 +418,9 @@ async function compile() {
 }
 el("compile").onclick = compile;
 
-function expand(on) {
-  workspace.classList.toggle("expanded", on);
-  pressed("focus", on);
-  el("focus").querySelector("span").textContent = on ? "退出全屏" : "全屏";
-  editor?.requestMeasure();
-}
-el("focus").onclick = () => expand(!workspace.classList.contains("expanded"));
+mountFullscreen(el("focus"), workspace, () => editor?.requestMeasure());
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.isComposing || !byId("choice-menu").hidden || byId("key-guide").open) return;
-  if (e.key === "Escape" && workspace.classList.contains("expanded")) expand(false);
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !documentMode) {
     e.preventDefault();
     preview();

@@ -123,8 +123,8 @@
 #tex-editor .cm-cursor { border-color: var(--ink); }
 #tex-editor .cm-tooltip { background: var(--paper); color: var(--ink); border-color: var(--line); border-radius: 7px; overflow: hidden; }
 #tex-editor .cm-tooltip-autocomplete [aria-selected] { background: var(--deep); color: var(--on-deep); }
-body:has(#tex-workspace.expanded) { overflow: hidden; }
-#tex-workspace.expanded { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 5; border-radius: 0; overflow: auto; }
+#tex-workspace.expanded { display: flex; flex-direction: column; min-height: 100dvh; border-radius: 0; }
+#tex-workspace.expanded .tex-bar { position: sticky; top: 0; z-index: 2; background: var(--paper); }
 .expanded .tex-panes { flex: 1; }
 @media (min-width: 851px) {
   .expanded #tex-editor, .expanded #tex-stage { height: auto; position: relative; min-height: 250px; }

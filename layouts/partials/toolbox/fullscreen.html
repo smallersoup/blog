@@ -1,0 +1,9 @@
+{{- $en := eq .Language.Lang "en" -}}
+{{- $tex := eq .Params.engine "latex" -}}
+<button type="button" id="{{ cond $tex "tex-focus" "tool-fullscreen" }}" class="fullscreen-toggle{{ if not $tex }} button outline{{ end }}" aria-pressed="false" data-exit="{{ cond $en "Exit fullscreen" "退出全屏" }}" hidden>
+  <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.8">
+    <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/>
+    <path d="M7 2v5H2m16 0h-5V2m0 16v-5h5M2 13h5v5"/>
+  </svg>
+  <span>{{ cond $en "Fullscreen" "全屏" }}</span>
+</button>

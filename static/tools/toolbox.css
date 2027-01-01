@@ -61,7 +61,7 @@
 /* Reserve the actual control and editor boxes while deferred scripts initialize.
    Keep nested results, optional controls and saved lists out of the layout. */
 @media (scripting: enabled) {
-  :is(#find-tool, #show-keys, #theme-toggle, #favorite-tool)[hidden] {
+  :is(#find-tool, #show-keys, #theme-toggle, #favorite-tool, .fullscreen-toggle)[hidden] {
     display: inline-flex !important;
     visibility: hidden;
   }
@@ -316,7 +316,7 @@ input[type="search"] { width: 100%; padding: .5rem .7rem; border: 1px solid var(
 #binary-table td { white-space: pre; font: .82rem/1.5 var(--mono); }
 #binary-table mark { background: var(--removed-mark); color: var(--ink); }
 #image-pixels canvas { display: block; max-width: 100%; max-height: 580px; object-fit: contain; }
-#image-view, #folder-method, #folder-state { width: auto; }
+:is(#image-view, #folder-method, #folder-state):not(.visually-hidden) { width: auto; }
 @media (max-width: 620px) {
   .compare-inputs, .compare-inputs.three { grid-template-columns: 1fr; }
   .diff-cell { grid-template-columns: 3ch 1fr; font-size: .74rem; }
@@ -566,4 +566,65 @@ button.choice-trigger { margin-top: 0; }
 }
 @media (scripting: enabled) and (max-width: 620px) {
   #utility[hidden] #expand-input[hidden] { display: block !important; }
+}
+
+/* Keep scrolling on the document so menus and keyboard navigation still work. */
+.fullscreen-toggle[aria-pressed=false] path:last-child,
+.fullscreen-toggle[aria-pressed=true] path:first-child { display: none; }
+.page-heading > .button { vertical-align: middle; margin-top: .5rem; }
+.page-heading > .button + .button { margin-inline-start: .4rem; }
+html:has(main.expanded, #tex-workspace.expanded) { scroll-padding-top: 4.5rem; }
+body:has(main.expanded, #tex-workspace.expanded) > :is(.skip, .site-header, .site-footer),
+main:has(#tex-workspace.expanded) > .page-heading,
+main:is(.expanded, :has(#tex-workspace.expanded)) > :is(.breadcrumbs, .tool-tabs, .guide),
+main.expanded .page-heading :is(p, #favorite-tool) { display: none; }
+main:is(.expanded, :has(#tex-workspace.expanded)) { width: 100%; }
+main.expanded {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+main.expanded .page-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 0;
+  padding: .5rem clamp(1rem, 3vw, 25px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+main.expanded .page-heading h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+main.expanded .page-heading .fullscreen-toggle { flex: none; margin: 0; color: var(--deep); background: var(--mint); }
+main.expanded > .panel { border: none; border-radius: 0; }
+main.expanded > :is(.utility, #spreadsheet, #image-codec),
+main.expanded :is(.utility-grid label, #spreadsheet .field, .preview-editors .field) {
+  flex: auto;
+  display: flex;
+  flex-direction: column;
+}
+main.expanded :is(.utility-grid, .preview-editors) { flex: auto; }
+main.expanded .utility textarea, main.expanded #spreadsheet textarea {
+  flex: auto;
+  height: clamp(9rem, 25dvh, 18rem);
+}
+main.expanded .compare-input textarea, main.expanded #merged-content { height: 36dvh; }
+main.expanded .preview-frame, main.expanded #rendered iframe { min-height: 45dvh; }
+main.expanded .drop-zone:not(.has-image) { min-height: 38dvh; }
+main.expanded .image-stage img, main.expanded #image-pixels canvas { max-height: 72dvh; }
+@media (max-width: 620px) {
+  main.expanded .utility-grid textarea { height: 8rem; }
+  main.expanded #utility-options { margin-block: 0 .5rem; }
+  main.expanded #utility .actions { position: static; gap: .375rem; margin-block: .5rem 0; }
+  main.expanded #utility .actions .button { font-size: .875rem; padding-inline: .45rem; }
 }

@@ -19,6 +19,7 @@ Hugo 在构建时取回 JPG、JPEG、PNG、WebP 和 GIF。新增的静态图片�
 本地运行 `hugo server`，打开 `http://localhost:1313/tools/`。页面内容在 `content/zh-cn/tools/`，界面模板在 `layouts/partials/toolbox/`，前端逻辑和依赖在 `static/tools/`。
 
 - 顶栏的太阳和月亮按钮可切换浅色和深色主题。工具箱与博客共用浏览器本地的 `appearance` 偏好，未选择时采用博客的默认主题。
+- 所有中英文工具页都支持页内全屏。点击「全屏」让工作区铺满浏览器窗口，点击「退出全屏」或按 `Esc` 返回。切换时保留输入、已选文件和结果。手机上部分文本工具还可用「放大输入框」单独编辑草稿。
 - 图片工具接收选取、拖放或粘贴的 JPG、PNG、WebP 文件。普通图片操作最多支持 30 MB 和 2400 万像素。系统剪贴板的按钮依赖浏览器授权，可用 `Ctrl+V` 或 `⌘V` 直接粘贴截图。
 - [LaTeX 公式编辑器](https://kubeinfo.cn/tools/latex/) 使用 CodeMirror 与本地 MathJax 4 Worker 实时预览，Markdown 也可渲染行内和独立公式。公式与文档均在浏览器内处理。文档模式点击编译后才会加载 SwiftLaTeX、[TeX Live 宏包](static/tools/tex-engine/PACKAGES.txt)及 PDF.js。编译使用单个 .tex 文件，不含中文字体。重新生成编译器资源需 Python 3、Node.js 和 curl。运行 `python3 scripts/toolbox/tex-engine/build.py`，具体来源与许可见 [NOTICE](static/tools/tex-engine/NOTICE.txt)。
 - 文本对比支持直接输入、拖入文件和切换字符编码。支持并排和统一视图、忽略规则、差异定位、逐块合并及补丁导出。三方合并使用同一共同原稿，重叠修改可以逐项处理。

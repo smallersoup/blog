@@ -17,7 +17,10 @@
 <body data-tool="{{ .Params.tool | default "catalog" }}">
 <header class="site-header"><div class="shell topbar"><a class="brand" href="{{ "/en/tools/" | relURL }}"><span class="brand-mark"></span>Kubeinfo Tools</a>{{ range .Translations }}<a href="{{ .RelPermalink }}">中文</a>{{ end }}</div></header>
 <main class="shell">
-<section class="page-heading"><h1>{{ .Title }}</h1><p>{{ .Description }}</p></section>
+<section class="page-heading">
+  <h1>{{ .Title }}</h1><p>{{ .Description }}</p>
+  {{ if not .IsSection }}{{ partial "toolbox/fullscreen.html" . }}{{ end }}
+</section>
 {{ if .IsSection }}
 <label>Find a tool <input type="search" id="english-search"></label>
 <section class="catalog"><div class="tool-grid">

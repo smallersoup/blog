@@ -83,7 +83,7 @@
     <p id="run-key" hidden><span></span><span><kbd data-modifier>Ctrl</kbd> <kbd>Enter</kbd></span></p>
     <p>移动选项 <span><kbd>↑</kbd> <kbd>↓</kbd></span></p>
     <p>确认选择 <kbd>Enter</kbd></p>
-    <p>关闭菜单或说明 <kbd>Esc</kbd></p>
+    <p>关闭菜单或说明{{ if $engine }}、退出全屏{{ end }} <kbd>Esc</kbd></p>
     <p>查看快捷键 <kbd>?</kbd></p>
   </dialog>
   <div id="choice-menu" hidden>
@@ -170,7 +170,10 @@
     <section class="page-heading">
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
-      {{ with $engine }}<button class="button outline" id="favorite-tool" type="button" aria-pressed="false" hidden>收藏工具</button>{{ end }}
+      {{ if $engine }}
+      <button class="button outline" id="favorite-tool" type="button" aria-pressed="false" hidden>收藏工具</button>
+      {{ if ne $engine "latex" }}{{ partial "toolbox/fullscreen.html" . }}{{ end }}
+      {{ end }}
     </section>
     {{ if eq .Params.tool "feedback" }}
       {{ partial "toolbox/feedback.html" (dict "repository" $repository "contact" (.Site.GetPage "/contact") "pages" $hub.RegularPages.ByWeight "categories" $categories) }}
