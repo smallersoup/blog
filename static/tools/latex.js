@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { byId, copyText, downloadFile, readText } from "./common.js";
 import { mountFullscreen } from "./fullscreen.js";
 import { subjects, symbols, commands } from "./latex-library.js";
@@ -108,7 +109,7 @@ function lineAt(offset) {
 function position() {
   const head = editor ? editor.state.selection.main.head : field.selectionEnd;
   const line = lineAt(head);
-  el("position").textContent = `行 ${line.number} · 列 ${head - line.from + 1}`;
+  el("position").textContent = t("行 {1} · 列 {2}", "Line {1} · Column {2}", line.number, head - line.from + 1);
 }
 function insert(text, replace = false) {
   if (!editor) {
@@ -132,12 +133,12 @@ function message(text = "", error = false) {
 }
 function fail(error, offset) {
   let reason = error.message || String(error);
-  if (reason.includes("Undefined control sequence")) reason = reason.replace("Undefined control sequence", "无法识别命令");
-  if (reason === "Missing close brace") reason = "缺少右花括号 }";
+  if (reason.includes("Undefined control sequence")) reason = reason.replace("Undefined control sequence", t("无法识别命令", "Unknown command"));
+  if (reason === "Missing close brace") reason = t("缺少右花括号 }", "Missing closing brace }");
   if (Number.isFinite(offset)) {
     errorOffset = Math.max(0, Math.min(source().length, offset));
     const line = lineAt(errorOffset);
-    message(`第 ${line.number} 行，第 ${errorOffset - line.from + 1} 列附近 · ${reason}`, true);
+    message(t("第 {1} 行，第 {2} 列附近 · {3}", "Near line {1}, column {2} · {3}", line.number, errorOffset - line.from + 1, reason), true);
     el("locate").hidden = false;
   } else message(reason, true);
 }
@@ -172,7 +173,7 @@ function unwrap(text) {
 }
 
 function editingHint() {
-  if (basicMode) return "高级编辑器暂不可用，可继续编辑和预览。";
+  if (basicMode) return t("高级编辑器暂不可用，可继续编辑和预览。", "The advanced editor is unavailable. You can still edit and preview the source.");
   return defaultHint;
 }
 
@@ -189,17 +190,17 @@ function invalidate() {
   pdfView = null;
   mathml = "";
   el("pages").hidden = true;
-  el("compile").textContent = "编译 PDF";
+  el("compile").textContent = t("编译 PDF", "Compile PDF");
   const empty = !source().trim();
   el("compile").disabled = empty;
   el("copy").disabled = el("save").disabled = empty;
   setExportState(false);
-  message(documentMode ? "首次编译需加载约 12.5 MB 引擎和宏包，暂不支持中文文档。" : editingHint());
-  if (documentMode) return prompt("点击「编译 PDF」预览文档");
-  if (!output.firstChild) prompt("正在加载公式预览…");
-  if (empty) return prompt("在源码区输入公式或选择学科模板");
+  message(documentMode ? t("首次编译需加载约 12.5 MB 引擎和宏包，暂不支持中文文档。", "The first compilation downloads about 12.5 MB of software and packages. Chinese fonts are unavailable.") : editingHint());
+  if (documentMode) return prompt(t("点击「编译 PDF」预览文档", "Click “Compile PDF” to preview your document"));
+  if (!output.firstChild) prompt(t("正在加载公式预览…", "Loading the formula preview…"));
+  if (empty) return prompt(t("在源码区输入公式或选择学科模板", "Enter a formula or choose a template"));
   if (/\\(?:documentclass|begin\s*\{document\})/.test(source())) {
-    return prompt("这是完整文档，请切换到「文档编译」");
+    return prompt(t("这是完整文档，请切换到「文档编译」", "Switch to Document mode to compile a full document"));
   }
   if (display && source() === starter) return preview();
   timer = setTimeout(preview, 220);
@@ -232,7 +233,7 @@ async function preview() {
     setExportState(true);
   } catch (error) {
     if (request !== revision) return;
-    prompt("公式暂时无法显示，请检查源码");
+    prompt(t("公式暂时无法显示，请检查源码", "Check your source. The formula could not be displayed."));
     fail(error, error.position + offset);
   } finally {
     if (request === revision) {
@@ -277,7 +278,7 @@ for (const subject of subjects) {
   }
   el("templates").append(group);
 }
-el("templates").options[0].textContent = `学科模板 · ${templates.length}`;
+el("templates").options[0].textContent = t("学科模板 · {1}", "Templates · {1}", templates.length);
 el("templates").addEventListener("change", event => {
   const sample = templates[event.target.value];
   if (sample === undefined) return;
@@ -294,7 +295,7 @@ function symbolStrip() {
     const button = strip.children[index] || document.createElement("button");
     if (button.textContent !== name) button.textContent = name;
     button.title = text;
-    button.classList.toggle("word", /[\u4e00-\u9fff]/.test(name));
+    button.classList.toggle("word", /[\u4e00-\u9fff]|[a-z]{4}/i.test(name));
     button.onclick = () => insert(text);
     if (!button.parentNode) strip.append(button);
   });
@@ -315,19 +316,19 @@ el("file").onchange = async event => {
   } catch (error) { fail(error); }
 };
 el("clear").onclick = () => insert("", true);
-el("save").onclick = () => downloadFile(source(), "公式.tex", "application/x-tex;charset=utf-8");
+el("save").onclick = () => downloadFile(source(), t("公式.tex", "formula.tex"), "application/x-tex;charset=utf-8");
 async function copy(text, label) {
-  try { await copyText(text); message(label + "已复制。"); }
+  try { await copyText(text); message(t("{1}已复制。", "{1} copied.", label)); }
   catch (error) { fail(error); }
 }
-el("copy").onclick = () => copy(source(), "源码");
+el("copy").onclick = () => copy(source(), t("源码", "Source"));
 el("mathml").onclick = () => copy(mathml, "MathML");
 for (const format of ["png", "svg", "pdf"]) {
   el(format).onclick = async () => {
-    if (documentMode) return downloadFile(currentPDF, "文档.pdf", "application/pdf");
+    if (documentMode) return downloadFile(currentPDF, t("文档.pdf", "document.pdf"), "application/pdf");
     try {
       const blob = await exportFormula(output.querySelector("svg"), format);
-      downloadFile(blob, "公式." + format);
+      downloadFile(blob, t("公式.", "formula.") + format);
     } catch (error) { fail(error); }
   };
 }
@@ -337,12 +338,12 @@ function mode(doc) {
   workspace.toggleAttribute("data-document", doc);
   pressed("live", !doc);
   pressed("document", doc);
-  el("preview-label").textContent = doc ? "PDF 预览" : "实时预览";
+  el("preview-label").textContent = doc ? t("PDF 预览", "PDF preview") : t("实时预览", "Live preview");
   el("engine").textContent = doc ? "pdfLaTeX" : "MathJax 4";
   el("compile").hidden = !doc;
   el("example").hidden = !doc;
   for (const id of ["mathml", "svg", "png", "zoom", "view"]) el(id).hidden = doc;
-  el("pdf").textContent = doc ? "下载 PDF" : "PDF";
+  el("pdf").textContent = doc ? t("下载 PDF", "Download PDF") : "PDF";
   invalidate();
 }
 el("example").onclick = () => insert(String.raw`\documentclass{article}
@@ -383,8 +384,8 @@ async function compile() {
   invalidate();
   const job = new AbortController();
   compileJob = job;
-  el("compile").textContent = "取消编译";
-  prompt("正在加载编译器…");
+  el("compile").textContent = t("取消编译", "Cancel compilation");
+  prompt(t("正在加载编译器…", "Loading compiler…"));
   try {
     const { compileLatex } = await import("./latex-compile.js");
     if (job.signal.aborted) return;
@@ -395,14 +396,14 @@ async function compile() {
     if (job.signal.aborted) return;
     currentPDF = bytes;
     el("pdf").disabled = false;
-    message("编译成功，可下载 PDF。");
+    message(t("编译成功，可下载 PDF。", "Your PDF is ready to download."));
     const view = await openPDF(bytes);
     if (job.signal.aborted) return view.close();
     pdfView = view;
     await drawPage(1);
   } catch (error) {
     if (job.signal.aborted) return;
-    prompt(currentPDF ? "请下载 PDF 查看结果" : "未能生成 PDF，请查看下方提示");
+    prompt(currentPDF ? t("请下载 PDF 查看结果", "Download the PDF to view it") : t("未能生成 PDF，请查看下方提示", "Could not generate a PDF. Check the message below."));
     const line = /\\documentclass\b/.test(source()) && Number(/(?:l\.|第\s*)(\d+)/.exec(error.message)?.[1]);
     const lines = source().split("\n");
     const offset = line > 0 && line <= lines.length
@@ -412,7 +413,7 @@ async function compile() {
   } finally {
     if (compileJob === job) {
       compileJob = null;
-      el("compile").textContent = "编译 PDF";
+      el("compile").textContent = t("编译 PDF", "Compile PDF");
     }
   }
 }

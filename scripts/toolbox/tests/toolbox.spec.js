@@ -137,10 +137,10 @@ test("keyboard search and feedback selection", async ({ page }) => {
 });
 
 const fixtures = {
-  "date-calc": ["2025-12-31", /相差 2 天/],
+  "date-calc": ["2025-12-31", /相差 2 天/, /Days apart: 2/],
   fraction: ["1/3 + 1/6", /^1\/2$/],
   rmb: ["1001.05", /^壹仟零壹元零伍分$/],
-  coin: [null, /正面 \d 次/],
+  coin: [null, /正面 \d 次/, /Heads: \d · Tails: \d/],
   picker: ["选我\n选我", /^选我$/],
   paper: [null, /2480 × 3508/],
   cron: ["0 9 * * 1-5", /09:00:00/],
@@ -170,7 +170,7 @@ const fixtures = {
   sql: ["select id from example where id=1", /SELECT/],
   markdown: ["# Hello", /<h1>Hello<\/h1>/],
   regex: ["abc xyz", /"match": "abc"/],
-  "text-count": ["你好abc", /汉字 2/],
+  "text-count": ["你好abc", /汉字 2/, /Han characters: 2/],
   "text-clean": ["a\na\nb", /^a\nb$/],
   case: ["abc", /^ABC$/],
   chinese: ["你好", /nǐ hǎo/],
@@ -179,7 +179,7 @@ const fixtures = {
   color: ["#abc", /#aabbcc/],
   robots: ["Disallow: /private/", /User-agent: \*\nDisallow: \/private\//],
   "html-inspect": ['<title>中文</title><img src="https://example.invalid/x">', /"title": "中文"/],
-  "keyword-density": ["中文 中文 站点", /中文\t出现 2 次/],
+  "keyword-density": ["中文 中文 站点", /中文\t出现 2 次/, /中文\tOccurrences: 2/],
   "user-agent": ["Mozilla Windows Chrome/99.1", /Chrome 99.1/],
   subnet: ["192.168.1.4/24", /192\.168\.1\.0\/24/],
   password: [null, /.{20}\n.{20}/],
@@ -187,18 +187,22 @@ const fixtures = {
   calculator: ["-2^2 + (8 / 2)", /^0$/],
 };
 
-for (const [slug, [input, expected]] of Object.entries(fixtures)) {
-  test(slug, async ({ page }) => {
-    await page.goto(slug + "/");
-    if (input !== null) await page.fill("#utility-input", input);
-    if (slug === "keyword-density") await page.fill("#option-term", "中文");
-    if (slug === "code-format") {
-      await page.click("#option-language-trigger");
-      await page.getByRole("option", { name: "JavaScript" }).click();
-    }
-    await page.click("#utility button.primary");
-    await expect(page.locator("#utility-output")).toHaveValue(expected);
-  });
+// Reuse inputs, including non-English data, across both interfaces.
+for (const [slug, [input, zh, en = zh]] of Object.entries(fixtures)) {
+  for (const [catalog, expected] of [["/tools/", zh], ["/en/tools/", en]]) {
+    test(catalog + slug, async ({ page }) => {
+      await page.goto(catalog + slug + "/");
+      if (input !== null) await page.fill("#utility-input", input);
+      if (slug === "keyword-density") await page.fill("#option-term", "中文");
+      if (slug === "code-format") {
+        await page.click("#option-language-trigger");
+        await page.getByRole("option", { name: "JavaScript" }).click();
+      }
+      await page.click("#utility button.primary");
+      await expect(page.locator("#utility-output")).toHaveValue(expected);
+      await expect(page.locator("#utility-status")).not.toHaveAttribute("data-error");
+    });
+  }
 }
 
 test("invalid XML clears previous results without rejecting valid parsererror elements", async ({

@@ -1,8 +1,9 @@
+import { t } from "./locale.js";
 // Exports use a fixed foreground independent of the editor theme and preview zoom.
 function prepare(svg) {
   const node = svg.cloneNode(true);
   const { x, y, width, height } = node.viewBox.baseVal;
-  if (!(width > 0 && height > 0)) throw new Error("当前公式没有可导出的尺寸。");
+  if (!(width > 0 && height > 0)) throw new Error(t("当前公式没有可导出的尺寸。", "The formula has no dimensions to export."));
   const pxHeight = parseFloat(node.getAttribute("height")) * 12;
   const scale = pxHeight / height;
   const pad = 7 / scale;
@@ -20,7 +21,7 @@ export async function exportFormula(svg, format) {
   const { w, h, data } = prepare(svg);
   const blob = new Blob([data], { type: "image/svg+xml;charset=utf-8" });
   if (format === "svg") return blob;
-  if (w * h > 2500000 || Math.max(w, h) > 5000) throw new Error("公式过大，请改用 SVG 导出。");
+  if (w * h > 2500000 || Math.max(w, h) > 5000) throw new Error(t("公式过大，请改用 SVG 导出。", "The formula is too large. Export it as SVG."));
   const image = new Image();
   const url = URL.createObjectURL(blob);
   try {
@@ -31,7 +32,7 @@ export async function exportFormula(svg, format) {
     canvas.height = h * 3;
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
     const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-    if (!png) throw new Error("PNG 生成失败，请改用 SVG。");
+    if (!png) throw new Error(t("PNG 生成失败，请改用 SVG。", "Could not create a PNG. Try SVG."));
     if (format === "png") return png;
     const { PDFDocument } = await import("./vendor/pdf.mjs");
     const documentPDF = await PDFDocument.create();

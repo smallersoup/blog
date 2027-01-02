@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
 (() => {
   const element = (id) => document.getElementById(id);
@@ -73,10 +74,10 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
 
   function validateSize(width, height) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
-      throw new Error("请输入大于 0 的整数像素尺寸。");
+      throw new Error(t("请输入大于 0 的整数像素尺寸。", "Enter a positive whole number of pixels."));
     }
     if (width > maxSide || height > maxSide || width * height > maxPixels) {
-      throw new Error("图片单边最多 8192 像素，总面积最多 2400 万像素。");
+      throw new Error(t("图片单边最多 8192 像素，总面积最多 2400 万像素。", "Limit each side to 8,192 pixels and the total area to 24 megapixels."));
     }
   }
 
@@ -124,8 +125,8 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     original.hidden = true;
     originalImage.removeAttribute("src");
     dropZone.classList.remove("has-image");
-    element("file-label").textContent = "选择、拖入或粘贴图片";
-    announce("正在读取图片…");
+    element("file-label").textContent = t("选择、拖入或粘贴图片", "Choose, drop or paste an image");
+    announce(t("正在读取图片…", "Reading image…"));
 
     let candidateUrl;
     try {
@@ -140,7 +141,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
       originalImage.src = source.url;
       original.hidden = false;
       dropZone.classList.add("has-image");
-      element("file-label").textContent = "更换图片";
+      element("file-label").textContent = t("更换图片", "Change image");
       element("original-meta").textContent = `${file.name} · ${formatSize(width, height)} · ${sizeLabel(file.size)}`;
 
       if (widthInput) {
@@ -159,8 +160,8 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
       }
       fields.disabled = false;
       syncPreview();
-      announce(canExportWebP ? "图片已就绪，可以调整输出设置。" :
-        "此浏览器无法导出 WebP，请确认输出格式。JPG 会将透明区域填为白色。");
+      announce(canExportWebP ? t("图片已就绪，可以调整输出设置。", "Image loaded. Adjust the output settings below.") :
+        t("此浏览器无法导出 WebP，请确认输出格式。JPG 会将透明区域填为白色。", "This browser cannot export WebP. Check the output format. JPG fills transparent areas with white."));
     } catch (error) {
       if (current === fileVersion) announce(error.message, true);
     } finally {
@@ -183,8 +184,8 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
   function encode(canvas, type, imageQuality) {
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
-        if (!blob) reject(new Error("浏览器未能生成图片，请尝试较小的尺寸。"));
-        else if (blob.type !== type) reject(new Error("当前浏览器无法导出该格式，请尝试其他格式。"));
+        if (!blob) reject(new Error(t("浏览器未能生成图片，请尝试较小的尺寸。", "Could not create the image. Try smaller dimensions.")));
+        else if (blob.type !== type) reject(new Error(t("当前浏览器无法导出该格式，请尝试其他格式。", "This browser cannot export that format. Choose another.")));
         else resolve(blob);
       }, type, imageQuality);
     });
@@ -194,7 +195,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     const file = source.file;
     const type = outputType();
     const region = aspect ? cropRegion() : { x: 0, y: 0, width: source.width, height: source.height };
-    if (!region) throw new Error("图片太小，无法按这个比例裁剪。请选择其他比例。");
+    if (!region) throw new Error(t("图片太小，无法按这个比例裁剪。请选择其他比例。", "The image is too small for this crop ratio. Choose another ratio."));
     const width = widthInput ? widthInput.valueAsNumber : region.width;
     const height = heightInput ? heightInput.valueAsNumber : region.height;
     validateSize(width, height);
@@ -204,7 +205,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     canvas.height = height;
     try {
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("浏览器无法创建图片，请尝试较小的尺寸。");
+      if (!context) throw new Error(t("浏览器无法创建图片，请尝试较小的尺寸。", "Could not create a canvas. Try smaller dimensions."));
       if (type === "image/jpeg") {
         context.fillStyle = "#fff";
         context.fillRect(0, 0, width, height);
@@ -227,11 +228,11 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     download.download = `${stem}-${mode}.${extensions[type]}`;
     window.offerResult?.(blob, download.download);
     const comparison = Math.round((1 - blob.size / file.size) * 100);
-    const change = comparison > 0 ? ` · 减少 ${comparison}%` :
-      blob.size > file.size ? " · 比原图大" : " · 与原图体积接近";
+    const change = comparison > 0 ? t(" · 减少 {1}%", " · {1}% smaller", comparison) :
+      blob.size > file.size ? t(" · 比原图大", " · Larger than the original") : t(" · 与原图体积接近", " · About the original size");
     element("result-meta").textContent = `${extensions[type].toUpperCase()} · ${formatSize(width, height)} · ${sizeLabel(blob.size)}${change}`;
     result.hidden = false;
-    announce("处理完成，可以下载图片。");
+    announce(t("处理完成，可以下载图片。", "Your image is ready to download."));
     window.trackToolEvent?.("tool-convert");
   }
 
@@ -251,7 +252,7 @@ import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
     const current = revision;
     processing = true;
     processButton.disabled = true;
-    announce("正在处理图片…");
+    announce(t("正在处理图片…", "Processing image…"));
     try {
       const image = await renderImage();
       if (revision === current) showResult(image);

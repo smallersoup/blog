@@ -89,6 +89,7 @@ cascade:
   - target: { path: /tags/yum }
     description: 查看 Linux 的 yum 软件源配置过程，核对仓库地址和配置文件的写法。
   - target: { path: /tags/云原生 }
+    translationKey: tag-cloud-native
     description: 通过 Kubernetes 运行中调整 Pod 资源的实测，了解容器 CPU 和内存配置变更的效果。
   - target: { path: /tags/云服务器 }
     description: 了解申请免费云服务器时需要留意的计费项目，参考 AWS 账单排查的实际经历。

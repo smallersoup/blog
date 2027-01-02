@@ -6,7 +6,7 @@
 
 [[main]]
   name = "Web Tools"
-  url = "/tools/"
+  pageRef = "tools"
   weight = 3
 
 [[main]]
@@ -67,7 +67,7 @@
   identifier = "RSS"
   title = "rss"
   pre = "rss"
-  url = "/index.xml"
+  url = "/en/index.xml"
   weight = 200
 
 # [[main]]

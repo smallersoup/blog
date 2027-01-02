@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { byId, status, readText, copyText, downloadFile } from "./common.js";
 import { inlineChanges } from "./diff-engine.js";
 
@@ -34,7 +35,7 @@ function invalidate() {
 function runWorker(data, onResult) {
   if (worker) worker.terminate();
   clearTimeout(taskTimeout);
-  worker = new Worker(new URL("./diff-worker.js", import.meta.url), { type: "module" });
+  worker = new Worker(new URL("./diff-worker.js", import.meta.url), { type: "module", name: document.documentElement.lang });
   const task = worker;
   function finish() {
     if (worker !== task) return false;
@@ -44,7 +45,7 @@ function runWorker(data, onResult) {
     return true;
   }
   taskTimeout = setTimeout(() => {
-    if (finish()) status(message, "处理超时，请减少输入范围后重试。", true);
+    if (finish()) status(message, t("处理超时，请减少输入范围后重试。", "Comparison timed out. Try a smaller selection."), true);
   }, 8000);
   task.onmessage = ({ data: { result, error } }) => {
     if (!finish()) return;
@@ -52,7 +53,7 @@ function runWorker(data, onResult) {
     else onResult(result);
   };
   task.onerror = () => {
-    if (finish()) status(message, "无法启动对比，请刷新页面后重试。", true);
+    if (finish()) status(message, t("无法启动对比，请刷新页面后重试。", "Could not start the comparison. Reload the page and try again."), true);
   };
   task.postMessage(data);
 }
@@ -60,14 +61,14 @@ function runWorker(data, onResult) {
 async function load(side, file) {
   invalidate();
   const token = loads[side] = Symbol();
-  status(message, "正在读取文件…");
+  status(message, t("正在读取文件…", "Reading file…"));
   try {
     const text = await readText(file, byId("compare-charset").value);
     if (loads[side] !== token) return;
     fields[side].value = text;
     files[side] = file;
     byId("name-" + side).textContent = file.name;
-    status(message, "已读取 " + file.name);
+    status(message, t("已读取 ", "Loaded ") + file.name);
   } catch (error) {
     if (loads[side] === token) status(message, error.message, true);
   } finally {
@@ -108,7 +109,7 @@ byId("compare-charset").addEventListener("change", async () => {
     const values = await Promise.all(selected.map(async ([side, file]) => [side, await readText(file, charset)]));
     if (revision !== currentRevision) return;
     for (const [side, text] of values) fields[side].value = text;
-    status(message, "已按所选编码重新读取文件。");
+    status(message, t("已按所选编码重新读取文件。", "Files reloaded with the selected encoding."));
   } catch (error) {
     if (revision === currentRevision) status(message, error.message, true);
   }
@@ -116,7 +117,7 @@ byId("compare-charset").addEventListener("change", async () => {
 
 byId("compare-swap").addEventListener("click", () => {
   if (Object.keys(loads).length) {
-    status(message, "请等待文件读取完成。");
+    status(message, t("请等待文件读取完成。", "Wait for the files to finish loading."));
     return;
   }
   [fields.left.value, fields.right.value] = [fields.right.value, fields.left.value];
@@ -132,17 +133,17 @@ function snapshot() {
     left: fields.left.value,
     right: fields.right.value,
     base: fields.base?.value,
-    names: [files.left?.name || "左侧.txt", files.right?.name || "右侧.txt"],
+    names: [files.left?.name || t("左侧.txt", "left.txt"), files.right?.name || t("右侧.txt", "right.txt")],
   };
 }
 
 byId("compare-run").addEventListener("click", () => {
   if (Object.keys(loads).length) {
-    status(message, "请等待文件读取完成。");
+    status(message, t("请等待文件读取完成。", "Wait for the files to finish loading."));
     return;
   }
   invalidate();
-  status(message, "正在对比…");
+  status(message, t("正在对比…", "Comparing…"));
   const settings = !isMerge ? {
     kind: kind.value,
     ignoreCase: byId("compare-case").checked,
@@ -161,7 +162,7 @@ byId("compare-run").addEventListener("click", () => {
     panel.hidden = false;
     render();
     rebuildMerged();
-    status(message, isMerge ? "合并完成，可以检查冲突和结果。" : "对比完成。");
+    status(message, isMerge ? t("合并完成，可以检查冲突和结果。", "Merge complete. Review the conflicts and the merged text.") : t("对比完成。", "Comparison complete."));
   });
 });
 
@@ -190,18 +191,18 @@ function cell(row, tone, pieces, side) {
   return box;
 }
 
-function pickButtons(card, index, includeBase, leftName = "左侧", rightName = "右侧") {
+function pickButtons(card, index, includeBase, leftName = t("左侧", "left"), rightName = t("右侧", "right")) {
   const actions = element("div", "actions block-actions");
   const labels = [["left", leftName], ["right", rightName]];
-  if (includeBase) labels.push(["common", "共同原稿"]);
-  labels.push(["both", "两侧"]);
+  if (includeBase) labels.push(["common", t("共同原稿", "base")]);
+  labels.push(["both", t("两侧", "both")]);
   for (const [side, description] of labels) {
-    const button = element("button", "button outline", "采用" + description);
+    const button = element("button", "button outline", t("采用", "Use ") + description);
     button.type = "button";
     button.setAttribute("aria-pressed", String((selections.get(index) || (isMerge ? "" : "left")) === side));
     button.addEventListener("click", () => {
       if (editingMerge) {
-        status(message, "合并结果已有手工修改，请先保存结果。重新对比后可继续逐块选择。", true);
+        status(message, t("合并结果已有手工修改，请先保存结果。重新对比后可继续逐块选择。", "You edited the merged text. Save your changes and compare again to choose individual blocks."), true);
         return;
       }
       selections.set(index, side);
@@ -235,7 +236,7 @@ function showTextBlock(card, block, unified) {
   const rows = element("div", "diff-rows" + (unified ? " unified" : ""));
   if (count > 70) {
     rowRange(rows, block, 0, 35, unified);
-    const more = element("button", "button outline", `展开其余 ${count - 70} 行`);
+    const more = element("button", "button outline", t("展开其余 {1} 行", "Show {1} more lines", count - 70));
     more.type = "button";
     const rest = element("div", "");
     more.addEventListener("click", () => {
@@ -267,14 +268,14 @@ function render() {
       card.dataset.difference = String(differenceNumber);
       card.tabIndex = -1;
     }
-    const position = isMerge ? `冲突 ${differenceNumber} · 原稿第 ${block.line} 行`
-      : block.different ? `差异 ${differenceNumber} · 左 ${block.leftNumber} / 右 ${block.rightNumber}` : `相同 · 左 ${block.leftNumber} / 右 ${block.rightNumber}`;
+    const position = isMerge ? t("冲突 {1} · 原稿第 {2} 行", "Conflict {1} · Base line {2}", differenceNumber, block.line)
+      : block.different ? t("差异 {1} · 左 {2} / 右 {3}", "Change {1} · Left {2} / Right {3}", differenceNumber, block.leftNumber, block.rightNumber) : t("相同 · 左 {1} / 右 {2}", "Unchanged · Left {1} / Right {2}", block.leftNumber, block.rightNumber);
     card.append(element("h3", "diff-title", position));
     if (isMerge) {
       const versions = element("div", "compare-inputs three");
-      for (const [key, title] of [["left", "左侧版本"], ["common", "共同原稿"], ["right", "右侧版本"]]) {
+      for (const [key, title] of [["left", t("左侧版本", "Left version")], ["common", t("共同原稿", "base")], ["right", t("右侧版本", "Right version")]]) {
         const section = element("div", "conflict-version");
-        section.append(element("strong", "", title), element("pre", "", block[key] || "（空）"));
+        section.append(element("strong", "", title), element("pre", "", block[key] || t("（空）", "(empty)")));
         versions.append(section);
       }
       card.append(versions);
@@ -286,11 +287,11 @@ function render() {
     container.append(card);
   });
   const total = blocks.filter((block) => isMerge ? block.conflict : block.different).length;
-  if (!differenceNumber) container.append(element("p", "hint", isMerge ? "无冲突。" : "没有差异。"));
+  if (!differenceNumber) container.append(element("p", "hint", isMerge ? t("无冲突。", "No conflicts.") : t("没有差异。", "No differences.")));
   if (blocks.filter((block) => block.context !== false && (isMerge ? block.conflict : !only || block.different)).length > displayed) {
-    container.append(element("p", "notice", "已显示前 500 个区块。下载结果可保留全文。"));
+    container.append(element("p", "notice", t("已显示前 500 个区块。下载结果可保留全文。", "Showing the first 500 blocks. Download the result to keep the full text.")));
   }
-  byId("compare-counter").value = `${total} 处${isMerge ? "冲突" : "差异"}`;
+  byId("compare-counter").value = t("{1} 处{2}", "{2}: {1}", total, isMerge ? t("冲突", "Conflicts") : t("差异", "Differences"));
   byId("compare-prev").disabled = byId("compare-next").disabled = !differenceNumber;
 }
 
@@ -308,8 +309,8 @@ function rebuildMerged() {
     if (side === "both") return block.left + block.right;
     if (side) return block[side];
     const terminated = (text) => text && !text.endsWith("\n") ? text + "\n" : text;
-    return "<<<<<<< 左侧\n" + terminated(block.left) + "||||||| 共同原稿\n" + terminated(block.common)
-      + "=======\n" + terminated(block.right) + ">>>>>>> 右侧\n";
+    return t("<<<<<<< 左侧\n", "<<<<<<< Left\n") + terminated(block.left) + t("||||||| 共同原稿\n", "||||||| Base\n") + terminated(block.common)
+      + "=======\n" + terminated(block.right) + t(">>>>>>> 右侧\n", ">>>>>>> Right\n");
   });
   merged.value = parts.join("");
 }
@@ -330,7 +331,7 @@ if (!isMerge) {
     render();
   });
   byId("compare-patch").addEventListener("click", () => {
-    runWorker({ kind: "patch", ...snapshot() }, (result) => downloadFile(result, "文本差异.patch"));
+    runWorker({ kind: "patch", ...snapshot() }, (result) => downloadFile(result, t("文本差异.patch", "changes.patch")));
   });
 }
 
@@ -340,10 +341,10 @@ merged.addEventListener("input", () => { editingMerge = true; });
 byId("compare-copy").addEventListener("click", async () => {
   try {
     await copyText(merged.value);
-    status(message, "已复制合并结果。");
+    status(message, t("已复制合并结果。", "Merged text copied."));
   } catch (error) {
     status(message, error.message, true);
   }
 });
-byId("compare-save").addEventListener("click", () => downloadFile(merged.value, "合并结果.txt"));
+byId("compare-save").addEventListener("click", () => downloadFile(merged.value, t("合并结果.txt", "merged.txt")));
 workspace.hidden = false;

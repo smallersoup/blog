@@ -25,9 +25,13 @@ test("home links fit on small screens and tablet navigation stays usable", async
     expect(broken, `home links at ${width}px`).toEqual([]);
   }
   await page.setViewportSize({ width: 320, height: 780 });
-  const language = page.locator(".mobile-header-row .translation");
-  await language.locator("button").click();
-  await expect(language.locator('a[href="/en/"]')).toBeVisible();
+  const language = page.locator(".mobile-header-row .language-switch");
+  await expect(language).toHaveText("English");
+  await language.click();
+  await expect(page).toHaveURL("/en/");
+  await expect(language).toHaveText("中文");
+  await language.click();
+  await expect(page).toHaveURL("/");
   await page.setViewportSize({ width: 860, height: 900 });
   await page.locator('.mobile-header-row > label[for="mobile-menu-toggle"]').click();
   await expect(page.locator('#mobile-menu-dialog a[href="/posts/"]')).toBeVisible();

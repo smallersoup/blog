@@ -8,7 +8,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
     await event.prompt();
   };
 });
-if ("serviceWorker" in navigator && window.isSecureContext) {
+if (document.documentElement.lang !== "en" && "serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", async () => {
     try {
       const initialController = navigator.serviceWorker.controller;

@@ -1,0 +1,60 @@
+<p id="empty" role="status" hidden>No matching tools.</p>
+<script type="module">
+  const input = document.getElementById("english-search");
+  const empty = document.getElementById("empty");
+  const catalog = document.getElementById("tool-list");
+  const total = document.querySelector("#catalog-title small");
+  const groups = Array.from(catalog.querySelectorAll(".tool-category"), group => {
+    const category = group.querySelector("h3").textContent;
+    const tab = catalog.querySelector('a[href="#' + group.id + '"]');
+    const cards = Array.from(group.querySelectorAll(".card-wrap"), card => {
+      const link = card.querySelector(".tool-card");
+      const keywords = [link.dataset.key, link.innerText, category].join(" ").toLowerCase();
+      return { card, link, keywords };
+    });
+    return { group, tab, cards };
+  });
+  let searching = false;
+  let firstMatch;
+  function finish(opened) {
+    if (!searching) return;
+    searching = false;
+    window.trackToolEvent?.(opened ? "tool-search-open" : empty.hidden ? "tool-search-dismiss" : "tool-search-empty");
+  }
+  function filterTools() {
+    const term = input.value.trim().toLowerCase();
+    if (!searching && term) window.trackToolEvent?.("tool-search");
+    searching = !!term;
+    const words = term.split(/\s+/);
+    let count = 0;
+    firstMatch = undefined;
+    for (const { group, tab, cards } of groups) {
+      const before = count;
+      for (const { card, link, keywords } of cards) {
+        card.hidden = !words.every(word => keywords.includes(word));
+        if (card.hidden) continue;
+        count++;
+        if (!firstMatch || link.dataset.key === term) firstMatch = link;
+      }
+      tab.hidden = group.hidden = count === before;
+    }
+    total.textContent = count;
+    empty.hidden = count > 0;
+  }
+  input.addEventListener("input", filterTools);
+  input.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") {
+      finish(false);
+      input.value = "";
+      filterTools();
+    }
+    if (event.key === "Enter" && input.value.trim()) {
+      if (firstMatch) firstMatch.click();
+      else finish(false);
+    }
+  });
+  document.addEventListener("click", event => {
+    if (event.target !== input) finish(!!event.target.closest(".tool-card"));
+  });
+</script>

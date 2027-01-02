@@ -1,5 +1,5 @@
 ---
 title: Browser tools
 type: toolbox
-description: Developer and image tools that process your data locally in the browser.
+description: Edit images and PDFs, compare files, convert data and test code.
 ---

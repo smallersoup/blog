@@ -1,28 +1,29 @@
-<noscript><p class="notice">请启用 JavaScript 来处理图片。</p></noscript>
+{{- $en := eq .Language.Lang "en" -}}
+<noscript><p class="notice">{{ cond $en "Enable JavaScript to process images." "请启用 JavaScript 来处理图片。" }}</p></noscript>
 <section class="panel" id="image-codec" data-tool="{{ .Params.tool }}" hidden>
   {{ partial "toolbox/image-input.html" . }}
   {{ if eq .Params.tool "image-base64" }}
   <div class="utility-options">
-    <label class="check"><input type="checkbox" id="bare-base64"> 图片编码时省略 Data URL 前缀</label>
+    <label class="check"><input type="checkbox" id="bare-base64"> {{ cond $en "Omit the data URL prefix" "图片编码时省略 Data URL 前缀" }}</label>
   </div>
-  <label class="field">Base64 或 Data URL
+  <label class="field">{{ cond $en "Base64 or data URL" "Base64 或 Data URL" }}
     <textarea id="image-base64" rows="7" spellcheck="false" placeholder="data:image/png;base64,…"></textarea>
   </label>
   <div class="actions">
-    <button class="button primary" id="decode-image" type="button">转为图片</button>
-    <button class="button outline" id="copy-base64" type="button">复制 Base64</button>
-    <a class="button outline" id="save-image" download hidden>下载图片</a>
+    <button class="button primary" id="decode-image" type="button">{{ cond $en "Decode image" "转为图片" }}</button>
+    <button class="button outline" id="copy-base64" type="button">{{ cond $en "Copy Base64" "复制 Base64" }}</button>
+    <a class="button outline" id="save-image" download hidden>{{ cond $en "Download image" "下载图片" }}</a>
   </div>
   {{ else if eq .Params.tool "qr-read" }}
-  <label class="field">识别结果<textarea id="qr-text" rows="4" readonly></textarea></label>
-  <div class="actions"><button type="button" class="button outline" id="qr-copy">复制结果</button></div>
+  <label class="field">{{ cond $en "Decoded text" "识别结果" }}<textarea id="qr-text" rows="4" readonly></textarea></label>
+  <div class="actions"><button type="button" class="button outline" id="qr-copy">{{ cond $en "Copy result" "复制结果" }}</button></div>
   {{ else }}
   <div class="actions">
-    <button type="button" class="button outline" id="native-color">屏幕取色</button>
-    <output id="image-color">点击预览图片取色</output>
-    <button type="button" class="button outline" id="copy-color">复制色值</button>
+    <button type="button" class="button outline" id="native-color">{{ cond $en "Pick from screen" "屏幕取色" }}</button>
+    <output id="image-color">{{ cond $en "Click the preview to pick a color" "点击预览图片取色" }}</output>
+    <button type="button" class="button outline" id="copy-color">{{ cond $en "Copy color" "复制色值" }}</button>
   </div>
   {{ end }}
   <p class="notice" id="image-codec-status" role="status" hidden></p>
-  <div class="image-stage codec-stage" id="codec-stage" hidden><img id="codec-preview" alt="图片预览"></div>
+  <div class="image-stage codec-stage" id="codec-stage" hidden><img id="codec-preview" alt="{{ cond $en "Image preview" "图片预览" }}"></div>
 </section>

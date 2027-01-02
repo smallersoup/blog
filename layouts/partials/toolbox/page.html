@@ -1,18 +1,33 @@
+{{- $en := eq .Language.Lang "en" -}}
 {{- $hub := . -}}
 {{- if not .IsSection }}{{ $hub = .Parent }}{{ end -}}
 {{- $feedback := $hub.GetPage "feedback" -}}
 {{- $engine := .Params.engine -}}
 {{- $title := .Params.seoTitle | default .Title -}}
-{{- if and $engine (not .Params.seoTitle) -}}
-  {{- $title = printf "%s · 在线工具箱" $title -}}
+{{- if $en -}}
+  {{- $title = printf "%s · Kubeinfo Tools" $title -}}
+{{- else -}}
+  {{- if and $engine (not .Params.seoTitle) }}{{ $title = printf "%s · 在线工具箱" $title }}{{ end -}}
+  {{- $title = printf "%s · 进击云原生" $title -}}
 {{- end -}}
-{{- $categories := slice (dict "id" "image" "name" "图片处理") (dict "id" "compare" "name" "差异对比") (dict "id" "encoding" "name" "编码转换") (dict "id" "data" "name" "数据与代码") (dict "id" "text" "name" "文本处理") (dict "id" "graphics" "name" "图片创作") (dict "id" "document" "name" "文档与文件") (dict "id" "dev" "name" "开发辅助") (dict "id" "daily" "name" "日常计算") (dict "id" "web" "name" "站长与实用工具") -}}
+{{- $categories := slice
+  (dict "id" "image" "name" (cond $en "Images" "图片处理"))
+  (dict "id" "compare" "name" (cond $en "Compare" "差异对比"))
+  (dict "id" "encoding" "name" (cond $en "Encoding" "编码转换"))
+  (dict "id" "data" "name" (cond $en "Data and code" "数据与代码"))
+  (dict "id" "text" "name" (cond $en "Text" "文本处理"))
+  (dict "id" "graphics" "name" (cond $en "Graphics" "图片创作"))
+  (dict "id" "document" "name" (cond $en "Documents" "文档与文件"))
+  (dict "id" "dev" "name" (cond $en "Development" "开发辅助"))
+  (dict "id" "daily" "name" (cond $en "Calculators" "日常计算"))
+  (dict "id" "web" "name" (cond $en "Web tools" "站长与实用工具"))
+-}}
 {{- $repository := "https://github.com/smallersoup/blog" -}}
 <!doctype html>
-<html lang="zh-CN" data-default-appearance="{{ site.Params.defaultAppearance | default "light" }}">
+<html lang="{{ cond $en "en" "zh-CN" }}" data-default-appearance="{{ site.Params.defaultAppearance | default "light" }}">
 <head>
   {{ partial "toolbox/alternate.html" . }}
-  {{ partial "toolbox/install.html" . }}
+  {{ if not $en }}{{ partial "toolbox/install.html" . }}{{ end }}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ .Description }}">
@@ -26,8 +41,8 @@
       root.dataset.theme = theme === "light" || theme === "dark" ? theme : root.dataset.defaultAppearance;
     })();
   </script>
-  {{ partial "toolbox/social.html" (dict "page" . "title" (printf "%s · 进击云原生" $title)) }}
-  <title>{{ $title }} · 进击云原生</title>
+  {{ partial "toolbox/social.html" (dict "page" . "title" $title) }}
+  <title>{{ $title }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
   {{ partial "toolbox/schema.html" . }}
   {{ if and hugo.IsProduction (not .Params.noTracking) site.Params.umamiAnalytics.websiteid }}
@@ -51,16 +66,16 @@
   {{ end }}
 </head>
 <body data-tool="{{ .Params.tool | default "catalog" }}">
-  <a class="skip" href="#main">跳到主要内容</a>
+  <a class="skip" href="#main">{{ cond $en "Skip to content" "跳到主要内容" }}</a>
   <header class="site-header">
     <div class="shell topbar">
-      <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> 在线工具箱</a>
-      <nav aria-label="主导航">
-        <button type="button" id="find-tool" data-search-module="{{ partialCached "toolbox/bundle.html" "catalog-search" "catalog-search" }}" class="quick-find" aria-label="搜索并打开工具" aria-keyshortcuts="Control+k Meta+k /" hidden>
-          <span class="search-icon" aria-hidden="true"></span><span>搜索工具</span><kbd>/</kbd>
+      <a class="brand" href="{{ $hub.RelPermalink }}"><span class="brand-mark" aria-hidden="true"></span> {{ cond $en "Kubeinfo Tools" "在线工具箱" }}</a>
+      <nav aria-label="{{ cond $en "Main navigation" "主导航" }}">
+        <button type="button" id="find-tool" data-search-module="{{ partialCached "toolbox/bundle.html" "catalog-search" "catalog-search" }}" class="quick-find" aria-label="{{ cond $en "Find and open a tool" "搜索并打开工具" }}" aria-keyshortcuts="Control+k Meta+k /" hidden>
+          <span class="search-icon" aria-hidden="true"></span><span>{{ cond $en "Find a tool" "搜索工具" }}</span><kbd>/</kbd>
         </button>
-        <button type="button" id="show-keys" aria-label="查看快捷键" title="快捷键 (?)" hidden>?</button>
-        <button type="button" id="theme-toggle" aria-label="切换主题" hidden>
+        <button type="button" id="show-keys" aria-label="{{ cond $en "Show shortcuts" "查看快捷键" }}" title="{{ cond $en "Shortcuts (?)" "快捷键 (?)" }}" hidden>?</button>
+        <button type="button" id="theme-toggle" aria-label="{{ cond $en "Toggle theme" "切换主题" }}" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <g class="sun">
               <circle cx="12" cy="12" r="4"/>
@@ -69,8 +84,9 @@
             <path class="moon" d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
           </svg>
         </button>
-        <a href="{{ .Site.Home.RelPermalink }}">技术博客</a>
-        <a class="outline" href="{{ $feedback.RelPermalink }}{{ with $engine }}?tool={{ $.Params.tool | urlquery }}{{ end }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}>工具反馈 <span aria-hidden="true">↗</span></a>
+        {{ partial "header/components/translations.html" . }}
+        <a class="blog-link" href="{{ .Site.Home.RelPermalink }}">{{ cond $en "Blog" "技术博客" }}</a>
+        {{ if $feedback }}<a class="outline" aria-label="工具反馈" href="{{ $feedback.RelPermalink }}{{ with $engine }}?tool={{ $.Params.tool | urlquery }}{{ end }}"{{ if eq .RelPermalink $feedback.RelPermalink }} aria-current="page"{{ end }}><span><span class="feedback-prefix">工具</span>反馈</span><span aria-hidden="true">↗</span></a>{{ end }}
       </nav>
     </div>
   </header>
@@ -78,13 +94,13 @@
     <select>{{ partial "toolbox/tool-options.html" (dict "pages" $hub.RegularPages.ByWeight "categories" $categories "relative" true) }}</select>
   </template>
   <dialog id="key-guide" aria-labelledby="key-guide-title">
-    <form method="dialog"><h2 id="key-guide-title">键盘快捷键</h2><button aria-label="关闭">×</button></form>
-    <p>搜索并打开工具 <span><kbd>/</kbd> 或 <kbd data-modifier>Ctrl</kbd> <kbd>K</kbd></span></p>
+    <form method="dialog"><h2 id="key-guide-title">{{ cond $en "Keyboard shortcuts" "键盘快捷键" }}</h2><button aria-label="{{ cond $en "Close" "关闭" }}">×</button></form>
+    <p>{{ cond $en "Find and open a tool" "搜索并打开工具" }} <span><kbd>/</kbd> {{ cond $en "or" "或" }} <kbd data-modifier>Ctrl</kbd> <kbd>K</kbd></span></p>
     <p id="run-key" hidden><span></span><span><kbd data-modifier>Ctrl</kbd> <kbd>Enter</kbd></span></p>
-    <p>移动选项 <span><kbd>↑</kbd> <kbd>↓</kbd></span></p>
-    <p>确认选择 <kbd>Enter</kbd></p>
-    <p>关闭菜单或说明{{ if $engine }}、退出全屏{{ end }} <kbd>Esc</kbd></p>
-    <p>查看快捷键 <kbd>?</kbd></p>
+    <p>{{ cond $en "Move between options" "移动选项" }} <span><kbd>↑</kbd> <kbd>↓</kbd></span></p>
+    <p>{{ cond $en "Select option" "确认选择" }} <kbd>Enter</kbd></p>
+    <p>{{ cond $en "Close menu or help" "关闭菜单或说明" }}{{ if $engine }}{{ cond $en " or exit fullscreen" "、退出全屏" }}{{ end }} <kbd>Esc</kbd></p>
+    <p>{{ cond $en "Show shortcuts" "查看快捷键" }} <kbd>?</kbd></p>
   </dialog>
   <div id="choice-menu" hidden>
     <div class="choice-search">
@@ -93,7 +109,7 @@
       <kbd>Esc</kbd>
     </div>
     <div id="choice-list" role="listbox"></div>
-    <p role="status" hidden>没有匹配项，试试其他关键词</p>
+    <p role="status" hidden>{{ cond $en "No matches. Try a different keyword." "没有匹配项，试试其他关键词" }}</p>
   </div>
   {{ $deferred := and $engine (ne $engine "workbench") }}
   <main class="shell" id="main"{{ if $deferred }} data-loading{{ end }}>
@@ -110,8 +126,13 @@
         notice.setAttribute("role", "alert");
         const retry = document.createElement("a");
         retry.href = location.pathname;
+        {{ if $en }}
+        retry.textContent = "reload the page";
+        notice.append("The tool failed to load. Check your connection and ", retry, ".");
+        {{ else }}
         retry.textContent = "重新加载";
         notice.append("工具加载失败，请检查网络后", retry, "。");
+        {{ end }}
         missing.before(notice);
       });
     </script>
@@ -119,11 +140,19 @@
   {{ if .IsSection }}
     <section class="hero">
       <div class="hero-copy">
+        {{ if $en }}
+        <p class="kicker"><span></span> Files stay in your browser</p>
+        <h1>{{ .Title }}</h1>
+        <p>{{ .Description }}</p>
+        <label class="visually-hidden" for="english-search">Find a tool</label>
+        <input type="search" id="english-search" placeholder="Find a tool" autocomplete="off" aria-controls="tool-list">
+        {{ else }}
         <p class="kicker"><span></span> 文件在浏览器本地处理</p>
         <h1>在线工具箱</h1>
         <p>图片、PDF、文件对比、开发与日常计算。<br class="desktop-break">选好工具就能开始。</p>
         <button id="hero-search" type="button" disabled><span class="search-icon" aria-hidden="true"></span>搜索工具、拼音或别名</button>
         <noscript><style>#hero-search{display:none}</style><a class="button primary" href="#tool-list">选择工具 ↓</a></noscript>
+        {{ end }}
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="art-ruler art-ruler-top"></div>
@@ -134,13 +163,13 @@
         <span class="art-format">WEBP</span>
       </div>
     </section>
-    {{ range slice (dict "id" "favorites" "title" "我的收藏") (dict "id" "recent" "title" "最近使用") }}
-    <section class="saved-tools" id="tools-{{ .id }}" hidden><h2>{{ .title }}{{ if eq .id "recent" }}<button type="button" id="clear-recent">清空记录</button>{{ end }}</h2><div class="tool-tabs"></div></section>
+    {{ range slice (dict "id" "favorites" "title" (cond $en "Favorites" "我的收藏")) (dict "id" "recent" "title" (cond $en "Recently used" "最近使用")) }}
+    <section class="saved-tools" id="tools-{{ .id }}" hidden><h2>{{ .title }}{{ if eq .id "recent" }}<button type="button" id="clear-recent">{{ cond $en "Clear history" "清空记录" }}</button>{{ end }}</h2><div class="tool-tabs"></div></section>
     {{ end }}
-    {{ partial "toolbox/offline.html" . }}
+    {{ if not $en }}{{ partial "toolbox/offline.html" . }}{{ end }}
     <section class="catalog" id="tool-list" aria-labelledby="catalog-title">
-      <h2 id="catalog-title">全部工具 <small>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
-      <nav class="tool-tabs" aria-label="工具分类">
+      <h2 id="catalog-title">{{ cond $en "All tools" "全部工具" }} <small{{ if $en }} aria-live="polite"{{ end }}>{{ len (where .RegularPages "Params.category" "!=" nil) }}</small></h2>
+      <nav class="tool-tabs" aria-label="{{ cond $en "Tool categories" "工具分类" }}">
         {{ range $categories }}<a href="#category-{{ .id }}">{{ .name }}</a>{{ end }}
       </nav>
       {{ $pages := .RegularPages.ByWeight }}
@@ -155,23 +184,26 @@
             <p>{{ .Params.card | default .Description }}</p>
             {{ with .Params.tag }}<small>{{ . }}</small>{{ end }}
           </a>
-          <button type="button" class="card-favorite" data-favorite="{{ .Params.tool }}" aria-label="收藏{{ .Params.label }}" aria-pressed="false" hidden>☆</button></div>
+          <button type="button" class="card-favorite" data-favorite="{{ .Params.tool }}" aria-label="{{ cond $en "Favorite " "收藏" }}{{ .Params.label }}" aria-pressed="false" hidden>☆</button></div>
           {{ end }}
         </div>
       </section>
       {{ end }}
+      {{ if $en }}{{ partial "toolbox/english-search.html" . }}{{ end }}
     </section>
+    {{ if $feedback }}
     <section class="callout">
       <div><h2>工具箱需求与反馈</h2><p>提议新工具、改进现有功能，或报告使用问题。</p></div>
       <a class="button outline" href="{{ $feedback.RelPermalink }}">提交反馈 <span aria-hidden="true">↗</span></a>
     </section>
+    {{ end }}
   {{ else }}
-    <nav class="breadcrumbs" aria-label="当前位置"><a href="{{ $hub.RelPermalink }}">在线工具箱</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
+    <nav class="breadcrumbs" aria-label="{{ cond $en "Breadcrumb" "当前位置" }}"><a href="{{ $hub.RelPermalink }}">{{ cond $en "All tools" "在线工具箱" }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ .Params.label | default .Title }}</span></nav>
     <section class="page-heading">
       <h1>{{ .Title }}</h1>
       <p>{{ .Description }}</p>
       {{ if $engine }}
-      <button class="button outline" id="favorite-tool" type="button" aria-pressed="false" hidden>收藏工具</button>
+      <button class="button outline" id="favorite-tool" type="button" aria-pressed="false" hidden>{{ cond $en "Add to favorites" "收藏工具" }}</button>
       {{ if ne $engine "latex" }}{{ partial "toolbox/fullscreen.html" . }}{{ end }}
       {{ end }}
     </section>
@@ -181,7 +213,7 @@
       {{ if eq $engine "latex" }}
       {{ partial "toolbox/latex.html" . }}
       {{ end }}
-      <nav class="tool-tabs" aria-label="同类工具">
+      <nav class="tool-tabs" aria-label="{{ cond $en "More in this category" "同类工具" }}">
         {{ $current := .RelPermalink }}
         {{ range where $hub.RegularPages.ByWeight "Params.category" .Params.category }}
         <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>{{ .Params.label }}</a>
@@ -192,20 +224,20 @@
       {{ partial (printf "toolbox/%s.html" (index $partials $engine)) . }}
       {{ end }}
       {{ with index hugo.Data.toolFlows .Params.tool }}
-      <section class="guide" aria-label="关联工具">
-        <h2>接着处理</h2>
+      <section class="guide" aria-label="{{ cond $en "Related tools" "关联工具" }}">
+        <h2>{{ cond $en "Related tools" "接着处理" }}</h2>
         <div id="transfer" class="actions" hidden></div>
-        <p>相关工具
-        {{ range . }}{{ with $hub.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Params.label }}</a> · {{ end }}{{ end }}
+        <p>{{ if not $en }}相关工具 {{ end }}
+        {{ range $i, $slug := . }}{{ with $hub.GetPage $slug }}{{ if $i }} · {{ end }}<a href="{{ .RelPermalink }}">{{ .Params.label }}</a>{{ end }}{{ end }}
         </p>
         <p id="transfer-status" role="status"></p>
       </section>
       {{ end }}
-      {{ with .Content }}<section class="guide" aria-label="使用说明">{{ . }}</section>{{ end }}
+      {{ with .Content }}<section class="guide" aria-label="{{ cond $en "How to use this tool" "使用说明" }}">{{ . }}</section>{{ end }}
       {{ $links := partialCached "toolbox/article-links.html" . .Language.Lang }}
       {{ with index $links .RelPermalink }}
-      <section class="guide related-articles" aria-label="相关文章">
-        <h2>相关文章</h2>
+      <section class="guide related-articles" aria-label="{{ cond $en "Related articles" "相关文章" }}">
+        <h2>{{ cond $en "Related articles" "相关文章" }}</h2>
         {{ range . }}<p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
       </section>
       {{ end }}
@@ -213,9 +245,8 @@
   {{ end }}
   </main>
   <footer class="shell site-footer">
-    {{ range .Translations }}<a hreflang="en" href="{{ .RelPermalink }}">English</a>{{ end }}
-    <a href="{{ .Site.Home.RelPermalink }}">进击云原生</a>
-    <div><a href="{{ $hub.RelPermalink }}">在线工具箱</a><a href="{{ (.Site.GetPage "/privacy").RelPermalink }}">隐私政策</a><a href="{{ $repository }}">GitHub</a></div>
+    <a href="{{ .Site.Home.RelPermalink }}">{{ cond $en "Kubeinfo Blog" "进击云原生" }}</a>
+    <div><a href="{{ $hub.RelPermalink }}">{{ cond $en "All tools" "在线工具箱" }}</a><a href="{{ (.Site.GetPage "/privacy").RelPermalink }}">{{ cond $en "Privacy" "隐私政策" }}</a><a href="{{ $repository }}">GitHub</a></div>
   </footer>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import "./install.js";
 import { mountFullscreen } from "./fullscreen.js";
 import { mountFlow } from "./flow.js";
@@ -13,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeColor = document.querySelector('meta[name="theme-color"]');
   function applyTheme(theme) {
     root.dataset.theme = theme === "dark" || theme === "light" ? theme : root.dataset.defaultAppearance;
-    themeToggle.title = root.dataset.theme === "dark" ? "切换到浅色主题" : "切换到深色主题";
+    themeToggle.title = root.dataset.theme === "dark" ? t("切换到浅色主题", "Switch to light mode") : t("切换到深色主题", "Switch to dark mode");
     themeToggle.setAttribute("aria-label", themeToggle.title);
     themeColor.content = getComputedStyle(root).getPropertyValue("--page").trim();
     document.dispatchEvent(new Event("toolbox-theme-change"));
@@ -152,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (select === destinations) loadSearch();
     button.setAttribute("aria-expanded", "true");
     search.value = "";
-    search.placeholder = "搜索" + name;
+    search.placeholder = t("搜索", "Search ") + name;
     search.setAttribute("aria-label", search.placeholder);
     list.setAttribute("aria-label", name);
     menu.hidden = false;
@@ -188,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   for (const select of document.querySelectorAll("main select:not([multiple])")) {
     const label = select.labels[0];
-    const name = label?.firstChild.textContent.trim() || "选项";
+    const name = label?.firstChild.textContent.trim() || t("选项", "options");
     const button = document.createElement("button");
     button.type = "button";
     button.id = select.id + "-trigger";
@@ -199,8 +200,8 @@ document.addEventListener("DOMContentLoaded", () => {
     select.tabIndex = -1;
     select.after(button);
     function sync() {
-      button.textContent = select.selectedOptions[0]?.label || "请选择";
-      button.setAttribute("aria-label", name + "，" + button.textContent);
+      button.textContent = select.selectedOptions[0]?.label || t("请选择", "Select an option");
+      button.setAttribute("aria-label", name + t("，", ", ") + button.textContent);
     }
     sync();
     select.addEventListener("change", sync);
@@ -208,10 +209,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   findTool.hidden = false;
-  connect(findTool, destinations, "工具");
+  connect(findTool, destinations, t("工具", "tools"));
   if (heroSearch) {
     heroSearch.disabled = false;
-    connect(heroSearch, destinations, "工具");
+    connect(heroSearch, destinations, t("工具", "tools"));
   }
   search.addEventListener("input", () => {
     if (source === destinations && !searchTracked && search.value.trim()) {
@@ -272,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.key.toLowerCase() === "k" && !event.shiftKey) {
       event.preventDefault();
-      openMenu(findTool, destinations, "工具");
+      openMenu(findTool, destinations, t("工具", "tools"));
     } else if (trigger) {
       return;
     } else if (modifier && event.key === "Enter" && !event.shiftKey && run?.getClientRects().length && !run.matches(":disabled")) {

@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { bindImageInput, decodeImageFile, extensions } from "./image-input.js";
 import { byId, status, copyText, bytesToBase64, base64ToBytes } from "./common.js";
 
@@ -15,11 +16,11 @@ async function showImage(file, encode = false) {
   const request = ++revision;
   let candidate;
   if (qrText) qrText.value = "";
-  status(message, "正在读取图片…");
+  status(message, t("正在读取图片…", "Reading image…"));
   try {
     candidate = await decodeImageFile(file);
     const { naturalWidth: width, naturalHeight: height } = candidate.image;
-    if (width * height > 24_000_000) throw new Error("图片最多 2400 万像素。");
+    if (width * height > 24_000_000) throw new Error(t("图片最多 2400 万像素。", "Use an image up to 24 megapixels."));
     if (text && encode) candidate.base64 = bytesToBase64(new Uint8Array(await candidate.blob.arrayBuffer()));
     let qr;
     if (qrText) {
@@ -41,16 +42,16 @@ async function showImage(file, encode = false) {
     if (text) {
       if (encode) updateBase64();
       download.href = current.url;
-      download.download = `图片.${extensions[current.type]}`;
+      download.download = t("图片.{1}", "image.{1}", extensions[current.type]);
       download.hidden = false;
       window.trackToolEvent?.("tool-convert");
     } else if (qrText) {
       qrText.value = qr?.data ?? "";
     } else {
-      byId("image-color").value = "点击预览图片取色";
+      byId("image-color").value = t("点击预览图片取色", "Click the preview to pick a color.");
     }
     const size = `${width} × ${height} px · ${extensions[current.type].toUpperCase()}`;
-    status(message, qrText ? (qr ? "已识别二维码。" : "未找到二维码，请试试更清晰的截图。") : size, Boolean(qrText && !qr));
+    status(message, qrText ? (qr ? t("已识别二维码。", "QR code decoded.") : t("未找到二维码，请试试更清晰的截图。", "No QR code found. Try a sharper screenshot.")) : size, Boolean(qrText && !qr));
   } catch (error) {
     if (request === revision) status(message, error.message, true);
   } finally {
@@ -66,7 +67,7 @@ function updateBase64() {
 bindImageInput((file) => showImage(file, true), (error) => status(message, error, true));
 
 function copy(value) {
-  copyText(value).then(() => status(message, "已复制。"), (error) => status(message, error.message, true));
+  copyText(value).then(() => status(message, t("已复制。", "Copied.")), (error) => status(message, error.message, true));
 }
 
 if (text) {
@@ -87,14 +88,14 @@ if (text) {
     clearImage();
     try {
       const value = text.value.trim();
-      if (value.length > 43_000_000) throw new Error("图片超过 30 MB。");
+      if (value.length > 43_000_000) throw new Error(t("图片超过 30 MB。", "The image exceeds 30 MB."));
       const match = /^data:image\/(png|jpe?g|webp);base64,([\s\S]+)$/i.exec(value);
-      if (value.startsWith("data:") && !match) throw new Error("请输入 JPG、PNG 或 WebP 的 Base64 Data URL。");
+      if (value.startsWith("data:") && !match) throw new Error(t("请输入 JPG、PNG 或 WebP 的 Base64 Data URL。", "Enter a Base64 data URL for a JPG, PNG or WebP image."));
       const bytes = base64ToBytes(match ? match[2] : value);
-      if (!bytes.length) throw new Error("请输入图片 Base64。");
+      if (!bytes.length) throw new Error(t("请输入图片 Base64。", "Enter Base64 image data."));
       showImage(new File([bytes], "image"));
     } catch (error) {
-      status(message, error instanceof DOMException ? "Base64 内容无效。" : error.message, true);
+      status(message, error instanceof DOMException ? t("Base64 内容无效。", "Invalid Base64 data.") : error.message, true);
     }
   });
 } else if (qrText) {
@@ -125,7 +126,7 @@ if (text) {
     try {
       setColor((await new EyeDropper().open()).sRGBHex);
     } catch (error) {
-      if (error.name !== "AbortError") status(message, "当前浏览器无法使用屏幕取色。", true);
+      if (error.name !== "AbortError") status(message, t("当前浏览器无法使用屏幕取色。", "This browser cannot pick colors from the screen."), true);
     }
   });
 }

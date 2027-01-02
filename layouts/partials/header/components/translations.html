@@ -1,0 +1,23 @@
+{{- /* Only real translations belong in the alternate links in <head>.
+       Keep the other language's archive reachable from untranslated pages. */ -}}
+{{- $targets := .Translations -}}
+{{- if not $targets -}}
+  {{- with .Parent }}{{ $targets = .Translations }}{{ end -}}
+{{- end -}}
+{{- range $targets | default .Site.Home.Translations -}}
+  {{- $label := .Language.Params.displayName -}}
+  {{- if not $.IsTranslated -}}
+    {{- if .IsHome -}}
+      {{- $label = cond (eq .Language.Lang "en") "English home" "中文首页" -}}
+    {{- else if eq .Language.Lang "en" -}}
+      {{- $label = printf "EN %s" .Section -}}
+    {{- else -}}
+      {{- $label = printf "中文%s" .LinkTitle -}}
+    {{- end -}}
+  {{- end -}}
+  <a class="language-switch" href="{{ .RelPermalink }}" hreflang="{{ .Language.Locale }}"
+     lang="{{ .Language.Locale }}" title="{{ .Title }}">
+    <span aria-hidden="true">{{ partial "icon.html" "language" }}</span>
+    {{ $label }}
+  </a>
+{{- end -}}

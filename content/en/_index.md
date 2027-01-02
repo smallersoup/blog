@@ -4,6 +4,10 @@ description: "Advance into Cloud Native: A specialized blog diving into containe
 showLikes: false
 ---
 
-Notes on Kubernetes, containers, microservices, and DevOps.
+I write about running Kubernetes clusters, building services in Go, and debugging production issues.
 
-Use the [web toolbox](/tools/) for browser-based image editing, file comparisons, encoding, and data conversion. The toolbox interface is in Chinese.
+Featured articles
+: [Pending Pods](/en/posts/pod-pending/) [Grafana queries](/en/posts/grafana-mixed-data-sources/) [Go singletons](/en/posts/go-sync-once/)
+
+Web tools
+: [Kubernetes YAML](/en/tools/k8s-check/) [Nginx formatter](/en/tools/nginx-format/) [All tools →](/en/tools/)

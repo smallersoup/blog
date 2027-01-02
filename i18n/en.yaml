@@ -25,6 +25,10 @@ article:
   part: "Part"
   this_article: "This Article"
   related_articles: "Related"
+  wechat_account: "WeChat Official Account"
+  wechat_follow: "Follow me on WeChat"
+  wechat_scan: "Scan or press and hold the code in WeChat."
+  wechat_qr: "QR code for the blog’s WeChat account"
   zen_mode_title:
     enable: "Enable zen mode"
     disable: "Disable zen mode"

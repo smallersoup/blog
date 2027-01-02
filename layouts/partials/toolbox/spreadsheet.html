@@ -1,12 +1,13 @@
-<noscript><p class="notice">请启用 JavaScript 来转换表格。</p></noscript>
+{{- $en := eq .Language.Lang "en" -}}
+<noscript><p class="notice">{{ cond $en "Enable JavaScript to convert spreadsheets." "请启用 JavaScript 来转换表格。" }}</p></noscript>
 <section class="panel" id="spreadsheet" hidden>
   <div class="actions">
-    <label class="button outline file-label">读取 XLSX<input class="visually-hidden" type="file" id="spreadsheet-file" accept=".xlsx"></label>
-    <button class="button primary" type="button" id="spreadsheet-export">将 JSON 下载为 XLSX</button>
-    <button class="button outline" type="button" id="spreadsheet-copy">复制 JSON</button>
-    <button class="button outline" type="button" id="spreadsheet-save">下载 JSON</button>
+    <label class="button outline file-label">{{ cond $en "Open XLSX" "读取 XLSX" }}<input class="visually-hidden" type="file" id="spreadsheet-file" accept=".xlsx"></label>
+    <button class="button primary" type="button" id="spreadsheet-export">{{ cond $en "Download JSON as XLSX" "将 JSON 下载为 XLSX" }}</button>
+    <button class="button outline" type="button" id="spreadsheet-copy">{{ cond $en "Copy JSON" "复制 JSON" }}</button>
+    <button class="button outline" type="button" id="spreadsheet-save">{{ cond $en "Download JSON" "下载 JSON" }}</button>
   </div>
-  <label class="field">JSON 数据<textarea id="spreadsheet-data" rows="12" spellcheck="false" placeholder='[["姓名", "数量"], ["小林", 2]]'></textarea></label>
-  <p class="hint">导入 XLSX 的第一个工作表。JSON 支持二维数组或对象数组。</p>
+  <label class="field">{{ cond $en "JSON data" "JSON 数据" }}<textarea id="spreadsheet-data" rows="12" spellcheck="false" placeholder='[["{{ cond $en "Name" "姓名" }}", "{{ cond $en "Quantity" "数量" }}"], ["{{ cond $en "Alex" "小林" }}", 2]]'></textarea></label>
+  <p class="hint">{{ cond $en "Import the first sheet of an XLSX file. Use an array of arrays or objects for JSON." "导入 XLSX 的第一个工作表。JSON 支持二维数组或对象数组。" }}</p>
   <p class="notice" id="spreadsheet-status" role="status" hidden></p>
 </section>

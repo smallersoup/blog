@@ -12,6 +12,16 @@ for (const catalog of ["/tools/", "/en/tools/"]) {
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) {
       await page.goto(path);
+      const alternate = catalog === "/tools/" ? "/en" + path : path.slice(3);
+      await expect(page.locator(".topbar .language-switch"), path).toHaveAttribute("href", alternate);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+      if (catalog === "/en/tools/") {
+        const labels = await page.locator("main :is(button, label, option, [placeholder])").evaluateAll(
+          nodes => nodes.map(node => [node.textContent, node.placeholder, node.getAttribute("aria-label")].join(" ")).join("\n")
+        );
+        expect(labels, path).not.toMatch(/\p{Script=Han}/u);
+        await expect(page.locator('main a[href^="/tools/"]'), path).toHaveCount(0);
+      }
       await toggle.click();
       await expect(toggle, path).toHaveText(catalog === "/tools/" ? "退出全屏" : "Exit fullscreen");
       await expect(page.locator(".site-header"), path).toBeHidden();

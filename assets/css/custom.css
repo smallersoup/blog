@@ -213,6 +213,10 @@ ul > li::marker {
 section a {
   word-break: break-all;
 }
+section a:lang(en) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
 
 /* 正文里的长串（如 Windows 反斜杠路径）不含可断行点，手机端会撑破布局。
    主题只处理了 code、a 和 table，普通段落需要单独兜底 */
@@ -983,23 +987,21 @@ article { font-family: inherit; }
   max-width: 48rem;
   margin-inline: auto;
 }
-.simple-home { padding-block: 2.5rem 3rem; }
+.simple-home { padding-block: clamp(1rem, 3vw, 2rem) 0; }
 .simple-home h1 {
   font-size: clamp(1.9rem, 5vw, 2.6rem);
   font-weight: 700;
   letter-spacing: -.035em;
   margin-bottom: 1rem;
 }
-.simple-home section { max-width: 40rem; line-height: 1.9; }
-.simple-home:lang(zh) { padding-block: clamp(1rem, 3vw, 2rem) 0; }
-.simple-home:lang(zh) section { max-width: none; }
+.simple-home section { line-height: 1.9; }
 .simple-home:lang(zh) p { text-wrap: balance; }
-.simple-home:lang(zh) a {
+.simple-home a {
   color: rgb(var(--color-primary-700));
   word-break: normal;
   white-space: nowrap;
 }
-.dark .simple-home:lang(zh) a { color: rgb(var(--color-primary-300)); }
+.dark .simple-home a { color: rgb(var(--color-primary-300)); }
 .simple-home a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .simple-home dl {
   display: grid;
@@ -1061,12 +1063,21 @@ a:focus-visible, button:focus-visible {
 section img.medium-zoom-image, section video { box-shadow: none; }
 #site-footer .github-badge { display: none !important; }
 @media (max-width: 640px) {
-  .simple-home { padding-block: 1.5rem 2rem; }
   .simple-entry h2 { font-size: 1.1rem; }
 }
 
 .main-menu .logo { width: 2.25rem; height: 2.25rem; }
 .main-menu { padding-block: 1rem; }
+.main-menu .language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.25rem;
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.main-menu .language-switch:hover { text-decoration: underline; text-underline-offset: .25em; }
 .site-desktop-menu { display: none; }
 @media (min-width: 72rem) {
   .site-desktop-menu { display: flex; }
@@ -1074,13 +1085,9 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 }
 @media (max-width: 420px) {
   .mobile-header-row { gap: .75rem; }
-  .mobile-header-row .translation button > span:last-child {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+  .mobile-header-row .language-switch > span { display: none; }
+  .main-menu .logo { width: 1.75rem; height: 1.75rem; }
+  .main-menu > a.truncate { white-space: normal; text-wrap: balance; font-size: .875rem; line-height: 1.2; }
 }
 #main-content:has(.simple-home) > section {
   max-width: 48rem;
@@ -1095,7 +1102,7 @@ section img.medium-zoom-image, section video { box-shadow: none; }
 .dark #main-content:has(.simple-home) > section > h2 {
   color: rgb(var(--color-neutral-400));
 }
-#main-content .simple-home:lang(zh) + section > h2 { margin-block: 1.5rem 0; }
+#main-content .simple-home + section > h2 { margin-block: 1.5rem 0; }
 .simple-entry, #single_header h1 { overflow-wrap: anywhere; }
 
 /* Keep the full illustration visible while trimming the blank paper margins. */

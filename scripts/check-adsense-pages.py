@@ -139,9 +139,12 @@ for url in sitemap_urls:
         prior = metadata[field].get(value)
         assert prior is None, f"Duplicate {field} on {prior} and {url}"
         metadata[field][value] = url
-    if path.startswith("tools/") and path != "tools/feedback":
+    local_path = path.removeprefix("en/")
+    if local_path.startswith("tools/") and local_path != "tools/feedback":
         assert page.has_guide, f"Missing usage guide on {url}"
-    if path == "tools" or path.startswith("tools/"):
+        counterpart = local_path if path.startswith("en/") else "en/" + local_path
+        assert counterpart in sitemap_paths, f"Missing tool translation in sitemap: {counterpart}"
+    if local_path == "tools" or local_path.startswith("tools/"):
         html = (root / path / "index.html").read_text()
         assert html.count("analytics.umami.is/script.js") == 1, f"Expected one Umami loader on {url}"
         assert not page.ad_loaders and "clarity.ms/tag" not in html, f"Unexpected tracker on {url}"
@@ -155,9 +158,12 @@ def linked_pairs(source_prefix, target_prefix):
 
 
 article_sections = ("posts/", "ios/", "aigc/")
-article_tools = {pair for section in article_sections for pair in linked_pairs(section, "tools/")}
-tool_articles = {(article, tool) for section in article_sections
-                 for tool, article in linked_pairs("tools/", section)}
+article_tools = set()
+tool_articles = set()
+for prefix in ("", "en/"):
+    for section in article_sections:
+        article_tools.update(linked_pairs(prefix + section, prefix + "tools/"))
+        tool_articles.update((article, tool) for tool, article in linked_pairs(prefix + "tools/", prefix + section))
 assert article_tools and article_tools == tool_articles, f"Missing reciprocal links: {article_tools ^ tool_articles}"
 print(f"PASS: {len(article_tools)} reciprocal links between {len({p for p, _ in article_tools})} articles "
       f"and {len({t for _, t in article_tools})} tools")

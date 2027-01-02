@@ -18,6 +18,10 @@ article:
   part: "Part"
   this_article: "本文"
   related_articles: "相关文章"
+  wechat_account: "微信公众号"
+  wechat_follow: "关注公众号"
+  wechat_scan: "微信扫码或长按识别"
+  wechat_qr: "微信公众号二维码"
   like: "喜欢"
   zen_mode_title:
     enable: "启用极简模式"

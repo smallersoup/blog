@@ -1,4 +1,5 @@
 ---
+translationKey: grafana-mixed-data-sources
 keywords:
 - Grafana
 title: "Grafana Mixed 数据源：在同一面板查询多个数据源"

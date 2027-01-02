@@ -1,4 +1,5 @@
 ---
+translationKey: go-http-response-headers
 title: golang 设置 http response 响应头与坑
 date: '2019-10-17 18:02:26'
 featureimage: "https://cdn.jsdelivr.net/gh/smallersoup/jsDelivr-cdn@main/blog/article/covers/post-85ec5318.jpg"

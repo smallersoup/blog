@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 export function mountPreferences(destinations) {
   const tools = new Map(Array.from(destinations.options, option => [option.value, option]));
   const current = document.body.dataset.tool;
@@ -38,7 +39,7 @@ export function mountPreferences(destinations) {
       if (name === "favorites" && button) {
         const saved = values.includes(current);
         button.setAttribute("aria-pressed", String(saved));
-        button.textContent = saved ? "取消收藏" : "收藏工具";
+        button.textContent = saved ? t("取消收藏", "Remove from favorites") : t("收藏工具", "Add to favorites");
         button.hidden = false;
       }
     }

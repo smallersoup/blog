@@ -1,4 +1,4 @@
 ---
 title: Articles
-description: Browse English tutorials on cloud native development, image retrieval and vector databases, with code examples and setup instructions.
+description: Browse hands-on guides to Kubernetes, Grafana, Nginx, Go and image search, with configuration examples and troubleshooting steps.
 ---

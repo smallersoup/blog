@@ -1,4 +1,5 @@
 ---
+translationKey: search-img-by-img
 keywords:
 - 以图搜图
 - AIGC

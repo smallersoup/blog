@@ -4,6 +4,8 @@
     {{- $external = $external | append (printf "./vendor/%s" .Name) -}}
   {{- end -}}
 {{- end -}}
-{{- $options := dict "targetPath" (printf "tools/%s.bundle.js" .) "format" "esm" "target" "es2020" "minify" true "externals" $external -}}
+{{/* Deferred classic scripts share the page's global scope. Keep each bundle's names private. */}}
+{{- $format := cond (in (slice "controls" "feedback") .) "iife" "esm" -}}
+{{- $options := dict "targetPath" (printf "tools/%s.bundle.js" .) "format" $format "target" "es2020" "minify" true "externals" $external -}}
 {{- $asset := resources.Get (printf "tools/%s.js" .) | js.Build $options | fingerprint "sha256" -}}
 {{- return $asset.RelPermalink -}}

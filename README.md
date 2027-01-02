@@ -1,5 +1,11 @@
 # blog
 
+## 中英文入口
+
+博客和工具箱的顶栏可以直接切换中英文。英文文章目录为 `/en/posts/`，英文工具箱为 `/en/tools/`。没有译文时，顶栏的「EN posts」或「EN tools」会打开对应的英文目录。
+
+文章的中文原文放在 `content/zh-cn/posts/`，译文放在 `content/en/posts/`。两边使用相同的相对路径时，Hugo 会自动配对。文件名不同时，在两份文章的开头添加相同的 `translationKey`，例如 `translationKey: go-sync-once`，原文网址可以保持不变。
+
 ## 文章图片
 
 把原图上传到 `smallersoup/jsDelivr-cdn` 仓库的 `main` 分支，正文使用普通 Markdown 图片语法。新图无需登记到 `data/articleImages.json`，也无需把图片提交到博客源码仓库。
@@ -16,7 +22,7 @@ Hugo 在构建时取回 JPG、JPEG、PNG、WebP 和 GIF。新增的静态图片�
 
 工具箱入口为 `/tools/`，随博客一起通过 GitHub Pages 发布。[部署流程](.github/workflows/deploy.yml)会在推送到 `main` 后构建 Hugo 站点并发布。
 
-本地运行 `hugo server`，打开 `http://localhost:1313/tools/`。页面内容在 `content/zh-cn/tools/`，界面模板在 `layouts/partials/toolbox/`，前端逻辑和依赖在 `static/tools/`。
+本地运行 `hugo server`，打开 `http://localhost:1313/tools/`。中英文页面内容分别在 `content/zh-cn/tools/` 和 `content/en/tools/`，界面模板在 `layouts/partials/toolbox/`，前端逻辑和依赖在 `static/tools/`。
 
 - 顶栏的太阳和月亮按钮可切换浅色和深色主题。工具箱与博客共用浏览器本地的 `appearance` 偏好，未选择时采用博客的默认主题。
 - 所有中英文工具页都支持页内全屏。点击「全屏」让工作区铺满浏览器窗口，点击「退出全屏」或按 `Esc` 返回。切换时保留输入、已选文件和结果。手机上部分文本工具还可用「放大输入框」单独编辑草稿。
@@ -32,7 +38,7 @@ Hugo 在构建时取回 JPG、JPEG、PNG、WebP 和 GIF。新增的静态图片�
 
 工具箱仅在生产域名加载 Umami。按 `/tools/` 路径查看页面访问。自定义事件的参数只有工具标识 `tool`，目录页记为 `catalog`。工具搜索每次打开菜单并输入非空内容时记一次 `tool-search`。通用表单、图片和表格转换成功时记 `tool-convert`，复制成功记 `tool-copy`，发起下载记 `tool-download`。新增收藏记为 `tool-favorite`，以被收藏工具为标识。下载事件不能确认文件已保存。请勿把输入、文件名或输出内容传给统计服务。
 
-工具页可用 `seoTitle` 单独设置搜索和分享标题，`title` 仍用于页面主标题，`card` 用于目录短介绍。在已发布的中文文章正文中使用 `[JSON 格式化](/tools/json/)` 这样的站内链接，构建时会自动在对应工具页列出相关文章。请使用带末尾斜线的路径。
+工具页可用 `seoTitle` 单独设置搜索和分享标题，`title` 仍用于页面主标题，`card` 用于目录短介绍。在已发布的中文文章正文中使用 `[JSON 格式化](/tools/json/)` 这样的站内链接，构建时会自动在对应工具页列出相关文章。英文文章使用 `[JSON formatter](/en/tools/json/)`。请使用带末尾斜线的路径。
 
 ## Cloudflare HTML 缓存
 
@@ -52,7 +58,7 @@ npx playwright install chromium firefox webkit
 npm test
 ```
 
-新增工具时，请在工具页面补充使用示例，并在 `toolbox.spec.js` 中添加输入和预期结果。手机布局检查使用 360 像素宽的浏览器视口。剪贴板测试通过模拟粘贴事件触发，不会读取系统剪贴板。
+新增工具时，请在两个语言目录使用同名文件和相同的 `tool`、`engine`、`category`、`weight` 字段，补充各自的使用示例。界面文案沿用模板的 `cond $en` 和 `static/tools/locale.js` 的 `t(中文, 英文)`。请在 `toolbox.spec.js` 中添加输入和预期结果。手机布局检查使用 360 像素宽的浏览器视口。剪贴板测试通过模拟粘贴事件触发，不会读取系统剪贴板。
 
 ## 百度抓取与提交
 
