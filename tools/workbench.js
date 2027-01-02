@@ -1,8 +1,6 @@
 import { byId, copyText, downloadFile } from "./common.js";
-import { mountFullscreen } from "./fullscreen.js";
+import { en, t } from "./locale.js";
 import { jwt, struct, check, compose, format, curl } from "./workbench-data.js";
-const en = document.documentElement.lang === "en";
-const t = (zh, english) => (en ? english : zh);
 const key = document.body.dataset.tool;
 const examples = {
   jwt: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vIiwiZXhwIjoxODkzNDU2MDAwfQ.demo",
@@ -285,4 +283,3 @@ function mount() {
     );
 }
 mount();
-if (en) mountFullscreen(byId("tool-fullscreen"));

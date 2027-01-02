@@ -2,28 +2,28 @@
   "version": 1,
   "checks": {
     "seo": {
-      "at": "2027-01-02T04:47:28+08:00",
+      "at": "2027-01-02T16:56:54+08:00",
       "status": "success",
-      "revision": "4758332477b0ebcc3d39a01139d5fb33ce0fcfb3",
-      "runId": 53197192889,
+      "revision": "3d2fb665e2dd862774a32d6b25f03dbb4fa3ddcb",
+      "runId": 53274944042,
       "counts": {
-        "sitemap": 256,
-        "html": 340,
-        "reciprocal": 21
+        "sitemap": 344,
+        "html": 435,
+        "reciprocal": 27
       }
     },
     "images": {
-      "at": "2027-01-02T04:47:36+08:00",
+      "at": "2027-01-02T16:57:03+08:00",
       "status": "success",
-      "revision": "4758332477b0ebcc3d39a01139d5fb33ce0fcfb3",
-      "runId": 53197192889,
+      "revision": "3d2fb665e2dd862774a32d6b25f03dbb4fa3ddcb",
+      "runId": 53274944042,
       "counts": {
-        "references": 534,
+        "references": 543,
         "urls": 1451,
         "failed": 0,
         "missingDimensions": 0,
-        "coverReferences": 430,
-        "coverUrls": 225,
+        "coverReferences": 439,
+        "coverUrls": 228,
         "coverErrors": 0
       }
     },

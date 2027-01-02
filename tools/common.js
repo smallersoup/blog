@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 export const byId = (id) => document.getElementById(id);
 
 export function status(element, message = "", error = false) {
@@ -7,12 +8,12 @@ export function status(element, message = "", error = false) {
 }
 
 export async function copyText(value) {
-  if (!value) throw new Error("暂无内容可复制。");
+  if (!value) throw new Error(t("暂无内容可复制。", "There is nothing to copy."));
   try {
     await navigator.clipboard.writeText(value);
     window.trackToolEvent?.("tool-copy");
   } catch {
-    throw new Error("浏览器未授权读取或写入剪贴板，请手动复制内容。");
+    throw new Error(t("浏览器未授权读取或写入剪贴板，请手动复制内容。", "Clipboard access is unavailable. Select the text and copy it manually."));
   }
 }
 
@@ -42,7 +43,7 @@ export function base64ToBytes(input) {
 }
 
 export async function readText(file, encoding = "utf-8") {
-  if (file.size > 5_000_000) throw new Error("单个文本文件最多 5 MB。");
+  if (file.size > 5_000_000) throw new Error(t("单个文本文件最多 5 MB。", "Each text file must be 5 MB or smaller."));
   const bytes = new Uint8Array(await file.arrayBuffer());
   let charset = encoding;
   if (encoding === "auto") {
@@ -55,6 +56,6 @@ export async function readText(file, encoding = "utf-8") {
     if (text.includes("\0")) throw new Error("binary");
     return text;
   } catch {
-    throw new Error("无法按所选编码读取文本，请切换字符编码。二进制文件可使用二进制对比。");
+    throw new Error(t("无法按所选编码读取文本，请切换字符编码。二进制文件可使用二进制对比。", "Could not read this file with the selected encoding. Try another encoding or use the binary comparison tool."));
   }
 }

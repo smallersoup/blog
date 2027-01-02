@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { byId, downloadFile } from "./common.js";
 import { framedHtml } from "./conversions.js";
 
@@ -14,6 +15,6 @@ form.addEventListener("submit", (event) => {
   byId("web-preview-result").replaceChildren(framedHtml(code(), true));
 });
 byId("preview-download").addEventListener("click", () => {
-  downloadFile('<!doctype html><meta charset="utf-8">\n' + code(), "预览.html", "text/html");
+  downloadFile('<!doctype html><meta charset="utf-8">\n' + code(), t("预览.html", "preview.html"), "text/html");
 });
 form.hidden = false;

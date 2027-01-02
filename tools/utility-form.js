@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { byId, status, copyText, downloadFile, readText } from "./common.js";
 export function mountUtility(tools) {
   const form = byId("utility");
@@ -28,9 +29,9 @@ export function mountUtility(tools) {
       name.textContent = item.name;
       row.append(name);
       for (const [label, dir] of [
-        ["上移", -1],
-        ["下移", 1],
-        ["移除", 0],
+        [t("上移", "Move up"), -1],
+        [t("下移", "Move down"), 1],
+        [t("移除", "Remove"), 0],
       ]) {
         if (dir && !definition.multiple) continue;
         const button = document.createElement("button");
@@ -51,8 +52,8 @@ export function mountUtility(tools) {
   function addFiles(files) {
     if (!files.length) return;
     clearOutput();
-    if (!definition.multiple && files.length > 1) return status(message, "此工具一次处理一个文件。", true);
-    if (definition.multiple && files.length + selectedFiles.length > 100) return status(message, "最多选择 100 份文件。", true);
+    if (!definition.multiple && files.length > 1) return status(message, t("此工具一次处理一个文件。", "This tool processes one file at a time."), true);
+    if (definition.multiple && files.length + selectedFiles.length > 100) return status(message, t("最多选择 100 份文件。", "Choose up to 100 files."), true);
     if (!definition.multiple) selectedFiles.length = 0;
     selectedFiles.push(...(definition.multiple ? files : files.slice(0, 1)));
     showFiles();
@@ -68,7 +69,7 @@ export function mountUtility(tools) {
       }
     });
   }
-  let outputName = definition.filename || "结果.txt";
+  let outputName = definition.filename || t("结果.txt", "result.txt");
 
   for (const field of definition.fields || []) {
     const [key, name, values, initial] = field;
@@ -100,12 +101,12 @@ export function mountUtility(tools) {
   if (definition.file === "batch") {
     const label = byId("utility-file-label");
     label.classList.add("batch-drop");
-    label.firstChild.textContent = definition.multiple ? "点击添加或拖入多个文件" : "点击选择或拖入文件";
+    label.firstChild.textContent = definition.multiple ? t("点击添加或拖入多个文件", "Choose or drop files here") : t("点击选择或拖入文件", "Choose or drop a file here");
     const note = document.createElement("span");
     const image = definition.accept?.includes("image/");
-    note.textContent = image ? "JPG、PNG、WebP · 支持粘贴图片" :
-      definition.accept ? "未加密 PDF · 文件合计最多 100 MB" :
-      definition.multiple ? "文件合计最多 100 MB" : "仅读取前 32 字节";
+    note.textContent = image ? t("JPG、PNG、WebP · 支持粘贴图片", "JPG, PNG or WebP · You can also paste images") :
+      definition.accept ? t("未加密 PDF · 文件合计最多 100 MB", "Unencrypted PDFs · 100 MB total") :
+      definition.multiple ? t("文件合计最多 100 MB", "100 MB total") : t("仅读取前 32 字节", "Only the first 32 bytes are read");
     label.append(note);
     form.prepend(label, queue);
     for (const eventName of ["dragover", "dragleave", "drop"]) {
@@ -156,7 +157,7 @@ export function mountUtility(tools) {
       if (definition.file === "binary") {
         loadedFile = selected;
         input.value = "";
-        status(message, `已选文件 ${selected.name}`);
+        status(message, t("已选文件 {1}", "Selected file: {1}", selected.name));
       } else {
         const text = await readText(selected, "auto");
         if (revision === current) input.value = text;
@@ -174,7 +175,7 @@ export function mountUtility(tools) {
       const values = Object.fromEntries(
         Object.entries(controls).map(([key, control]) => [key, control.value]),
       );
-      status(message, "正在处理…");
+      status(message, t("正在处理…", "Processing…"));
       const result = await definition.run(
         input.value,
         values,
@@ -187,24 +188,24 @@ export function mountUtility(tools) {
       output.value = data.text ?? "";
       copy.disabled = data.text === undefined;
       save.disabled = copy.disabled && !resultBlob;
-      outputName = data.filename || definition.filename || "结果.txt";
+      outputName = data.filename || definition.filename || t("结果.txt", "result.txt");
       const rendered = data.preview ?? definition.preview?.(output.value);
       if (rendered) {
         preview.replaceChildren(rendered);
         preview.hidden = false;
       }
       window.offerResult?.(resultBlob || data.text, outputName, data.pages);
-      status(message, data.message || "处理完成。");
+      status(message, data.message || t("处理完成。", "Done."));
       window.trackToolEvent?.("tool-convert");
     } catch (error) {
-      if (revision === current) status(message, error.message || "输入无效。", true);
+      if (revision === current) status(message, error.message || t("输入无效。", "Invalid input."), true);
     }
   });
 
   copy.addEventListener("click", async () => {
     try {
       await copyText(output.value);
-      status(message, "已复制结果。");
+      status(message, t("已复制结果。", "Result copied."));
     } catch (error) {
       status(message, error.message, true);
     }

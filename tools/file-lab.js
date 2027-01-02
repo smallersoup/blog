@@ -1,16 +1,16 @@
+import { t } from "./locale.js";
 import { decodeImageFile } from "./image-input.js";
 const images = "image/jpeg,image/png,image/webp";
 const pdf = "application/pdf,.pdf";
 const number = (key, title, value) => [key, title, "number", value];
 const color = (title, value) => ["color", title, "color", value];
-const choice = (key, title, values) => [key, title, values.map((v) => [v, v])];
 function requireValue(ok, message) {
   if (!ok) throw Error(message);
 }
 function limit(n, max, min = 1) {
   requireValue(
     n !== "" && Number.isInteger(+n) && +n >= min && +n <= max,
-    "请输入 " + min + " 至 " + max + " 的整数。",
+    t("请输入 {1} 至 {2} 的整数。", "Enter an integer between {1} and {2}.", min, max),
   );
   return +n;
 }
@@ -22,9 +22,9 @@ function filesTool(accept, multiple, fields, process, input = false) {
     fields,
     input,
     async run(text, opts, files) {
-      requireValue(files.length, "请先选择文件。");
+      requireValue(files.length, t("请先选择文件。", "Choose a file first."));
       if (process !== magic)
-        requireValue(files.reduce((n, f) => n + f.size, 0) <= 100000000, "文件合计最多 100 MB。");
+        requireValue(files.reduce((n, f) => n + f.size, 0) <= 100000000, t("文件合计最多 100 MB。", "Files must total 100 MB or less."));
       return process(files, opts, text.trim());
     },
   };
@@ -34,7 +34,7 @@ async function archive(entries, text) {
   const data = await new Promise((resolve, reject) =>
     zip(entries, { level: 0 }, (err, bytes) => (err ? reject(err) : resolve(bytes))),
   );
-  return { text, filename: "结果.zip", blob: new Blob([data], { type: "application/zip" }) };
+  return { text, filename: t("结果.zip", "result.zip"), blob: new Blob([data], { type: "application/zip" }) };
 }
 async function magic([file]) {
   const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
@@ -58,12 +58,12 @@ async function magic([file]) {
   const type = /^52494646.{8}57454250/.test(hex)
     ? "WebP"
     : Object.entries(types).find(([prefix]) => hex.startsWith(prefix))?.[1];
-  return [file.name, file.size + " 字节", type || "未知格式", hex.match(/../g)?.join(" ")].join("\n");
+  return [file.name, file.size + t(" 字节", " bytes"), type || t("未知格式", "Unknown format"), hex.match(/../g)?.join(" ")].join("\n");
 }
 function surface(w, h) {
   requireValue(
     w * h <= 24000000 && w <= 8192 && h <= 8192 && w > 0 && h > 0,
-    "请将图片控制在 2400 万像素、单边 8192 像素以内。",
+    t("请将图片控制在 2400 万像素、单边 8192 像素以内。", "Use an image up to 24 megapixels and 8,192 pixels per side."),
   );
   const c = document.createElement("canvas");
   c.width = w;
@@ -72,7 +72,7 @@ function surface(w, h) {
 }
 const encode = (ctx, type = "image/png") =>
   new Promise((resolve, reject) =>
-    ctx.canvas.toBlob((b) => (b ? resolve(b) : reject(Error("无法导出，请缩小图片。"))), type, 0.94),
+    ctx.canvas.toBlob((b) => (b ? resolve(b) : reject(Error(t("无法导出，请缩小图片。", "Could not export the image. Try a smaller size.")))), type, 0.94),
   );
 async function png(ctx) {
   const { width, height } = ctx.canvas;
@@ -80,7 +80,7 @@ async function png(ctx) {
     text: width + " × " + height + " px",
     preview: ctx.canvas,
     blob: await encode(ctx),
-    filename: "图片.png",
+    filename: t("图片.png", "image.png"),
   };
 }
 async function picture(file, process) {
@@ -89,7 +89,7 @@ async function picture(file, process) {
     const { naturalWidth: w, naturalHeight: h } = image;
     requireValue(
       w * h <= 24000000 && w <= 8192 && h <= 8192,
-      "图片单边最多 8192 像素，总面积最多 2400 万像素。",
+      t("图片单边最多 8192 像素，总面积最多 2400 万像素。", "Limit each side to 8,192 pixels and the total area to 24 megapixels."),
     );
     return await process(image, w, h, type);
   } finally {
@@ -97,8 +97,8 @@ async function picture(file, process) {
   }
 }
 async function collage(files, { axis }) {
-  requireValue(files.length >= 2, "拼图至少需要两张图片。");
-  const vertical = axis === "纵向";
+  requireValue(files.length >= 2, t("拼图至少需要两张图片。", "Choose at least two images for a collage."));
+  const vertical = axis === "vertical";
   const sizes = [];
   for (const file of files) sizes.push(await picture(file, (_, w, h) => (vertical ? [w, h] : [h, w])));
   const side = Math.min(...sizes.map((pair) => pair[0]));
@@ -125,7 +125,7 @@ async function tile([file], { rows, cols }) {
     async function save(name, ctx) {
       const blob = await encode(ctx);
       bytes += blob.size;
-      requireValue(bytes <= 100000000, "导出数据超过 100 MB，请缩小图片。");
+      requireValue(bytes <= 100000000, t("导出数据超过 100 MB，请缩小图片。", "The export exceeds 100 MB. Try smaller images."));
       parts[name + ".png"] = new Uint8Array(await blob.arrayBuffer());
     }
     if (icons) {
@@ -149,7 +149,7 @@ async function tile([file], { rows, cols }) {
   });
 }
 async function watermark([file], opts, text) {
-  requireValue(text && text.length <= 100, "请输入 1 至 100 个字符的水印。");
+  requireValue(text && text.length <= 100, t("请输入 1 至 100 个字符的水印。", "Enter 1 to 100 characters for the watermark."));
   return picture(file, (img, w, h) => {
     const ctx = surface(w, h);
     ctx.drawImage(img, 0, 0);
@@ -157,7 +157,7 @@ async function watermark([file], opts, text) {
     ctx.font = "bold " + font + "px sans-serif";
     ctx.fillStyle = opts.color;
     ctx.globalAlpha = limit(opts.alpha, 100) / 100;
-    if (opts.mode === "右下角") {
+    if (opts.mode === "corner") {
       ctx.textAlign = "right";
       ctx.fillText(text, w - font / 2, h - font / 2, 0.9 * w);
     } else {
@@ -181,10 +181,10 @@ function pageNumbers(range, total) {
   const pages = [];
   for (const part of range.split(/[,，]/)) {
     const m = /^(\d+)(?:-(\d+))?$/.exec(part.trim());
-    requireValue(m, "请填写页码或范围，例如 3,1-2。");
+    requireValue(m, t("请填写页码或范围，例如 3,1-2。", "Enter page numbers or ranges, such as 3,1-2."));
     const from = limit(m[1], total),
       to = limit(m[2] || m[1], total, from);
-    requireValue(pages.length + to - from < 500, "最多输出 500 页。");
+    requireValue(pages.length + to - from < 500, t("最多输出 500 页。", "Output is limited to 500 pages."));
     for (let i = from; i <= to; i++) pages.push(i - 1);
   }
   return pages;
@@ -203,7 +203,7 @@ async function pdfTask(files, opts, mode) {
         ctx.drawImage(img, 0, 0);
         const blob = await encode(ctx, "image/jpeg");
         bytes += blob.size;
-        requireValue(bytes <= 100000000, "图片合计过大，请先压缩。");
+        requireValue(bytes <= 100000000, t("图片合计过大，请先压缩。", "The images are too large. Compress them first."));
         const photo = await out.embedJpg(await blob.arrayBuffer());
         out.addPage([w, h]).drawImage(photo, { width: w, height: h });
       });
@@ -213,36 +213,36 @@ async function pdfTask(files, opts, mode) {
     try {
       src = await PDFDocument.load(await file.arrayBuffer());
     } catch {
-      throw Error("无法读取 " + file.name + "，请选择有效且未加密的 PDF。");
+      throw Error(t("无法读取 {1}，请选择有效且未加密的 PDF。", "Could not read {1}. Choose a valid PDF without encryption.", file.name));
     }
     const total = src.getPageCount();
-    requireValue(total > 0 && total <= 500, "单份 PDF 支持 1 至 500 页。");
+    requireValue(total > 0 && total <= 500, t("单份 PDF 支持 1 至 500 页。", "Each PDF must contain 1 to 500 pages."));
     if (mode === "split") {
       for (let i = 0; i < total; i++) {
         const single = await PDFDocument.create();
         single.addPage((await single.copyPages(src, [i]))[0]);
         const data = await single.save();
         bytes += data.length;
-        requireValue(bytes <= 100000000, "拆分结果超过 100 MB，请先提取部分页面。");
+        requireValue(bytes <= 100000000, t("拆分结果超过 100 MB，请先提取部分页面。", "The split files exceed 100 MB. Extract a smaller page range first."));
         parts[String(i + 1).padStart(3, "0") + ".pdf"] = data;
       }
-      return { ...await archive(parts, total + " 个单页 PDF"), pages: parts };
+      return { ...await archive(parts, total + t(" 个单页 PDF", " single-page PDFs")), pages: parts };
     }
     const ids = pageNumbers(opts.pages || "", total);
-    requireValue(out.getPageCount() + ids.length <= 500, "合并后最多 500 页。");
+    requireValue(out.getPageCount() + ids.length <= 500, t("合并后最多 500 页。", "The merged PDF cannot exceed 500 pages."));
     const pages = await out.copyPages(src, ids);
     for (const page of pages) {
       out.addPage(page);
       if (opts.rotation)
         page.setRotation(degrees((page.getRotation().angle + Number(opts.rotation)) % 360));
-      if (opts.numbers === "添加")
+      if (opts.numbers === "add")
         page.drawText(String(out.getPageCount()), { x: page.getWidth() / 2, y: 14, size: 11 });
     }
   }
   return {
-    text: "共 " + out.getPageCount() + " 页 PDF",
+    text: t("共 {1} 页 PDF", "PDF pages: {1}", out.getPageCount()),
     blob: new Blob([await out.save()], { type: "application/pdf" }),
-    filename: "文档.pdf",
+    filename: t("文档.pdf", "document.pdf"),
   };
 }
 export const fileTools = {
@@ -257,15 +257,15 @@ export const fileTools = {
         type,
         w + " × " + h + " px",
         w / a + ":" + h / a,
-        w * h + " 像素",
-        file.size + " 字节",
+        w * h + t(" 像素", " pixels"),
+        file.size + t(" 字节", " bytes"),
       ].join("\n");
     }),
   ),
   placeholder: {
-    example: "可选文字，留空显示尺寸",
+    example: t("可选文字，留空显示尺寸", "Optional text. Leave blank to show dimensions."),
     file: false,
-    fields: [number("w", "宽度", 1200), number("h", "高度", 400), color("背景", "#184b39")],
+    fields: [number("w", t("宽度", "Width"), 1200), number("h", t("高度", "Height"), 400), color(t("背景", "Background"), "#184b39")],
     run(text, opts) {
       const w = limit(opts.w, 8192),
         h = limit(opts.h, 8192),
@@ -289,21 +289,21 @@ export const fileTools = {
       images,
       false,
       [
-        choice("mode", "位置", ["右下角", "平铺"]),
-        color("文字", "#ffffff"),
-        number("alpha", "不透明度 %", 60),
+        ["mode", t("位置", "Position"), [["corner", t("右下角", "Bottom right")], ["tile", t("平铺", "Tile")]]],
+        color(t("文字", "Text"), "#ffffff"),
+        number("alpha", t("不透明度 %", "Opacity (%)"), 60),
       ],
       watermark,
       true,
     ),
-    example: "输入水印文字",
+    example: t("输入水印文字", "Enter watermark text"),
   },
-  collage: filesTool(images, true, [choice("axis", "方向", ["纵向", "横向"])], collage),
-  "image-grid": filesTool(images, false, [number("rows", "行数", 3), number("cols", "列数", 3)], tile),
+  collage: filesTool(images, true, [["axis", t("方向", "Direction"), [["vertical", t("纵向", "Vertical")], ["horizontal", t("横向", "Horizontal")]]]], collage),
+  "image-grid": filesTool(images, false, [number("rows", t("行数", "Rows"), 3), number("cols", t("列数", "Columns"), 3)], tile),
   favicon: filesTool(images, false, [], tile),
   "image-pdf": filesTool(images, true, [], (files) => pdfTask(files, {}, "images")),
   "pdf-merge": filesTool(pdf, true, [], (files) => {
-    requireValue(files.length > 1, "请至少添加两份 PDF。");
+    requireValue(files.length > 1, t("请至少添加两份 PDF。", "Add at least two PDFs."));
     return pdfTask(files, {}, "merge");
   }),
   "pdf-split": filesTool(pdf, false, [], (files) => pdfTask(files, {}, "split")),
@@ -311,20 +311,20 @@ export const fileTools = {
     pdf,
     false,
     [
-      ["pages", "页码，留空保留全部", "text"],
-      choice("rotation", "顺时针旋转（度）", [0, 90, 180, 270]),
-      choice("numbers", "页码标注", ["不添加", "添加"]),
+      ["pages", t("页码，留空保留全部", "Pages (blank for all)"), "text"],
+      ["rotation", t("顺时针旋转（度）", "Clockwise rotation (°)"), [0, 90, 180, 270].map(v => [v, v])],
+      ["numbers", t("页码标注", "Page numbers"), [["none", t("不添加", "None")], ["add", t("添加", "Add")]]],
     ],
     (files, opts) => pdfTask(files, opts, "edit"),
   ),
   rename: filesTool(
     "",
     true,
-    [["prefix", "前缀", "text", "文件-"], number("start", "起始序号", 1)],
+    [["prefix", t("前缀", "Prefix"), "text", t("文件-", "file-")], number("start", t("起始序号", "Starting number"), 1)],
     async (files, { prefix, start }) => {
       requireValue(
         /^[\p{L}\p{N} _-]{0,80}$/u.test(prefix),
-        "前缀可用文字、数字、空格、下划线和短横线。",
+        t("前缀可用文字、数字、空格、下划线和短横线。", "Use letters, digits, spaces, underscores or hyphens in the prefix."),
       );
       const first = limit(start, 999999, 0);
       const entries = {},

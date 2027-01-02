@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { diffArrays, diffChars, createTwoFilesPatch } from "./vendor/compare.mjs";
 
 const maxLength = 1_500_000;
@@ -11,13 +12,13 @@ export const inlineChanges = (left, right) => left.length + right.length <= 2400
 
 function assertSize(text) {
   if (text.length > maxLength || split(text).length > maxLines) {
-    throw new Error("每侧最多 150 万字符或 3 万行，可缩小文件范围后重试。");
+    throw new Error(t("每侧最多 150 万字符或 3 万行，可缩小文件范围后重试。", "Limit each side to 1.5 million characters or 30,000 lines."));
   }
 }
 
 function compareLines(left, right, comparator) {
   const changes = diffArrays(left, right, { ...budget, comparator });
-  if (!changes) throw new Error("差异过多，已停止本次对比。请缩小对比范围。");
+  if (!changes) throw new Error(t("差异过多，已停止本次对比。请缩小对比范围。", "Too many differences to compare. Try smaller sections."));
   return changes;
 }
 
@@ -181,6 +182,6 @@ export function patch(left, right, leftName, rightName) {
   const name = (value) => value.replace(/[\t\r\n]/g, "_");
   const result = createTwoFilesPatch(name(leftName), name(rightName),
     normalizeNewlines(left), normalizeNewlines(right), "", "", budget);
-  if (result === undefined) throw new Error("差异过多，无法生成补丁。");
+  if (result === undefined) throw new Error(t("差异过多，无法生成补丁。", "Too many differences to create a patch."));
   return result;
 }

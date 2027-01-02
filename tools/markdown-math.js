@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 // Let Marked handle code fences, backticks, escapes, links and raw HTML. Match
 // formulas at token boundaries, before Markdown interprets TeX underscores.
 function readFormula(src, block) {
@@ -84,7 +85,7 @@ export async function markdownWithMath(value, Marked, isCurrent = () => true) {
         span.setAttribute("aria-label", token.text);
         span.innerHTML = svg;
       } catch (error) {
-        warning ??= `第 ${index + 1} 处公式未能渲染，已保留原文。${error.message}`;
+        warning ??= t("第 {1} 处公式未能渲染，已保留原文。{2}", "Could not render formula {1}. The original text was preserved. {2}", index + 1, error.message);
         span.title = error.message;
         span.textContent = token.raw.trim();
       }

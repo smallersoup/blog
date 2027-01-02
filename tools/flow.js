@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 // The sender retains the result only in memory, until the selected tool is ready.
 export function mountFlow(){
   const panel=document.getElementById('transfer');
@@ -15,10 +16,11 @@ export function mountFlow(){
     csv:['json','excel','diff'],xml:['json','diff'],'json-query':['json','diff'],
     'text-clean':['case','text-count','diff'],case:['text-count','diff'],markdown:['text-count','diff']
   };
-  const titles={'k8s-check':'Kubernetes 校验','json-go':'Go Struct',resize:'修改尺寸',convert:'格式转换',watermark:'水印',compress:'压缩','image-pdf':'图片转 PDF',
-    'pdf-merge':'合并','pdf-edit':'调整页面','pdf-split':'拆分',yaml:'YAML','json-types':'TypeScript',
-    json:'JSON',diff:'文本对比',excel:'Excel',case:'大小写','text-count':'字数统计'};
-  const destination=id=>'/tools/'+id+'/';
+  const titles={'k8s-check':t('Kubernetes 校验', "Kubernetes validator"),'json-go':'Go Struct',resize:t('修改尺寸', "Resize image"),convert:t('格式转换', "Image converter"),watermark:t('水印', "Watermark"),compress:t('压缩', "Compress image"),'image-pdf':t('图片转 PDF', "Images to PDF"),
+    'pdf-merge':t('合并', "Merge PDFs"),'pdf-edit':t('调整页面', "Edit PDF"),'pdf-split':t('拆分', "Split PDF"),yaml:'YAML','json-types':'TypeScript',
+    json:'JSON',diff:t('文本对比', "Text diff"),excel:'Excel',case:t('大小写', "Case converter"),'text-count':t('字数统计', "Word counter")};
+  const directory=document.getElementById('tool-destinations').content.querySelector('select');
+  const destination=id=>directory.querySelector('option[value="'+id+'"]').dataset.url;
   let cancel;
   window.offerResult=(value,name,pages)=>{
     cancel?.();
@@ -30,7 +32,7 @@ export function mountFlow(){
     const targets=paths[tool]||(!binary&&tool!=='password'?['diff']:[]);
     const pick=document.createElement('select');
     if(pages){
-      pick.setAttribute('aria-label','选择拆分页');
+      pick.setAttribute('aria-label',t('选择拆分页', "Choose a page"));
       for(const key of Object.keys(pages))pick.add(new Option(key,key));
       panel.append(pick);
     }
@@ -38,13 +40,13 @@ export function mountFlow(){
       const button=document.createElement('button');
       button.type='button';
       button.className='button outline';
-      button.textContent='传到'+titles[id];
+      button.textContent=t('传到', "Send to ")+titles[id];
       button.onclick=()=>{
         cancel?.();
         const child=window.open(destination(id),'_blank');
-        if(!child){note.textContent='请允许打开新标签页后重试。';return}
-        note.textContent='等待目标工具…';
-        const timer=setTimeout(()=>{cancel();note.textContent='未传递，请重试。'},20000);
+        if(!child){note.textContent=t('请允许打开新标签页后重试。', "Allow pop-ups for this site and try again.");return}
+        note.textContent=t('等待目标工具…', "Waiting for the other tool…");
+        const timer=setTimeout(()=>{cancel();note.textContent=t('未传递，请重试。', "Transfer timed out. Try again.")},20000);
         const ready=e=>{
           if(e.origin!==origin||e.source!==child||e.data?.ready!==id)return;
           try{
@@ -52,7 +54,7 @@ export function mountFlow(){
             const data=pages?new File([pages[pick.value]],pick.value,{type:'application/pdf'}):
               binary?new File([value],name,{type:value.type}):value;
             child.postMessage({from:tool,to:id,data},origin);
-            note.textContent='已在浏览器中传递，请在新标签页核对输入。';
+            note.textContent=t('已在浏览器中传递，请在新标签页核对输入。', "Sent. Check the input in the new tab.");
           }finally{cancel()}
         };
         cancel=()=>{clearTimeout(timer);window.removeEventListener('message',ready)};
@@ -80,12 +82,16 @@ export function mountFlow(){
           const {load}=await import('./vendor/documents.mjs');
           value=JSON.stringify(load(data),null,2);
         }
-        if(tool==='yaml'&&from==='json')document.getElementById('option-action').value='decode';
+        if(tool==='yaml'&&from==='json'){
+          const action=document.getElementById('option-action');
+          action.value='decode';
+          action.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         field.value=value;
         field.dispatchEvent(new Event('input',{bubbles:true}));
       }
-      note.textContent='已接收上一步结果，请核对后运行。';
-    }catch{note.textContent='无法接收此格式，请手动选择文件或输入内容。'}
+      note.textContent=t('已接收上一步结果，请核对后运行。', "Result received. Check the input before running the tool.");
+    }catch{note.textContent=t('无法接收此格式，请手动选择文件或输入内容。', "This format could not be transferred. Choose a file or paste the content.")}
   }
   window.addEventListener('message',receive);
   window.opener.postMessage({ready:tool},origin);

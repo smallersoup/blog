@@ -1,5 +1,6 @@
 // SwiftLaTeX PDFTeX 0.3.0, AGPL-3.0. Local worker adaptation, 2026-12-28.
 // See NOTICE.txt for upstream sources. Each job gets a new, disposable virtual filesystem.
+const english = self.name === "en";
 let log = "";
 function logLine(line) {
   log = (log + line + "\n").slice(-12000);
@@ -20,7 +21,7 @@ const Module = {
   postRun() {
     postMessage({ ready: true });
   },
-  onAbort: () => fail("pdfTeX 引擎启动或运行失败。"),
+  onAbort: () => fail(english ? "The pdfTeX engine failed to start or run." : "pdfTeX 引擎启动或运行失败。"),
 };
 
 // No remote file resolver. The only available packages are in the bundled TeX tree.
@@ -43,7 +44,7 @@ function installPackages(buffer) {
   let offset = size + 4;
   for (const [name, length] of directory) {
     if (!name || name.includes("/") || !Number.isSafeInteger(length) || length < 0) {
-      throw new Error("宏包索引损坏。");
+      throw new Error(english ? "The package index is corrupt." : "宏包索引损坏。");
     }
     let bytes = new Uint8Array(buffer, offset, length);
     if (name === "swiftlatexpdftex.fmt") {
@@ -63,7 +64,7 @@ function installPackages(buffer) {
 self.onmessage = async ({ data: source }) => {
   try {
     const response = await fetch("texlive.bin", { mode: "same-origin" });
-    if (!response.ok) throw new Error("无法加载 TeX 宏包。");
+    if (!response.ok) throw new Error(english ? "Could not load the TeX packages." : "无法加载 TeX 宏包。");
     const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
     installPackages(await new Response(stream).arrayBuffer());
     // Only take a heap snapshot for a possible cross-reference pass.
@@ -71,7 +72,7 @@ self.onmessage = async ({ data: source }) => {
     FS.writeFile("/work/main.tex", source);
     const setMain = cwrap("setMainEntry", "number", ["string"]);
     for (let pass = 1; pass <= 2; pass++) {
-      postMessage({ status: "正在编译 PDF（第 " + pass + " 遍）…" });
+      postMessage({ status: english ? "Compiling PDF (pass " + pass + ")…" : "正在编译 PDF（第 " + pass + " 遍）…" });
       for (const stream of FS.streams.slice()) {
         if (stream && stream.fd > 2) FS.close(stream);
       }
@@ -79,15 +80,15 @@ self.onmessage = async ({ data: source }) => {
       FS.chdir("/work");
       log = "";
       setMain("main.tex");
-      if (_compileLaTeX() !== 0) return fail("LaTeX 编译失败。");
+      if (_compileLaTeX() !== 0) return fail(english ? "LaTeX compilation failed." : "LaTeX 编译失败。");
       if (!/Rerun to get|undefined references/i.test(log)) break;
     }
-    if (!FS.analyzePath("/work/main.pdf").exists) return fail("没有生成 PDF，请检查文档内容。");
+    if (!FS.analyzePath("/work/main.pdf").exists) return fail(english ? "No PDF was generated. Check the document source." : "没有生成 PDF，请检查文档内容。");
     const pdf = FS.readFile("/work/main.pdf");
     postMessage({ pdf }, [pdf.buffer]);
     self.close();
   } catch (err) {
-    fail(err.message || "请检查输入和浏览器的 WebAssembly 支持。");
+    fail(err.message || (english ? "Check the input and WebAssembly support in your browser." : "请检查输入和浏览器的 WebAssembly 支持。"));
   }
 };
 importScripts("./runtime.js");

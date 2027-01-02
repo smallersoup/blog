@@ -1,3 +1,4 @@
+import { t } from "./locale.js";
 import { byId, status, downloadFile, readText } from "./common.js";
 import { decodeImageFile } from "./image-input.js";
 
@@ -34,7 +35,7 @@ async function byteEqual(a, b, valid) {
   return true;
 }
 
-const folderStates = { left: "仅左侧", right: "仅右侧", same: "相同", different: "不同" };
+const folderStates = { left: t("仅左侧", "Left only"), right: t("仅右侧", "Right only"), same: t("相同", "Identical"), different: t("不同", "Different") };
 let folder = [];
 let folderLimit = 150;
 let folderDetailVersion = 0;
@@ -46,7 +47,7 @@ async function folderCompare(left, right, valid) {
   const paths = [...new Set([...a.keys(), ...b.keys()])].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
   const rows = [];
   const metadata = byId("folder-method").value === "metadata";
-  if (paths.length > 10_000) throw new Error("两侧合计最多比较 10000 个不同路径。");
+  if (paths.length > 10_000) throw new Error(t("两侧合计最多比较 10000 个不同路径。", "Compare up to 10,000 distinct paths across both folders."));
   for (const [index, name] of paths.entries()) {
     if (!valid()) return;
     const leftFile = a.get(name);
@@ -61,7 +62,7 @@ async function folderCompare(left, right, valid) {
     }
     rows.push({ name, state, leftFile, rightFile });
     if ((index + 1) % 70 === 0) {
-      status(statusLine, `正在比较 ${index + 1} / ${paths.length} 个路径…`);
+      status(statusLine, t("正在比较 {1} / {2} 个路径…", "Comparing paths {1} / {2}…", index + 1, paths.length));
       await new Promise((resolve) => setTimeout(resolve));
     }
   }
@@ -69,7 +70,7 @@ async function folderCompare(left, right, valid) {
   folder = rows;
   folderLimit = 150;
   showFolder();
-  status(statusLine, `${rows.length} 个路径 · ${rows.filter((row) => row.state !== "same").length} 项差异`);
+  status(statusLine, t("{1} 个路径 · {2} 项差异", "Paths: {1} · Differences: {2}", rows.length, rows.filter((row) => row.state !== "same").length));
 }
 
 async function downloadMergedFolder() {
@@ -88,15 +89,15 @@ async function downloadMergedFolder() {
     for (const path of paths) {
       const pieces = path.split("/");
       if (pieces.some((piece) => !piece || piece === "." || piece === ".." || piece.includes("\\"))) {
-        throw new Error("存在无法安全写入压缩包的路径。");
+        throw new Error(t("存在无法安全写入压缩包的路径。", "Some paths cannot be stored safely in the ZIP file."));
       }
       if (pieces.some((_, index) => index > 0 && paths.has(pieces.slice(0, index).join("/")))) {
-        throw new Error("两侧有同名文件和文件夹，整理路径后再合并。");
+        throw new Error(t("两侧有同名文件和文件夹，整理路径后再合并。", "A file and a folder share a path. Resolve the conflict before merging."));
       }
     }
     const total = selected.reduce((sum, [, file]) => sum + file.size, 0);
-    if (total > totalLimit) throw new Error("合并后的文件合计最多 100 MB。");
-    status(statusLine, "正在生成合并目录 ZIP…");
+    if (total > totalLimit) throw new Error(t("合并后的文件合计最多 100 MB。", "Merged files must total 100 MB or less."));
+    status(statusLine, t("正在生成合并目录 ZIP…", "Creating a ZIP of the merged folder…"));
     const archive = Object.create(null);
     for (const [name, file] of selected) {
       if (revision !== marker) return;
@@ -108,8 +109,8 @@ async function downloadMergedFolder() {
       else resolve(result);
     }));
     if (revision !== marker) return;
-    downloadFile(bytes, "合并目录.zip", "application/zip");
-    status(statusLine, "已生成合并目录 ZIP。");
+    downloadFile(bytes, t("合并目录.zip", "merged-folder.zip"), "application/zip");
+    status(statusLine, t("已生成合并目录 ZIP。", "Merged ZIP ready."));
   } catch (error) {
     if (revision === marker) status(statusLine, error.message, true);
   } finally {
@@ -122,23 +123,23 @@ function showFolder() {
   const query = byId("folder-filter").value.trim().toLowerCase();
   const visible = folder.filter((row) => row.name.toLowerCase().includes(query) &&
     (state === "all" || (state === "changed" ? row.state !== "same" : row.state === state)));
-  const [grid, body] = table(["相对路径", "状态", "左侧字节", "右侧字节", "查看"]);
+  const [grid, body] = table([t("相对路径", "Relative path"), t("状态", "Status"), t("左侧字节", "Left bytes"), t("右侧字节", "Right bytes"), t("查看", "View")]);
   for (const row of visible.slice(0, folderLimit)) {
     const entry = body.insertRow();
     entry.append(el("td", row.name), el("td", folderStates[row.state]),
       el("td", row.leftFile?.size ?? "—"), el("td", row.rightFile?.size ?? "—"));
     const cell = entry.insertCell();
     if (row.leftFile && row.rightFile && row.state === "different") {
-      const details = el("button", "查看差异", "button outline");
+      const details = el("button", t("查看差异", "View changes"), "button outline");
       details.type = "button";
       details.onclick = () => showFolderText(row);
       cell.append(details);
     }
   }
-  byId("folder-table").replaceChildren(visible.length ? grid : el("p", "没有符合条件的文件。", "hint"));
+  byId("folder-table").replaceChildren(visible.length ? grid : el("p", t("没有符合条件的文件。", "No files match these filters."), "hint"));
   const more = byId("folder-more");
   more.hidden = visible.length <= folderLimit;
-  more.textContent = `显示更多（已显示 ${Math.min(visible.length, folderLimit)} / ${visible.length}）`;
+  more.textContent = t("显示更多（已显示 {1} / {2}）", "Show more ({1} of {2} visible)", Math.min(visible.length, folderLimit), visible.length);
 }
 
 async function showFolderText({ name, leftFile, rightFile }) {
@@ -147,7 +148,7 @@ async function showFolderText({ name, leftFile, rightFile }) {
   const marker = revision;
   const active = () => revision === marker && folderDetailVersion === id;
   detail.hidden = false;
-  detail.replaceChildren(el("h3", name), el("p", "正在读取文件…", "hint"));
+  detail.replaceChildren(el("h3", name), el("p", t("正在读取文件…", "Reading file…"), "hint"));
   try {
     const [left, right] = await Promise.all([readText(leftFile, "auto"), readText(rightFile, "auto")]);
     const { twoWay } = await import("./diff-engine.js");
@@ -157,15 +158,15 @@ async function showFolderText({ name, leftFile, rightFile }) {
       const change = (side, prefix) => block[side].map((row) => prefix + row.number + " " + row.line.trimEnd()).join("\n");
       return [change("left", "−"), change("right", "+")].filter(Boolean).join("\n");
     }).join("\n\n");
-    const preview = el("pre", text.slice(0, 50_000) || "文本内容相同。", "binary-summary");
-    const save = el("button", "下载差异文本", "button outline");
+    const preview = el("pre", text.slice(0, 50_000) || t("文本内容相同。", "The text is identical."), "binary-summary");
+    const save = el("button", t("下载差异文本", "Download text diff"), "button outline");
     save.type = "button";
-    save.onclick = () => downloadFile(text, "目录文件差异.txt");
+    save.onclick = () => downloadFile(text, t("目录文件差异.txt", "file-diff.txt"));
     detail.replaceChildren(el("h3", name), preview, save);
   } catch (error) {
     if (!active()) return;
-    const left = el("button", "下载左侧文件", "button outline");
-    const right = el("button", "下载右侧文件", "button outline");
+    const left = el("button", t("下载左侧文件", "Download left file"), "button outline");
+    const right = el("button", t("下载右侧文件", "Download right file"), "button outline");
     left.onclick = () => downloadFile(leftFile, leftFile.name);
     right.onclick = () => downloadFile(rightFile, rightFile.name);
     detail.replaceChildren(el("h3", name), el("p", error.message, "hint"), left, right);
@@ -181,7 +182,7 @@ let totalBytes = 0;
 let activeByte = -1;
 
 async function binaryCompare(left, right, valid) {
-  if (left.size + right.size > 80_000_000) throw new Error("两个二进制文件合计最多 80 MB。");
+  if (left.size + right.size > 80_000_000) throw new Error(t("两个二进制文件合计最多 80 MB。", "The two files must total 80 MB or less."));
   const buffers = await Promise.all([left.arrayBuffer(), right.arrayBuffer()]);
   if (!valid()) return;
   bytes = buffers.map((buffer) => new Uint8Array(buffer));
@@ -202,7 +203,7 @@ async function binaryCompare(left, right, valid) {
       start = -1;
     }
   }
-  binarySummary = `${left.size} / ${right.size} 字节 · ${count} 个不同字节 · ${ranges} 个差异区段`;
+  binarySummary = t("{1} / {2} 字节 · {3} 个不同字节 · {4} 个差异区段", "{1} / {2} bytes · Changed bytes: {3} · Changed ranges: {4}", left.size, right.size, count, ranges);
   showBinary();
   status(statusLine, binarySummary);
 }
@@ -210,7 +211,7 @@ async function binaryCompare(left, right, valid) {
 const hex = (value, width = 2) => value.toString(16).toUpperCase().padStart(width, "0");
 
 function showBinary() {
-  const [grid, body] = table(["偏移", "左侧 HEX", "左侧 ASCII", "右侧 HEX", "右侧 ASCII"]);
+  const [grid, body] = table([t("偏移", "Offset"), t("左侧 HEX", "Left hex"), t("左侧 ASCII", "Left ASCII"), t("右侧 HEX", "Right hex"), t("右侧 ASCII", "Right ASCII")]);
   for (let start = offset; start < Math.min(totalBytes, offset + pageSize); start += 16) {
     const row = body.insertRow();
     row.append(el("td", hex(start, 8)));
@@ -244,14 +245,14 @@ async function compareImages(left, right, valid) {
     const width = Math.max(...next.map(({ image }) => image.naturalWidth));
     const height = Math.max(...next.map(({ image }) => image.naturalHeight));
     if (width * height > 16_000_000 || width > 8192 || height > 8192) {
-      throw new Error("对比区域最多 1600 万像素，单边最多 8192 像素。");
+      throw new Error(t("对比区域最多 1600 万像素，单边最多 8192 像素。", "Limit the comparison area to 16 megapixels and 8,192 pixels per side."));
     }
     const [a, b] = next.map(({ image }) => {
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("浏览器无法创建图片对比区。");
+      if (!ctx) throw new Error(t("浏览器无法创建图片对比区。", "The browser could not create the image comparison canvas."));
       ctx.drawImage(image, 0, 0);
       const pixels = ctx.getImageData(0, 0, width, height);
       canvas.width = canvas.height = 0;
@@ -289,7 +290,7 @@ async function compareImages(left, right, valid) {
       byId(`image-${side}-meta`).textContent = `${[left, right][index].name} · ${image.naturalWidth} × ${image.naturalHeight}`;
     }
     showImages();
-    status(statusLine, `${count} 个不同像素 · ${(100 * count / (width * height)).toFixed(2)}% · 从左上角对齐`);
+    status(statusLine, t("{1} 个不同像素 · {2}% · 从左上角对齐", "Changed pixels: {1} · {2}% · Aligned at the top left", count, (100 * count / (width * height)).toFixed(2)));
   } finally {
     for (const target of next) if (!images.includes(target)) URL.revokeObjectURL(target.url);
   }
@@ -331,7 +332,7 @@ if (mode === "folder-diff") {
   byId("folder-more").onclick = () => { folderLimit += 150; showFolder(); };
   byId("folder-download").onclick = () => downloadFile(JSON.stringify(folder.map(({ name, state, leftFile, rightFile }) => ({
     path: name, status: folderStates[state], leftBytes: leftFile?.size ?? null, rightBytes: rightFile?.size ?? null,
-  })), null, 2), "目录对比.json", "application/json");
+  })), null, 2), t("目录对比.json", "folder-diff.json"), "application/json");
 } else if (mode === "binary-diff") {
   function jump(next, target = -1) {
     activeByte = target;
@@ -342,7 +343,7 @@ if (mode === "folder-diff") {
   byId("binary-next").onclick = () => jump(offset + pageSize);
   byId("binary-jump").onclick = () => {
     const value = byId("binary-offset").value.trim();
-    if (!/^(?:0x)?[\da-f]+$/i.test(value)) status(statusLine, "请输入十六进制偏移。", true);
+    if (!/^(?:0x)?[\da-f]+$/i.test(value)) status(statusLine, t("请输入十六进制偏移。", "Enter a hexadecimal offset."), true);
     else jump(Math.floor(parseInt(value, 16) / 16) * 16);
   };
   byId("binary-next-diff").onclick = () => {
@@ -350,29 +351,29 @@ if (mode === "folder-diff") {
     while (next < totalBytes && bytes[0][next] === bytes[1][next]) next++;
     if (next < totalBytes) {
       jump(next < offset + pageSize ? offset : Math.floor(next / 16) * 16, next);
-      status(statusLine, `${binarySummary} · 当前偏移 0x${hex(next, 8)}`);
-    } else status(statusLine, "后续位置没有差异。");
+      status(statusLine, t("{1} · 当前偏移 0x{2}", "{1} · Current offset 0x{2}", binarySummary, hex(next, 8)));
+    } else status(statusLine, t("后续位置没有差异。", "No more differences after this position."));
   };
   byId("binary-save").onclick = () => downloadFile(
     [binarySummary, ...differences.map(([start, end]) => `0x${hex(start, 8)}–0x${hex(end, 8)}`),
-      ...(differences.length === 10000 ? ["报告最多列出前 10000 个差异区段。"] : [])].join("\n"), "二进制差异.txt");
+      ...(differences.length === 10000 ? [t("报告最多列出前 10000 个差异区段。", "The report lists up to 10,000 changed ranges.")] : [])].join("\n"), t("二进制差异.txt", "binary-diff.txt"));
 } else {
   byId("image-view").onchange = showImages;
   byId("image-blend").oninput = showImages;
-  byId("image-diff-save").onclick = () => diffCanvas.toBlob((blob) => downloadFile(blob, "像素差异.png"));
+  byId("image-diff-save").onclick = () => diffCanvas.toBlob((blob) => downloadFile(blob, t("像素差异.png", "pixel-diff.png")));
 }
 
 button.addEventListener("click", async () => {
   reset();
   const selections = fields.map((field) => Array.from(field.files));
   if (!selections.every((selection) => selection.length)) {
-    status(statusLine, "请先选择左侧和右侧。", true);
+    status(statusLine, t("请先选择左侧和右侧。", "Choose both inputs first."), true);
     return;
   }
   const current = revision;
   const valid = () => current === revision;
   button.disabled = true;
-  status(statusLine, "正在对比…");
+  status(statusLine, t("正在对比…", "Comparing…"));
   try {
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
     if (!valid()) return;
